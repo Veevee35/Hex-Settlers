@@ -31,6 +31,7 @@ test('public lobby listing recognizes new protocol, rejects Casual and private m
     {code:'FRI1',visibility:'public',ranked:false,casual:false,friendsOnly:true,game:{phase:'lobby'},players:[{id:'h',name:'Friends Host'}],rules:{},createdAt:5},
   ];
   const ctx = {rooms:new Map(records.map(r => [r.code,r])), canAccessRoom:(r,uid) => !r.friendsOnly || uid === 'friend', maxPlayersForRules:()=>6, DEFAULT_RULES:{}};
+  ctx.boardPreview = require('../server/board-preview').boardPreview;
   vm.runInNewContext(extract('visiblePublicLobbies','isRoomBoss'),ctx);
   assert.deepEqual(Array.from(ctx.visiblePublicLobbies('stranger')).map(r=>r.code),['PUB1']);
   assert.deepEqual(Array.from(ctx.visiblePublicLobbies('friend')).map(r=>r.code),['FRI1','PUB1']);

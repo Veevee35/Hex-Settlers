@@ -7,6 +7,7 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const app = fs.readFileSync(path.join(root, 'public/app.js'), 'utf8');
 const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+const previewSource = fs.readFileSync(path.join(root, 'server/board-preview.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'public/styles.css'), 'utf8');
 const proto = require('../server/protocol');
 
@@ -20,9 +21,9 @@ test('tutorial is opt-in through Casual and no longer blocks other game modes on
 
 test('daily and weekly preview renderer shows artwork and port icons; fog stays masked', () => {
   assert.match(app, /drawRankedMiniMap\(board, map\.preview, \{ gameArtwork: true, ports: map\.ports \|\| \[\] \}\)/);
-  assert.match(server, /const trimOuterSea = rulesHideOuterSeaBorder\(rules\)/);
-  assert.match(server, /geom\.tileNeighbors\?\.\[tile\.id\]/);
-  assert.match(server, /number: tile\.fog && !tile\.revealed \? null/);
+  assert.match(previewSource, /const trimOuterSea = rulesHideOuterSeaBorder\(rules\)/);
+  assert.match(previewSource, /geom\.tileNeighbors\?\.\[tile\.id\]/);
+  assert.match(previewSource, /number: tile\.fog && !tile\.revealed \? null/);
   const start = app.indexOf('  // Canvas mini-maps normally use');
   const end = app.indexOf('\n  function renderRankedScenarioVote()', start);
   assert.ok(start > 0 && end > start);

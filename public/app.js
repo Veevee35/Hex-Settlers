@@ -1576,7 +1576,7 @@
     join.disabled = Number(item.openSeats) <= 0;
     join.textContent = join.disabled ? 'Lobby is full' : 'Join this lobby';
     map.classList.toggle('hidden', !Array.isArray(item.mapPreview) || !item.mapPreview.length);
-    if (Array.isArray(item.mapPreview) && item.mapPreview.length) drawRankedMiniMap(map, item.mapPreview);
+    if (Array.isArray(item.mapPreview) && item.mapPreview.length) drawRankedMiniMap(map, item.mapPreview, { gameArtwork: true, ports: item.mapPorts });
     addPublicLobbyDetailField(fields, 'Map', publicLobbyScenarioName(item));
     addPublicLobbyDetailField(fields, 'Players', `${item.players} human, ${item.aiPlayers} AI · ${item.maxPlayers} seats`);
     addPublicLobbyDetailField(fields, 'Open seats', String(item.openSeats ?? 0));
@@ -12368,6 +12368,7 @@ function refreshLobbyJoinLinkUi() {
   // Cache by resolved URL so a changed texture pack isn't silently ignored.
   const miniMapArtworkCache = new Map();
   const miniMapPaintPending = new WeakSet();
+  const miniMapLatestPaint = new WeakMap();
   function miniMapArtwork(url, onReady, fallbackUrl = '') {
     if (!url) return null;
     const key = `${url}\n${fallbackUrl}`;
@@ -12425,6 +12426,7 @@ function refreshLobbyJoinLinkUi() {
     const useArtwork = options.gameArtwork === true;
     // When an image first loads, repaint only this still-mounted preview.
     // This avoids both a temporary blank map and showing stale map selections.
+    miniMapLatestPaint.set(canvas, () => drawRankedMiniMap(canvas, tiles, options));
     const redraw = () => {
       if (!canvas.isConnected || miniMapPaintPending.has(canvas)) return;
       miniMapPaintPending.add(canvas);
@@ -12432,7 +12434,7 @@ function refreshLobbyJoinLinkUi() {
       // The synchronous fallback is only for non-browser/test renderers.
       const paint = () => {
         miniMapPaintPending.delete(canvas);
-        if (canvas.isConnected) drawRankedMiniMap(canvas, tiles, options);
+        if (canvas.isConnected) miniMapLatestPaint.get(canvas)?.();
       };
       if (typeof requestAnimationFrame === 'function') requestAnimationFrame(paint);
       else paint();
@@ -12518,6 +12520,11 @@ function refreshLobbyJoinLinkUi() {
           context.fillText(String(tile.number), cx, cy + .4);
         }
       }
+      if (useArtwork && !faceDown && (tile.robber || tile.pirate)) {
+        const src = THIEF_IMG[tile.robber ? 'robber' : 'pirate'];
+        const image = miniMapArtwork(resolveLegacyTextureUrl(src) || src, redraw, src);
+        if (image) drawVisibleImageCentered(context, image, cx, cy - scale * .2, scale * .68);
+      }
     }
 
     // Draw harbors above the terrain as on the real game board. They remain
@@ -12536,7 +12543,7 @@ function refreshLobbyJoinLinkUi() {
       context.fillStyle = 'rgba(4,13,22,.83)'; context.fill();
       context.strokeStyle = 'rgba(245,245,238,.8)'; context.stroke();
       const art = portArt.get(PORT_IMG[port.kind] ? port.kind : 'generic');
-      if (art) context.drawImage(art, px - radius * .9, py - radius * .9, radius * 1.8, radius * 1.8);
+      if (art) drawVisibleImageCentered(context, art, px, py, radius * 1.8);
       else {
         context.fillStyle = '#f8ecd4'; context.textAlign = 'center'; context.textBaseline = 'middle';
         context.font = `bold ${Math.max(7, radius*.8)}px system-ui`;

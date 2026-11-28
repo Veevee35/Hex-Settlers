@@ -7,6 +7,7 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const server = fs.readFileSync(path.join(root,'server.js'),'utf8');
 const app = fs.readFileSync(path.join(root,'public/app.js'),'utf8');
+const previewSource = fs.readFileSync(path.join(root, 'server/board-preview.js'), 'utf8');
 const css = fs.readFileSync(path.join(root,'public/styles.css'),'utf8');
 const html = fs.readFileSync(path.join(root,'public/index.html'),'utf8');
 const loader = fs.readFileSync(path.join(root,'public/boot-preload.js'),'utf8');
@@ -15,9 +16,9 @@ const { rulesHideOuterSeaBorder } = require('../server/pirate-rules');
 
 test('challenge previews use live-game tile visibility rather than trimming by player count', () => {
   assert.match(server, /const rules = challengeRules\(playerCount, familyForPeriod\(kind, periodId\)\)/);
-  assert.match(server, /const trimOuterSea = rulesHideOuterSeaBorder\(rules\)/);
-  assert.match(server, /Array\.isArray\(geom\.tileNeighbors\?\.\[tile\.id\]\)/);
-  assert.match(server, /const preview = \(geom\.tiles \|\| \[\]\)\.filter\(tile => !isHiddenOuterSea\(tile\)\)/);
+  assert.match(previewSource, /const trimOuterSea = rulesHideOuterSeaBorder\(rules\)/);
+  assert.match(previewSource, /Array\.isArray\(geom\.tileNeighbors\?\.\[tile\.id\]\)/);
+  assert.match(previewSource, /const preview = \(geom\.tiles \|\| \[\]\)\.filter\(tile => !isHiddenOuterSea\(tile\)\)/);
   assert.match(app, /function shouldHideOuterSeaBorderTileClient\(t\)/);
   for (const count of [4,5,6,7,8]) {
     for (const family of ['classic','scattered','islands','desert','fog']) {
@@ -56,7 +57,7 @@ test('preview map and in-game map share a deterministic geometry and port source
   assert.match(server, /room\.preview = \{ key, geom: room\.challenge \? challengeGeom\(room\.challenge\)/);
   assert.match(server, /game\.geom = geom;/);
   assert.match(app, /drawRankedMiniMap\(board, map\.preview, \{ gameArtwork: true, ports: map\.ports \|\| \[\] \}\)/);
-  assert.match(server, /const ports = \(geom\.ports \|\| \[\]\)\.map\(port =>/);
+  assert.match(previewSource, /const ports = \(geom\.ports \|\| \[\]\)\.map\(port =>/);
 });
 
 test('drag handles preserve every resource, bank, and dev-card detail in scrollable panes', () => {

@@ -28,6 +28,7 @@ test('only the selected challenge map gets generated and cached, across Daily an
     hasDailyChallengeAttempt: () => false,
     challengeLeaderboard: () => [{name:'Winner',lowestTurns:33}],
   };
+  sandbox.boardPreview = require('../server/board-preview').boardPreview;
   vm.createContext(sandbox);
   vm.runInContext(server.slice(start,stop),sandbox);
   const first = sandbox.challengeMapsCatalog('user','weekly',7);

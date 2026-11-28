@@ -27,6 +27,7 @@ test('public listings include the actual fog-safe map and rules but no private, 
   let previews=0;
   const context={rooms:new Map(rooms.map(r=>[r.code,r])),DEFAULT_RULES:{},maxPlayersForRules:()=>4,
     canAccessRoom:(r,id)=>!r.friendsOnly || id==='friend',ensurePreview:(r)=>{previews++; assert.strictEqual(r.preview.geom.tiles,board);}};
+  context.boardPreview = require('../server/board-preview').boardPreview;
   vm.runInNewContext(source('visiblePublicLobbies','isRoomBoss'),context);
   const results=Array.from(context.visiblePublicLobbies('stranger'));
   assert.deepEqual(results.map(r=>r.code),['OPEN1']);
@@ -47,7 +48,7 @@ test('public lobby browser filters and detail screen are reachable and backed by
     assert.ok(html.includes(`id="${id}"`),id);
   }
   assert.match(client,/selectedPublicLobbyCode = item\.code/);
-  assert.match(client,/drawRankedMiniMap\(map, item\.mapPreview\)/);
+  assert.match(client,/drawRankedMiniMap\(map, item\.mapPreview, \{ gameArtwork: true, ports: item\.mapPorts \}\)/);
   assert.match(client,/if \(journeyView === 'detail'\) return setJourneyView\('public'\)/);
   assert.match(client,/journeyView !== 'home'\) return setJourneyView\('home'\)/);
   assert.match(client,/beginJourneyJoin\(lobby\.code\)/);
