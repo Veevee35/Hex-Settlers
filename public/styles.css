@@ -4493,9 +4493,9 @@ body.in-game .countdownClock .clockActionInfo .turnInfo {
 
 /* v51: browser-only map toggle and two-column lobby/settings layout.
    Existing mobile map drawer, ranked ballot and in-game HUD are unchanged. */
-.lobbyCardHeading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+.lobbyCardHeading{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
 .lobbyCardHeading h2{margin:0;}
-.desktopLobbyMapToggle{display:none;flex:0 0 auto;padding:7px 12px;font-size:12px;}
+.desktopLobbyMapToggle{display:none;flex:0 0 auto;margin-left:auto;padding:7px 12px;font-size:12px;}
 .copyValueButton,.copyLinkValue{cursor:pointer;touch-action:manipulation;transition:border-color .14s,background .14s;}
 .copyValueButton:disabled,.copyLinkValue:disabled{cursor:default;opacity:.65;}
 .copyValueButton{display:inline-block;max-width:100%;margin:0;padding:3px 5px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--text);text-align:left;font:inherit;font-family:var(--mono);font-size:18px;letter-spacing:2px;}
@@ -4558,8 +4558,7 @@ body.ranked-lobby .copyLinkValue{height:32px;min-height:32px;margin-top:0;paddin
 .settingsSandboxSliders input{grid-column:1/-1;width:100%;accent-color:#56acff}
 .settingsSandboxSliders output{color:#ffca65}
 .journeySettingsActions{display:flex;gap:12px;justify-content:center;margin-top:16px}
-.lobbyCardHeading{display:flex;align-items:center;gap:8px}
-.lobbyCardHeading h2{margin-right:auto}.leaveLobbyTopBtn{font-size:.8rem;padding:7px 10px}
+.leaveLobbyTopBtn{font-size:.8rem;padding:7px 10px}
 #modalActions.bossProfileActions{justify-content:space-between;width:100%;display:flex}
 #modalActions.bossProfileActions button:last-child{margin-left:auto}
 @media(max-width:680px){.settingsSandboxSliders{grid-template-columns:1fr}.journeySettingsHeading{flex-direction:column;align-items:flex-start}.settingsMockHexes span{width:43px;height:45px;font-size:20px}}
