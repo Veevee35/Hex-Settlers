@@ -69,7 +69,7 @@ test('Journey portal, live engine tutorial, public/private lobby controls and 40
  assert.doesNotMatch(html,/id="lobbyVisibilitySelect"/);
  assert.doesNotMatch(html,/id="journeyChallengeBtn"[^>]*disabled/);
  assert.match(html,/New maps every week\. Play with friends see who can get the highest score!/);
- assert.match(html,/5 new Scattered Tiles maps every week to compete on\./);
+ assert.match(html,/New Maps Daily and Weekly to compete on against your friends and the computer\./);
  assert.match(html,/id="journeyChallengePanel"/);
  assert.match(app,/function beginLiveTutorial\(\)/);
  assert.match(app,/send\(\{ type:'create_tutorial_room' \}\)/);
