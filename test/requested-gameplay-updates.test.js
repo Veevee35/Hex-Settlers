@@ -24,14 +24,14 @@ test('proposed trades stay open while responders can change their response', () 
   assert.match(appJs, /try \{ handlePendingTradePrompt\(\); \} catch \(_\) \{\}/);
   assert.match(appJs, /modalActions\.push\(\{ label: 'Reject'/);
   assert.match(appJs, /modalActions\.push\(\{ label: 'Accept', primary: true/);
-  assert.match(appJs, /const respond = \(accept\) => \{\s*sendGameAction\(\{ kind: 'respond_trade', tradeId: t\.id, accept \}\);\s*\}/);
+
   assert.doesNotMatch(appJs, /clicking an accepted player's checkmark/);
   assert.doesNotMatch(serverJs, /allReject/);
   assert.match(serverJs, /If a player clicks approve but cannot afford[\s\S]*?accept = false/);
 });
 
-test('discard timers are 30 seconds without changing other micro-action timers', () => {
-  assert.match(serverJs, /case 'discard':\s*return 30_000;/);
+test('discard timers follow the global play timer in unranked games', () => {
+  assert.match(serverJs, /case 'discard':\s*return game.ranked \? 30_000 : rules.playTurnMs;/);
   assert.match(serverJs, /case 'robber-move':\s*return micro;/);
 });
 

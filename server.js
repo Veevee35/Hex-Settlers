@@ -3166,6 +3166,15 @@ function timerSegmentKey(game) {
 
 function phaseDurationMs(game, phase) {
   const rules = game?.rules || DEFAULT_RULES;
+  if (!game?.ranked && rules.playerActionMs && phase !== 'lobby' && phase !== 'game-over') {
+    if (phase === 'discard') {
+      const durations = Object.keys(game.discard?.required || {}).filter(id => !game.discard.done?.[id])
+        .map(id => rules.playerActionMs[id] ?? rules.playTurnMs).filter(ms => ms > 0);
+      return durations.length ? Math.min(...durations) : 0;
+    }
+    const actor = game.special?.forPlayerId || game.currentPlayerId;
+    if (rules.playerActionMs[actor] != null) return rules.playerActionMs[actor];
+  }
   // Off removes expiration/timeout actions for human players AND AI games.
   if (!game?.ranked && Number(rules.playTurnMs) === 0) return 0;
   const micro = microActionDurationMs(rules);
@@ -3182,12 +3191,12 @@ function phaseDurationMs(game, phase) {
       return micro;
     case 'main-actions':
       // In paired 5â€“6 turns, Player 2 gets their own separate 30s action timer.
-      if (isPairedTurnPlayerTwoStage(game)) return 30_000;
+      if (game.ranked && isPairedTurnPlayerTwoStage(game)) return 30_000;
       return rules.playTurnMs;
     case 'production-gold':
       return micro;
     case 'discard':
-      return 30_000;
+      return game.ranked ? 30_000 : rules.playTurnMs;
     case 'pirate-or-robber':
       return micro;
     case 'robber-move':
@@ -3204,6 +3213,8 @@ function phaseDurationMs(game, phase) {
 }
 
 function microActionSeconds(game) {
+  const override = game?.rules?.playerActionMs?.[game.special?.forPlayerId || game.currentPlayerId];
+  if (!game?.ranked && override != null) return override / 1000;
   if (!game?.ranked && Number(game?.rules?.playTurnMs) === 0) return 0;
   return Math.max(1, Math.ceil(microActionDurationMs(game?.rules) / 1000));
 }
@@ -3219,6 +3230,9 @@ function syncTimer(game) {
   if (!game.timer || game.timer.phase !== game.phase || String(game.timer.segmentKey || '') !== segKey) {
     const t0 = now();
     game.timer = { phase: game.phase, segmentKey: segKey, startedAt: t0, endsAt: t0 + dur, durationMs: dur };
+  } else if (game.phase === 'discard' && game.rules?.playerActionMs && game.timer.durationMs !== dur) {
+    game.timer.endsAt += dur - game.timer.durationMs;
+    game.timer.durationMs = dur;
   }
 }
 
@@ -8021,8 +8035,8 @@ if (kind === 'choose_production_gold') {
 
       beginThiefTimerResume(game, {
         mode: 'fresh-main',
-        remainingMs: Math.max(0, Math.floor(Number(game?.rules?.playTurnMs ?? DEFAULT_RULES.playTurnMs))),
-        durationMs: Math.max(0, Math.floor(Number(game?.rules?.playTurnMs ?? DEFAULT_RULES.playTurnMs))),
+        remainingMs: phaseDurationMs(game, 'main-actions'),
+        durationMs: phaseDurationMs(game, 'main-actions'),
       });
       game.robberContext = { source: 'roll7', playerId };
 
@@ -9835,7 +9849,7 @@ function seniorLobbyPlayer(room, exceptId) {
 
 function maybePauseDisconnectedTurn(room) {
   const game = room?.game;
-  if (!game || room.ranked || game.paused || game.phase === 'lobby' || game.phase === 'game-over' || Number(game.rules?.playTurnMs) === 0) return false;
+  if (!game || room.ranked || game.paused || game.phase === 'lobby' || game.phase === 'game-over' || Number(game.rules?.playerActionMs?.[game.currentPlayerId] ?? game.rules?.playTurnMs) === 0) return false;
   const pid = game.currentPlayerId;
   if (!pid || playerById(game, pid)?.isAI) return false;
   // One check per player turn, including paired extra turns and each setup placement.
@@ -10332,6 +10346,15 @@ function sanitizeStateFor(game, viewerId, baseState = null) {
   const state = { ...source };
   state.players = (source.players || []).map((player) => ({ ...player }));
   if (source.lastEvent && typeof source.lastEvent === 'object') state.lastEvent = { ...source.lastEvent };
+
+  // Each discarding player sees their own deadline; the server wakes at the earliest one.
+  if (state.phase === 'discard' && state.timer && state.rules?.playerActionMs &&
+      state.discard?.required?.[viewerId] && !state.discard.done?.[viewerId]) {
+    const durationMs = state.rules.playerActionMs[viewerId] ?? state.rules.playTurnMs;
+    const offset = durationMs - state.timer.durationMs;
+    state.timer = durationMs ? { ...state.timer, durationMs, endsAt: state.timer.endsAt + offset } : null;
+    if (state.paused && state.pause) state.pause = { ...state.pause, remainingMs: state.pause.remainingMs + offset };
+  }
 
   const isGameOver = state.phase === 'game-over';
 
@@ -13883,8 +13906,8 @@ if (msg.type === 'create_tutorial_room') {
 
 
     if (msg.type === 'set_lobby_access') {
-      if (room.ranked || pid !== room.hostId || (room.game && room.game.phase !== 'lobby')) {
-        sendJson(ws, { type: 'error', error: 'Only the host can change lobby access before the game starts.' }); return;
+      if (!isRoomBoss(room, pid) || room.tutorial || (room.game && room.game.phase !== 'lobby')) {
+        sendJson(ws, { type: 'error', error: 'Only the host or a boss can change lobby access before the game starts.' }); return;
       }
       // Public/private is set exclusively when a lobby is created. In-lobby
       // controls can only change friends-only access; they must not silently
@@ -13932,6 +13955,20 @@ if (msg.type === 'create_tutorial_room') {
       }
       if (room.game && room.game.phase !== 'lobby') {
         sendJson(ws, { type: 'error', error: 'Settings are locked once the game starts.' });
+        return;
+      }
+      if (Object.hasOwn(msg, 'timerPlayerId')) {
+        const target = room.players.find(player => player.id === msg.timerPlayerId);
+        const ms = msg.actionMs;
+        if (!target || room.tutorial || (ms !== null && ![0, 15000, 30000, 60000, 90000, 120000, 180000, 300000].includes(ms))) {
+          return sendJson(ws, { type: 'error', error: 'Invalid player timer setting.' });
+        }
+        const timers = { ...room.rules.playerActionMs };
+        if (ms === null) delete timers[target.id];
+        else timers[target.id] = ms;
+        room.rules.playerActionMs = timers;
+        resetHumanRoomPlayerReadiness(room);
+        broadcastRoom(room);
         return;
       }
       const r = msg.rules || {};
@@ -14534,7 +14571,7 @@ if (msg.type === 'create_tutorial_room') {
     }
 
     if (msg.type === 'pause_game') {
-      if (Number(room.game?.rules?.playTurnMs) === 0) {
+      if (room.game && !phaseDurationMs(room.game, room.game.phase)) {
         sendJson(ws, { type: 'error', error: 'Timer is Off; pause and play are disabled.' }); return;
       }
       if (room.ranked) { sendJson(ws, { type: 'error', error: 'Ranked match timing is server-controlled.' }); return; }
@@ -14875,7 +14912,11 @@ function handleTimeout(room) {
     const done = discard && discard.done ? discard.done : {};
 
     if (required) {
-      const pending = Object.keys(required).filter(pid => !done[pid]);
+      const elapsed = game.timer.durationMs + now() - game.timer.endsAt;
+      const pending = Object.keys(required).filter(pid => {
+        const ms = game.rules?.playerActionMs?.[pid] ?? game.rules?.playTurnMs ?? 30000;
+        return !done[pid] && ms > 0 && ms <= elapsed;
+      });
       for (const pid of pending) {
         const p = playerById(game, pid);
         if (!p) continue;
@@ -14884,6 +14925,10 @@ function handleTimeout(room) {
         runAutoTimeoutAction(pid, () => applyAction(room, pid, { kind: 'discard_cards', cards }));
       }
 
+      if (game.rules?.playerActionMs && Object.keys(required).some(pid => !pending.includes(pid) && !done[pid])) {
+        syncTimer(game);
+        return true;
+      }
       // If something went sideways, force-exit discard.
       if (game.phase === 'discard') {
         game.discard = null;

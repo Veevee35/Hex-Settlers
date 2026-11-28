@@ -18,6 +18,20 @@ test('Timer Off disables all server phase deadlines in unranked/casual games', (
     assert.equal(context.phaseDurationMs({ranked:false,rules:{setupTurnMs:0,playTurnMs:0,microPhaseMs:0}}, phase), 0, phase);
   }
   assert.equal(context.phaseDurationMs({ranked:false,rules:{setupTurnMs:60000,playTurnMs:30000}}, 'main-actions'),30000);
+  const game = { currentPlayerId: 'a', rules: { playTurnMs: 0, playerActionMs: { a: 60000, b: 15000 } } };
+  for (const phase of ['setup1-settlement', 'main-await-roll', 'main-actions', 'robber-move', 'pirate-steal']) {
+    assert.equal(context.phaseDurationMs(game, phase), 60000);
+  }
+  game.special = {kind:'production_gold', forPlayerId:'b'};
+  assert.equal(context.phaseDurationMs(game, 'production-gold'), 15000);
+  game.special = null;
+  game.discard = { required: {a:1,b:2,c:3}, done:{} };
+  assert.equal(context.phaseDurationMs(game, 'discard'), 15000);
+  game.discard.done.b = true;
+  assert.equal(context.phaseDurationMs(game, 'discard'), 60000);
+  game.discard.done.a = true;
+  assert.equal(context.phaseDurationMs(game, 'discard'), 0);
+
 });
 
 test('Game setup order, timer option, AI controls, language entrances and ready colors exist', () => {

@@ -37,7 +37,7 @@ test('seven/eight-player game overview uses a four-column desktop class', () => 
 
 test('fill lobby to maximum seats sends fill_ai to the server, including boss permission', () => {
   assert.match(html, /id="aiFillMaxBtn"[^>]*>Fill Lobby to Max<\/button>/);
-  const src = js.match(/  const canChangeLobbyAi = \(\) =>[\s\S]*?\n  ui\.aiFillMaxBtn\?\.addEventListener\('click', \(\) => \{[\s\S]*?\n  \}\);/);
+  const src = js.match(/  function canManageLobbySettings\(\)[\s\S]*?\n  ui\.aiFillMaxBtn\?\.addEventListener\('click', \(\) => \{[\s\S]*?\n  \}\);/);
   assert.ok(src, 'AI fill control implementation is present');
   const calls=[];
   let handler;

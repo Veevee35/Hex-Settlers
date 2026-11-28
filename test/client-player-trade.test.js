@@ -35,7 +35,7 @@ function client(playerId = 'guest') {
     send: message => sent.push(message), sendGameAction: action => sent.push(action),
     setTimeout: callback => timers.push(callback),
     modalLocked: false, modalType: null, activeToolModal: null, chatRefs: null,
-    lastTradePromptKeySeen: '', pendingTradePromptId: 0, pendingTradeModalKey: '', pendingEndVotePromptId: 0,
+    submittedTradeKey: '', lastTradePromptKeySeen: '', pendingTradePromptId: 0, pendingTradeModalKey: '', pendingEndVotePromptId: 0,
     openModal(options) { context.lastModal = options; context.opens++; ui.modal.classList.remove('hidden'); },
     opens: 0,
   });
@@ -49,7 +49,7 @@ function client(playerId = 'guest') {
   return { context, ui, sent, timers, run: code => vm.runInContext(code, context) };
 }
 
-test('every trade participant can close and reopen the same offer without changing their response', () => {
+test('closing an unanswered offer declines once and reopening preserves existing responses', () => {
   for (const playerId of ['host', 'guest', 'other']) {
     const c = client(playerId);
     c.run('handlePendingTradePrompt(); updatePlayerTradeButton();');
@@ -60,7 +60,7 @@ test('every trade participant can close and reopen the same offer without changi
     close.onClick();
     assert.equal(c.ui.modal.classList.contains('hidden'), true);
     assert.equal(c.context.state.pendingTrade.responses.guest, 'accept');
-    assert.deepEqual(c.sent, []);
+    assert.deepEqual(JSON.parse(JSON.stringify(c.sent)), playerId === 'other' ? [{ kind: 'respond_trade', tradeId: 1, accept: false }] : []);
 
     c.run('handlePendingTradePrompt();');
     c.context.modalType = 'rules';
@@ -73,7 +73,7 @@ test('every trade participant can close and reopen the same offer without changi
     assert.equal(c.context.opens, 2);
     assert.equal(c.context.modalType, 'pendingTrade');
     assert.equal(c.context.state.pendingTrade.id, 1);
-    assert.deepEqual(c.sent, []);
+    assert.deepEqual(JSON.parse(JSON.stringify(c.sent)), playerId === 'other' ? [{ kind: 'respond_trade', tradeId: 1, accept: false }] : []);
   }
 });
 

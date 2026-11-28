@@ -9104,8 +9104,13 @@ function refreshLobbyJoinLinkUi() {
   function closeModal() {
     if (modalLocked) return;
 
-    // Dismiss only this player's popup. Their response and the offer stay intact.
+
     if (modalType === 'pendingTrade') {
+      const trade = state?.pendingTrade;
+      if (trade && lastTradePromptKeySeen === pendingTradeKey() && trade.fromId !== myPlayerId &&
+          submittedTradeKey !== pendingTradeKey() && Object.hasOwn(trade.responses || {}, myPlayerId) && trade.responses[myPlayerId] == null) {
+        sendGameAction({ kind: 'respond_trade', tradeId: trade.id, accept: false });
+      }
       lastTradePromptKeySeen = pendingTradeKey();
       pendingTradePromptId = 0;
       pendingTradeModalKey = '';
@@ -12700,6 +12705,22 @@ function refreshLobbyJoinLinkUi() {
         });
       }
       row.appendChild(tag);
+      if (roleLabel === 'player' && !gameStartedNow && !room.ranked && !room.challenge && !room.tutorial) {
+        const label = document.createElement('label');
+        label.textContent = 'Action timer ';
+        const select = document.createElement('select');
+        select.setAttribute('aria-label', `Action timer for ${p.name}`);
+        for (const seconds of ['', 0, 15, 30, 60, 90, 120, 180, 300]) {
+          select.add(new Option(seconds === '' ? 'Global' : seconds === 0 ? 'Off' : seconds + 's', String(seconds)));
+        }
+        select.value = String(room.rules?.playerActionMs?.[p.id] == null ? '' : room.rules.playerActionMs[p.id] / 1000);
+        select.disabled = !canManageLobbySettings();
+        select.onchange = () => send({ type: 'set_rules', timerPlayerId: p.id,
+          actionMs: select.value === '' ? null : Number(select.value) * 1000 });
+        label.appendChild(select);
+        row.appendChild(label);
+      }
+
 
       if (roleLabel === 'player') {
         const readyStatus = document.createElement('div');
@@ -12974,7 +12995,7 @@ function refreshLobbyJoinLinkUi() {
     $('leaveLobbyTopBtn')?.classList.toggle('hidden', !!room.ranked || !!room.tutorial || gameStartedForControls);
     if ($('lobbyFriendsOnlyToggle')) {
       $('lobbyFriendsOnlyToggle').checked = !!room.friendsOnly;
-      $('lobbyFriendsOnlyToggle').disabled = room.hostId !== myPlayerId || gameStartedForControls;
+      $('lobbyFriendsOnlyToggle').disabled = !canManageLobbySettings();
     }
 
     const r = room.rules || { discardLimit: 7, setupTurnMs: 60000, playTurnMs: 30000, microPhaseMs: 15000 };
@@ -13925,7 +13946,7 @@ function refreshLobbyJoinLinkUi() {
     if (link) copyText(link);
   });
   const lobbyAccessChanged = () => {
-    if (!room || room.ranked || room.hostId !== myPlayerId) return;
+    if (!canManageLobbySettings()) return;
     send({ type:'set_lobby_access', friendsOnly: !!$('lobbyFriendsOnlyToggle')?.checked });
   };
   $('lobbyFriendsOnlyToggle')?.addEventListener('change', lobbyAccessChanged);
@@ -13943,23 +13964,25 @@ function refreshLobbyJoinLinkUi() {
   });
 
   if (ui.aiDifficultySelect) ui.aiDifficultySelect.addEventListener('change', () => {
-    if (!room || !myPlayerId || room.hostId !== myPlayerId) return;
+    if (!canManageLobbySettings()) return;
     const difficulty = String(ui.aiDifficultySelect.value || 'easy').toLowerCase();
     send({ type: 'set_ai_difficulty', difficulty });
   });
 
-  const canChangeLobbyAi = () => !!(room && myPlayerId && !room.ranked &&
-    (room.hostId === myPlayerId || room.bossIds?.includes(myPlayerId)) &&
-    (!state || state.phase === 'lobby'));
+  function canManageLobbySettings() {
+    return !!(room && myPlayerId && !room.ranked && !room.challenge && !room.tutorial &&
+      (room.hostId === myPlayerId || room.bossIds?.includes(myPlayerId)) &&
+      (!state || state.phase === 'lobby'));
+  }
   if (ui.aiFillSelect) ui.aiFillSelect.addEventListener('change', () => {
-    if (!canChangeLobbyAi()) return;
+    if (!canManageLobbySettings()) return;
     const target = Math.floor(Number(ui.aiFillSelect.value));
     if (!Number.isFinite(target) || target < 1) return;
     // The server is authoritative for the AI player count.
     send({ type: 'fill_ai', targetCount: target });
   });
   ui.aiFillMaxBtn?.addEventListener('click', () => {
-    if (!canChangeLobbyAi() || !ui.aiFillSelect) return;
+    if (!canManageLobbySettings() || !ui.aiFillSelect) return;
     const targets = Array.from(ui.aiFillSelect.options, option => Number(option.value))
       .filter(value => Number.isFinite(value) && value >= 1);
     if (!targets.length) return;
@@ -14026,7 +14049,7 @@ function refreshLobbyJoinLinkUi() {
       ui.scenarioRow.classList.toggle('hidden', mm !== 'seafarers');
       if (ui.scenario56Row) ui.scenario56Row.classList.toggle('hidden', mm !== 'seafarers56');
       if (ui.scenario78Row) ui.scenario78Row.classList.toggle('hidden', mm !== 'seafarers78');
-      if (ui.mapScenario78Select) ui.mapScenario78Select.disabled=(mm !== 'seafarers78') || !!(room && room.hostId !== myPlayerId);
+      if (ui.mapScenario78Select) ui.mapScenario78Select.disabled=(mm !== 'seafarers78') || !!(room && !canManageLobbySettings());
       if (ui.classic56Note) ui.classic56Note.classList.toggle('hidden', mm !== 'classic56');
       if (ui.sixIslandsNote) {
         ui.sixIslandsNote.classList.toggle('hidden', mm !== 'seafarers56');
@@ -14035,9 +14058,9 @@ function refreshLobbyJoinLinkUi() {
       if (mm === 'classic78' && ui.classicCustomMapToggle) ui.classicCustomMapToggle.checked = false;
       const isSeafarersSetup = mm === 'seafarers' || mm === 'seafarers56' || mm === 'seafarers78';
       if (ui.explorationPointsRow) ui.explorationPointsRow.classList.toggle('hidden', !isSeafarersSetup);
-      if (ui.explorationPointsToggle) ui.explorationPointsToggle.disabled = !isSeafarersSetup || (room && room.hostId !== myPlayerId);
-      if (ui.mapScenarioSelect) ui.mapScenarioSelect.disabled = (mm !== 'seafarers') || (room && room.hostId !== myPlayerId);
-      if (ui.mapScenario56Select) ui.mapScenario56Select.disabled = (mm !== 'seafarers56') || (room && room.hostId !== myPlayerId);
+      if (ui.explorationPointsToggle) ui.explorationPointsToggle.disabled = !isSeafarersSetup || (room && !canManageLobbySettings());
+      if (ui.mapScenarioSelect) ui.mapScenarioSelect.disabled = (mm !== 'seafarers') || (room && !canManageLobbySettings());
+      if (ui.mapScenario56Select) ui.mapScenario56Select.disabled = (mm !== 'seafarers56') || (room && !canManageLobbySettings());
 
       const selectedTestScenario = mm==='seafarers78' ? ui.mapScenario78Select?.value : (mm === 'seafarers56' ? ui.mapScenario56Select?.value : ui.mapScenarioSelect?.value);
       if (!applyingSettingsTemplate && ui.explorationPointsToggle && isSeafarersSetup) {
@@ -14047,7 +14070,7 @@ function refreshLobbyJoinLinkUi() {
       enforceCasualMapRestrictions();
       const showTest = (mm==='classic78' && !!ui.classicCustomMapToggle?.checked) || (mm==='seafarers78' && ui.mapScenario78Select?.value==='test_builder_78') || ((mm === 'seafarers' || mm === 'seafarers56') && uiIsTestBuilderScenario({ seafarersScenario: selectedTestScenario })) || (['classic','classic56'].includes(mm) && !!ui.classicCustomMapToggle?.checked);
       ui.classicCustomMapRow?.classList.toggle('hidden', !['classic','classic56','classic78'].includes(mm));
-      if (ui.classicCustomMapToggle) ui.classicCustomMapToggle.disabled = !!(room && room.hostId !== myPlayerId);
+      if (ui.classicCustomMapToggle) ui.classicCustomMapToggle.disabled = !!(room && !canManageLobbySettings());
       syncTestBuilderToolModeUi();
       if (ui.testBuilderRow) ui.testBuilderRow.classList.toggle('hidden', !showTest || selectedPlayMode === 'casual' || !!room?.casual);
 
@@ -14167,7 +14190,7 @@ function refreshLobbyJoinLinkUi() {
     };
   }
   function commitLobbySettings() {
-    if (!room || !myPlayerId || room.hostId !== myPlayerId || room.ranked || (state && state.phase !== 'lobby')) return;
+    if (!canManageLobbySettings()) return;
     if (settingsAutosaveTimer) clearTimeout(settingsAutosaveTimer);
     settingsAutosaveTimer = null;
     const rules = collectCurrentRules();
@@ -14176,7 +14199,7 @@ function refreshLobbyJoinLinkUi() {
     if (ui.settingsAutosaveStatus) ui.settingsAutosaveStatus.textContent = 'Changes sent to lobby automatically.';
   }
   function scheduleSettingsAutosave() {
-    if (!room || room.hostId !== myPlayerId || room.ranked || (state && state.phase !== 'lobby')) return;
+    if (!canManageLobbySettings()) return;
     if (settingsAutosaveTimer) clearTimeout(settingsAutosaveTimer);
     settingsAutosaveTimer = setTimeout(commitLobbySettings, 170);
   }
@@ -14198,7 +14221,7 @@ function refreshLobbyJoinLinkUi() {
     catch (_) { setError('Templates could not be saved in this browser.'); }
   }
   function applyRulesTemplate(template) {
-    if (!room || room.hostId !== myPlayerId || room.ranked) return;
+    if (!canManageLobbySettings()) return;
     applyingSettingsTemplate = true;
     try {
       // Map mode before scenario so standard visibility/target defaults update properly.
@@ -14221,7 +14244,7 @@ function refreshLobbyJoinLinkUi() {
     commitLobbySettings();
   }
   function openRulesTemplateDialog() {
-    if (!room || room.hostId !== myPlayerId || room.ranked) return;
+    if (!canManageLobbySettings()) return;
     // Draft values are read from controls so templates capture what was just edited,
     // whether or not a server acknowledgement has arrived.
     const form = document.createElement('div');
@@ -14296,7 +14319,7 @@ function refreshLobbyJoinLinkUi() {
     name.focus();
   }
   function openLoadRulesTemplateDialog() {
-    if (!room || room.hostId !== myPlayerId || room.ranked || state?.phase !== 'lobby') return;
+    if (!canManageLobbySettings()) return;
     const body = document.createElement('div');
     const intro = document.createElement('p');
     intro.className = 'smallNote';
@@ -14335,7 +14358,7 @@ function refreshLobbyJoinLinkUi() {
 
   if (ui.regenMapBtn) {
     ui.regenMapBtn.addEventListener('click', () => {
-      if (!room || room.hostId !== myPlayerId) return;
+      if (!canManageLobbySettings()) return;
       send({ type: 'generate_map' });
     });
   }
@@ -14348,7 +14371,7 @@ function refreshLobbyJoinLinkUi() {
     });
     if (ui.testResetBtn) {
     ui.testResetBtn.addEventListener('click', () => {
-      if (!room || room.hostId !== myPlayerId) return;
+      if (!canManageLobbySettings()) return;
       send({ type: 'generate_map' });
     });
   }
@@ -15388,6 +15411,13 @@ function formatClock(secs) {
 function updateTimerInfo() {
   if (!ui.timerInfo) return;
   const t = state && state.timer;
+  if (ui.turnInfo && state) {
+    const actionPlayer = (state.players || []).find(p => p.id === timedPlayerIdForState(state));
+    const actionColor = actionPlayer?.color || '#e8eef6';
+    ui.turnInfo.style.color = actionColor;
+    ui.turnInfo.style.textShadow = ['#111111', '#000000', '#000', 'black'].includes(actionColor.toLowerCase())
+      ? '0 0 2px white, 0 0 4px white, 0 1px 2px white' : '0 1px 2px rgba(0,0,0,.95)';
+  }
   if (!t || !t.endsAt || !state || state.phase === 'lobby') {
     ui.timerInfo.classList.add('hidden');
     ui.timerInfo.textContent = '—';
@@ -15426,12 +15456,7 @@ function updateTimerInfo() {
       : (isGoldChoice ? 'Gold choice' : 'Turn');
     const meta = `${timerStatus}: ${who}${pairTag} · ${phaseLabel}`;
     if (metaEl) metaEl.textContent = meta;
-    if (ui.turnInfo) {
-      const actionPlayer = (state.players || []).find(p => p.id === timedPlayerId);
-      const actionColor = actionPlayer?.color || '#e8eef6';
-      ui.turnInfo.style.color = actionColor;
-      ui.turnInfo.style.textShadow = '0 1px 2px rgba(0,0,0,.95)';
-    }
+
   }
 
   if (ui.pausedOverlay) ui.pausedOverlay.classList.toggle('hidden', !state.paused);
@@ -15545,7 +15570,7 @@ function ensureTimerUiInterval() {
     // solo pause/resume controls are available only in unranked games.
     const isHostNow = !!(room && myPlayerId && room.hostId === myPlayerId && !room.ranked);
     ui.backTurnBtn?.classList.toggle('hidden', !(inGame && !historyReplay.active && !amSpectator && !room?.ranked));
-    const timerEnabled = Number(state?.rules?.playTurnMs ?? room?.rules?.playTurnMs ?? 30000) > 0;
+    const timerEnabled = !!state?.timer || !!state?.paused;
     for (const control of [ui.pauseBtn, ui.playBtn]) control?.classList.toggle('hidden', !(timerEnabled && inGame && !historyReplay.active && !amSpectator && !room?.ranked));
     if (ui.backTurnBtn) {
       ui.backTurnBtn.disabled = !myPlayerId || !state?.canUndoPreviousTurn || !!state?.turnUndoVote;
@@ -16077,6 +16102,7 @@ if (ui.moveShipBtn) {
 
   // -------------------- Trading UI --------------------
 
+  let submittedTradeKey = '';
   let lastTradePromptKeySeen = '';
   let pendingTradePromptId = 0;
   let pendingTradeModalKey = '';
@@ -16514,7 +16540,8 @@ if (ui.moveShipBtn) {
     box.appendChild(grid);
     const closeHint = document.createElement('div');
     closeHint.className = 'smallNote';
-    closeHint.textContent = 'Close to keep playing. Use Player Trade to reopen this offer while it is available. Closing does not change your response.';
+    closeHint.textContent = isProposer ? 'Close to keep playing. Reopen the offer from Player Trade.'
+      : 'Closing an unanswered offer declines it. A revised offer will appear again.';
     box.appendChild(closeHint);
     wrap.appendChild(box);
 
@@ -16546,7 +16573,7 @@ if (ui.moveShipBtn) {
       }
     } else {
       const respond = (accept) => {
-        sendGameAction({ kind: 'respond_trade', tradeId: t.id, accept });
+        if (sendGameAction({ kind: 'respond_trade', tradeId: t.id, accept })) submittedTradeKey = pendingTradeKey();
       };
       modalActions.push({ label: 'Reject', onClick: () => respond(false) });
       modalActions.push({ label: 'Accept', primary: true, onClick: () => respond(true) });
@@ -17479,6 +17506,8 @@ let lastDiscoveryGoldPromptId = 0;
 
 function configuredMicroActionSeconds() {
   const rules = (state && state.rules) || {};
+  const override = rules.playerActionMs?.[state?.special?.forPlayerId || state?.currentPlayerId];
+  if (!state?.ranked && override != null) return override / 1000;
   if (!state?.ranked && Number(rules.playTurnMs) === 0) return 0;
   const ms = Number(rules.microPhaseMs ?? rules.microMs ?? 15000);
   if (ms === 0) return 0;
