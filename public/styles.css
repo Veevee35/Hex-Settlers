@@ -146,6 +146,9 @@ body.in-game .panel{display:none;}
 .playersList{display:flex; flex-direction:column; gap:8px; margin-top:10px}
 .playerRow{display:flex; align-items:center; justify-content:space-between; gap:10px}
 .playerTag{display:flex; align-items:center; gap:10px}
+.playerTimerField{display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); white-space:nowrap}
+.playerTimerField select.input{width:auto}
+@media (max-width:640px){.playerRow:has(.playerTimerField){flex-wrap:wrap}}
 .lobbyReadyStatus{margin-left:auto; padding:4px 9px; border:1px solid var(--line); border-radius:999px; font-family:var(--mono); font-size:10px; font-weight:800; letter-spacing:.03em; white-space:nowrap}
 .lobbyReadyStatus.ready{color:var(--ok); border-color:rgba(56,210,122,.32); background:rgba(56,210,122,.10)}
 .lobbyReadyStatus.waiting{color:var(--muted); background:rgba(255,255,255,.03)}

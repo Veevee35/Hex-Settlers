@@ -12707,8 +12707,10 @@ function refreshLobbyJoinLinkUi() {
       row.appendChild(tag);
       if (roleLabel === 'player' && !gameStartedNow && !room.ranked && !room.challenge && !room.tutorial) {
         const label = document.createElement('label');
-        label.textContent = 'Action timer ';
+        label.className = 'playerTimerField';
+        label.textContent = 'Action timer';
         const select = document.createElement('select');
+        select.className = 'input';
         select.setAttribute('aria-label', `Action timer for ${p.name}`);
         for (const seconds of ['', 0, 15, 30, 60, 90, 120, 180, 300]) {
           select.add(new Option(seconds === '' ? 'Global' : seconds === 0 ? 'Off' : seconds + 's', String(seconds)));
