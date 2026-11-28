@@ -7898,7 +7898,13 @@ if (ttdFarSideBonus) {
     const p = playerById(game, playerId);
     if (!p) return { ok: false, error: 'Missing player.' };
 
-    const got = grantFromBankStats(game, playerId, p.resources, rk, 1, 'discover');
+    ensureBank(game);
+    if (!game.bank[rk] && RESOURCE_KINDS.some(kind => game.bank[kind] > 0)) {
+      return { ok: false, error: 'Choose a resource still available in the bank.' };
+    }
+    const got = game.bank[rk] ? grantFromBankStats(game, playerId, p.resources, rk, 1, 'discover') : 0;
+    const resultMessage = got ? `${playerName(game, playerId)} claimed ${rk} from a Gold Field.`
+      : `${playerName(game, playerId)} discovered a Gold Field, but the bank is empty.`;
 
     const suspended = game.specialSuspended || null;
     try { delete game.specialSuspended; } catch (_) {}
@@ -7908,7 +7914,7 @@ if (ttdFarSideBonus) {
     game.lastEvent = { id: game.eventSeq++, type: 'discover_gold', playerId, resourceKind: rk, tileId: sp.tileId, amount: got };
 
     // Log + UI event
-    pushLog(game, `${playerName(game, playerId)} claimed ${rk} from a Gold Field.`, 'discover', { tileId: sp.tileId, resourceKind: rk, amount: got });
+    pushLog(game, resultMessage, 'discover', { tileId: sp.tileId, resourceKind: rk, amount: got });
 
     // If this gold choice happened during setup exploration, continue setup now.
     const pendingSetupAdvance = !!game.setupAdvanceAfterDiscovery && (game.phase === 'setup1-road' || game.phase === 'setup2-road');
@@ -7916,7 +7922,7 @@ if (ttdFarSideBonus) {
       try { delete game.setupAdvanceAfterDiscovery; } catch (_) {}
       advanceSetup(game);
     } else {
-      game.message = `${playerName(game, playerId)} claimed ${rk} from a Gold Field.`;
+      game.message = resultMessage;
     }
     return { ok: true };
   }
@@ -7933,17 +7939,25 @@ if (kind === 'choose_production_gold') {
 
   const amount = Math.max(1, Math.floor(Number(sp.amount || 1)));
   const arr = Array.isArray(action.choices) ? action.choices : (action.resourceKind ? [action.resourceKind] : []);
-  if (arr.length !== amount) return { ok: false, error: `Choose exactly ${amount} resource${amount === 1 ? '' : 's'}.` };
+  ensureBank(game);
+  const payable = Math.min(amount, RESOURCE_KINDS.reduce((sum, kind) => sum + game.bank[kind], 0));
+  // Older clients and timeout choices may still request the full entitlement.
+  if (arr.length !== payable && arr.length !== amount) return { ok: false, error: `Choose exactly ${payable} resources.` };
 
   const granted = { brick: 0, lumber: 0, wool: 0, grain: 0, ore: 0 };
+  const cards = [];
   for (const raw of arr) {
     const rk = String(raw || '').toLowerCase();
     if (!RESOURCE_KINDS.includes(rk)) return { ok: false, error: 'Invalid resource choice.' };
-    const got = grantFromBankStats(game, playerId, p.resources, rk, 1, 'gold_production');
-    if (got > 0) granted[rk] = (granted[rk] || 0) + got;
+    if (granted[rk] < game.bank[rk]) {
+      granted[rk]++;
+      cards.push(rk);
+    }
   }
+  if (cards.length !== payable) return { ok: false, error: 'Choose resources still available in the bank.' };
+  for (const rk of cards) grantFromBankStats(game, playerId, p.resources, rk, 1, 'gold_production');
 
-  const gotTotal = RESOURCE_KINDS.reduce((a, k) => a + (granted[k] || 0), 0);
+  const gotTotal = cards.length;
   const chosenSummary = RESOURCE_KINDS.filter(k => granted[k] > 0).map(k => `${granted[k]} ${k}`).join(', ') || 'nothing';
   pushLog(game, `${playerName(game, playerId)} chose Gold Field production: ${chosenSummary}.`, 'production', {
     roll: sp.roll,

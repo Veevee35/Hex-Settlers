@@ -7210,7 +7210,6 @@ function syncPostgameToState() {
   let websocketReconnectAllowed = true;
   let websocketHeartbeatTimer = null;
   let websocketLastMessageAt = 0;
-  let websocketLastPongAt = 0;
   let websocketHeartbeatRttMs = null;
   let websocketConnectionId = null;
   let pendingManualRejoinCode = '';
@@ -7400,10 +7399,18 @@ function syncPostgameToState() {
   function startWebsocketHeartbeat(socket) {
     stopWebsocketHeartbeat();
     websocketLastMessageAt = Date.now();
-    websocketLastPongAt = Date.now();
+    let previousTick = websocketLastMessageAt;
+    let wakeProbeAt = null;
     websocketHeartbeatRttMs = null;
     websocketHeartbeatTimer = setInterval(() => {
       if (ws !== socket || !socket || socket.readyState !== WebSocket.OPEN) return;
+      const tick = Date.now();
+      // A resumed tab can run its timer before delivering queued socket messages.
+      if (tick - previousTick > CLIENT_HEARTBEAT_MS * 2 &&
+          (wakeProbeAt === null || websocketLastMessageAt > wakeProbeAt)) {
+        wakeProbeAt = tick;
+      }
+      previousTick = tick;
       if (websocketAuthenticated && roomConnectionReady) noteRecentRoom(room);
       try {
         socket.send(JSON.stringify({ type: 'client_ping', clientTime: Date.now() }));
@@ -7412,7 +7419,7 @@ function syncPostgameToState() {
       }
       // A dead proxy can leave a browser WebSocket looking open. Force a clean
       // reconnect if the server has been silent through several heartbeats.
-      if (Date.now() - websocketLastPongAt > CLIENT_HEARTBEAT_MS * 3) {
+      if (tick - Math.max(websocketLastMessageAt, wakeProbeAt || 0) > CLIENT_HEARTBEAT_MS * 3) {
         try { socket.close(4000, 'Heartbeat timeout'); } catch (_) {}
       }
     }, CLIENT_HEARTBEAT_MS);
@@ -8239,7 +8246,6 @@ function refreshLobbyJoinLinkUi() {
       try { msg = JSON.parse(ev.data); } catch { return; }
       if (!msg || !msg.type) return;
       if (msg.type === 'server_pong') {
-        websocketLastPongAt = Date.now();
         const sentAt = Number(msg.clientTime);
         websocketHeartbeatRttMs = Number.isFinite(sentAt) && sentAt > 0
           ? Math.max(0, Date.now() - sentAt) : null;
@@ -17497,7 +17503,8 @@ function handleDiscoveryGoldPrompt() {
   const wrap = document.createElement('div');
   const top = document.createElement('div');
   top.style.marginBottom = '10px';
-  top.textContent = 'Gold Field discovered! Choose 1 resource to take from the bank:';
+  const bankEmpty = !Object.values(state.bank || {}).some(count => count > 0);
+  top.textContent = bankEmpty ? 'The bank is empty.' : 'Gold Field discovered! Choose 1 resource to take from the bank:';
   wrap.appendChild(top);
 
   const sub = document.createElement('div');
@@ -17525,7 +17532,9 @@ function handleDiscoveryGoldPrompt() {
   for (const [k,label] of choices) {
     const b = document.createElement('button');
     b.className = 'btn primary';
-    b.textContent = label;
+    if (bankEmpty && k !== 'brick') continue;
+    b.disabled = !bankEmpty && !(state.bank?.[k] > 0);
+    b.textContent = bankEmpty ? 'Continue' : label;
     b.addEventListener('click', () => {
       sendGameAction({ kind: 'choose_discovery', resourceKind: k });
     });
@@ -17556,13 +17565,22 @@ function handleProductionGoldPrompt() {
 
   if (!ui.modal.classList.contains('hidden') && modalType !== 'production-gold') forceCloseModal();
 
-  const amount = Math.max(1, Number(sp.amount || 1) | 0);
+  const choices = [
+    ['brick', 'Brick'],
+    ['lumber', 'Lumber'],
+    ['wool', 'Wool'],
+    ['grain', 'Grain'],
+    ['ore', 'Ore'],
+  ];
+  const stock = state.bank || {};
+  const amount = Math.min(Math.max(1, Number(sp.amount || 1) | 0),
+    choices.reduce((sum, [kind]) => sum + (stock[kind] || 0), 0));
 
   const wrap = document.createElement('div');
 
   const top = document.createElement('div');
   top.style.marginBottom = '8px';
-  top.textContent = `Gold Field production! Choose ${amount} resource${amount === 1 ? '' : 's'} from the bank:`;
+  top.textContent = amount === 0 ? 'The bank is empty. Confirm to continue.' : `Gold Field production! Choose ${amount} resource${amount === 1 ? '' : 's'} from the bank:`;
   wrap.appendChild(top);
 
   const sub = document.createElement('div');
@@ -17601,16 +17619,13 @@ function handleProductionGoldPrompt() {
   footer.style.gap = '8px';
   footer.style.justifyContent = 'flex-end';
 
-  const choices = [
-    ['brick', 'Brick'],
-    ['lumber', 'Lumber'],
-    ['wool', 'Wool'],
-    ['grain', 'Grain'],
-    ['ore', 'Ore'],
-  ];
   const picks = [];
 
+  const resourceButtons = new Map();
   function renderPicks() {
+    for (const [kind, button] of resourceButtons) {
+      button.disabled = picks.length >= amount || picks.filter(pick => pick === kind).length >= (stock[kind] || 0);
+    }
     picksLabel.textContent = `Selected: ${picks.length} / ${amount}`;
     picksRow.innerHTML = '';
     if (!picks.length) {
@@ -17640,6 +17655,7 @@ function handleProductionGoldPrompt() {
   for (const [k, label] of choices) {
     const b = document.createElement('button');
     b.className = 'btn primary';
+    resourceButtons.set(k, b);
     b.textContent = label;
     b.addEventListener('click', () => {
       if (picks.length >= amount) return;
