@@ -1993,17 +1993,8 @@ function newShoresGeometry(template, numberPool) {
   desertSlots.forEach(id => { geom.tiles[id].type = 'desert'; });
   resourceSlots.forEach((t,i) => { t.type = resources[i]; });
 
-  const numbered = shuffle(land.filter(t => t.type !== 'desert'));
-  const numbers = shuffle(numberPool.slice());
-  // Gold produces any chosen resource: keep 6 and 8 on ordinary terrain.
-  // Allocate those tokens first to non-gold land, then distribute the rest.
-  const hot = numbers.filter(n => n === 6 || n === 8);
-  const ordinary = shuffle(numbered.filter(t => t.type !== 'gold'));
-  if (ordinary.length < hot.length) throw new Error('Insufficient non-gold tiles for New Shores hot numbers.');
-  for (let i = 0; i < hot.length; i++) ordinary[i].number = hot[i];
-  const remaining = shuffle(numbered.filter(t => t.number === null));
-  const other = shuffle(numbers.filter(n => n !== 6 && n !== 8));
-  remaining.forEach((t,i) => { if (i < other.length) t.number = other[i]; });
+  const numberedIds = land.filter(t => t.type !== 'desert').map(t => t.id);
+  assignSeparatedRedNumbers(geom, [{ ids: numberedIds, numbers: numberPool }]);
   const robberTile = geom.tiles.find(t => t.type === 'desert') || shuffle([...main].map(id=>geom.tiles[id]))[0];
   if (robberTile) robberTile.robber = true;
   const sea = geom.tiles.filter(t => t.type === 'sea');
@@ -2101,7 +2092,7 @@ const NUMBERS_78 = Object.freeze({
   fog78Faceup: [2,2,3,3,4,4,4,5,5,5,5,6,6,6,6,8,8,8,8,9,9,9,9,10,10,10,11,11,12,12],
   fog78Hidden: [2,2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12],
 });
-function apply78Numbers(geom, groups) {
+function assignSeparatedRedNumbers(geom, groups) {
   // Assign every token exactly once. Select a non-adjacent independent set for all
   // sixes/eights first; naive full-pool shuffling almost never succeeds on large islands.
   for (let attempt=0;attempt<2500;attempt++) {
@@ -2114,7 +2105,7 @@ function apply78Numbers(geom, groups) {
       (a.numbers.filter(n=>n===6||n===8).length/a.ids.length));
     for (const group of ordered) {
       const ids=group.ids, pool=group.numbers;
-      if(ids.length!==pool.length)throw new Error('Incorrect 7-8 number pool');
+      if(ids.length!==pool.length)throw new Error('Number pool size must match the number of tiles.');
       const reds=shuffle(pool.filter(n=>n===6||n===8));
       const ordinary=shuffle(ids.filter(id=>(trial[id].hiddenType||trial[id].type)!=='gold'));
       const selected=[];
@@ -2142,7 +2133,7 @@ function apply78Numbers(geom, groups) {
     }
     return;
   }
-  throw new Error('Unable to place 7-8 number discs without touching 6/8 or a red Gold Field');
+  throw new Error('Unable to separate 6/8 tokens and keep them off gold fields.');
 }
 
 function generate78Ports(geom, scen) {
@@ -2214,7 +2205,7 @@ function generate78Scenario(scenario) {
       const t=geom.tiles[id]; t.fog=true;t.revealed=false;t.hiddenType=hiddenPool[i];t.type='sea';
     });
     const hiddenLand=ids.filter(id=>geom.tiles[id].hiddenType!=='sea');
-    apply78Numbers(geom,[{ids:visibleLand.map(t=>t.id),numbers:NUMBERS_78.fog78Faceup},
+    assignSeparatedRedNumbers(geom,[{ids:visibleLand.map(t=>t.id),numbers:NUMBERS_78.fog78Faceup},
       {ids:hiddenLand,numbers:NUMBERS_78.fog78Hidden}]);
   } else {
     const land=geom.tiles.filter(t=>t.type!=='sea');
@@ -2236,7 +2227,7 @@ function generate78Scenario(scenario) {
   }
   if(scenario!=='fog_island_78') {
     const numbered=geom.tiles.filter(t=>t.type!=='sea'&&t.type!=='desert');
-    apply78Numbers(geom,[{ids:numbered.map(t=>t.id),numbers:NUMBERS_78[key]}]);
+    assignSeparatedRedNumbers(geom,[{ids:numbered.map(t=>t.id),numbers:NUMBERS_78[key]}]);
   }
   const deserts=geom.tiles.filter(t=>t.type==='desert').map(t=>t.id);
   startSeafarersRobberAndPirate(geom.tiles,deserts,{excludeUnrevealedFog:true});
@@ -2882,7 +2873,7 @@ function initGameStats(game) {
     stats.resources.byPlayer[pid] = ensurePlayerResourceStats({});
 
     stats.builds.byPlayer[pid] = { road: 0, ship: 0, ship_move: 0, settlement: 0, city: 0 };
-    stats.trades.byPlayer[pid] = { bank: 0, player: 0 };
+    stats.trades.byPlayer[pid] = { bank: 0, player: 0, proposed: 0, accepted: 0 };
     stats.dev.byPlayer[pid] = { bought: 0, played: 0, boughtByType: {}, playedByType: {} };
     stats.actions.byPlayer[pid] = { robberMoves: 0, pirateMoves: 0, robberSteals: 0, pirateSteals: 0, discards: 0 };
     stats.thieves.robber.movesByPlayer[pid] = 0;
@@ -2978,7 +2969,7 @@ function recordTrade(game, playerId, kind) {
   const st = ensureGameStats(game);
   if (!st) return;
   const t = st.trades.byPlayer[playerId];
-  if (t && Object.prototype.hasOwnProperty.call(t, kind)) t[kind] += 1;
+  if (t) t[kind] = (t[kind] || 0) + 1;
 }
 
 function recordDevBought(game, playerId, cardType) {
@@ -5768,7 +5759,7 @@ function assignCartographer4NumbersRobberPirateAndPorts(game) {
   const landIds = tiles.filter(t => t && t.type !== 'sea' && t.type !== 'desert').map(t => t.id);
   if (landIds.length === numbersPool.length) {
     if (is78) {
-      apply78Numbers(game.geom,[{ids:landIds,numbers:numbersPool}]);
+      assignSeparatedRedNumbers(game.geom,[{ids:landIds,numbers:numbersPool}]);
     } else {
     let placed = null;
     for (let attempt = 0; attempt < 2000; attempt++) {
@@ -8521,6 +8512,7 @@ if (kind === 'pirate_steal') {
     if (!Object.keys(responses).length) return { ok: false, error: 'No active players are available to trade.' };
 
     const tradeId = game.tradeSeq++;
+    recordTrade(game, playerId, 'proposed');
     game.pendingTrade = {
       id: tradeId,
       fromId: playerId,
@@ -8545,7 +8537,7 @@ if (kind === 'pirate_steal') {
 
   if (kind === 'respond_trade') {
     const tradeId = Number(action.tradeId || 0);
-    let accept = !!action.accept;
+    const accept = !!action.accept;
 
     const t = game.pendingTrade;
     if (!t || !t.id || t.id !== tradeId) return { ok: false, error: 'No such pending trade.' };
@@ -8559,17 +8551,16 @@ if (kind === 'pirate_steal') {
       return tradeSides;
     }
 
-    // If a player clicks approve but cannot afford the requested resources,
-    // treat that click as a reject so the UI shows a red X instead of a green check.
-    // (We do not auto-reject until they actually click.)
     if (accept) {
       const responder = playerById(game, playerId);
       if (!responder) return { ok: false, error: 'Player not found.' };
-      for (const [k, n] of Object.entries(t.request || {})) {
-        if ((responder.resources[k] || 0) < Number(n || 0)) {
-          accept = false;
-          break;
-        }
+      if (!canAfford(responder.resources, t.request)) {
+        return { ok: false, error: 'Insufficient Resources', tradeId };
+      }
+      t.acceptedPlayerIds ??= [];
+      if (!t.acceptedPlayerIds.includes(playerId)) {
+        t.acceptedPlayerIds.push(playerId);
+        recordTrade(game, playerId, 'accepted');
       }
     }
 
@@ -14693,7 +14684,7 @@ if (msg.type === 'create_tutorial_room') {
       }
       const beforePhase = room.game.phase;
       const result = applyAction(room, pid, msg.action);
-      if (!result.ok) sendJson(ws, { type: 'error', error: result.error });
+      if (!result.ok) sendJson(ws, { type: 'error', error: result.error, tradeId: result.tradeId });
       if (result.ok && room.tutorial && room.game?.tutorial && pid === room.tutorial.ownerId) {
         const progress = room.game.tutorial;
         if (!progress.goals) progress.goals = tutorialGuide.newProgress(pid).goals;
@@ -16160,7 +16151,7 @@ function handleAI(room) {
         }
         if (applyPolicyOptions(pid, options, 2)) { delay(120, 220); return true; }
       }
-      const accept = room.tutorial ? true : wouldAcceptTrade(pid, game.pendingTrade, diff);
+      const accept = room.tutorial ? canAfford(p.resources, game.pendingTrade.request) : wouldAcceptTrade(pid, game.pendingTrade, diff);
       const r = applyAction(room, pid, { kind: 'respond_trade', tradeId: game.pendingTrade.id, accept });
       if (r && r.ok) { delay(120, 220); return true; }
     }

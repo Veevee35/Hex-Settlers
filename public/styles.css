@@ -741,6 +741,9 @@ body.in-game .hudRollDock{display:none;}
 .ptResponseStatus.accept{color:var(--ok); border-color:rgba(56,210,122,.3); background:rgba(56,210,122,.1)}
 .ptResponseStatus.reject{color:var(--danger); border-color:rgba(255,91,91,.3); background:rgba(255,91,91,.08)}
 .ptResponseStatus.pending,.ptResponseStatus.offering{color:var(--muted); background:rgba(255,255,255,.03)}
+.tradeActionFeedback{display:flex; flex-direction:column; gap:4px; text-align:center}
+.tradeActionFeedback span{color:var(--danger); font-size:12px; font-weight:700}
+.modalActions:has(.tradeActionFeedback){align-items:flex-end}
 
 .modalBox:has(.ptStatusGrid){display:flex; flex-direction:column; max-height:calc(100dvh - 24px)}
 .modalBox:has(.ptStatusGrid) .modalBody{min-height:0; overflow:auto}

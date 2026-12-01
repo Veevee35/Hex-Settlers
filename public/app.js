@@ -3470,6 +3470,14 @@ function renderPostgameTab(tab) {
     return Number.isFinite(n) ? n : 0;
   };
 
+  const unplayedVictoryPoints = (player) => {
+    if (Array.isArray(player.devCards)) {
+      return player.devCards.filter(card => card?.type === 'victory_point' && !card.played).length;
+    }
+    const dev = stats?.dev?.byPlayer?.[player.id];
+    return Math.max(0, safeNum(dev?.boughtByType?.victory_point) - safeNum(dev?.playedByType?.victory_point));
+  };
+
   const diceTotalFor = (ds) => {
     if (!ds) return 0;
     let t = 0;
@@ -3673,6 +3681,7 @@ function renderPostgameTab(tab) {
       const hasKnightBreakdown = dv.playedByType && Object.prototype.hasOwnProperty.call(dv.playedByType, 'knight');
       const knightsPlayed = hasKnightBreakdown ? safeNum(dv.playedByType.knight) : safeNum(p.army);
       const shownVP = safeNum(p.vp);
+      const extraVP = unplayedVictoryPoints(p);
       const steals = safeNum(ac.robberSteals) + safeNum(ac.pirateSteals);
       const stolenFrom = thieves ? (
         safeNum(thieves.robber?.stolenFromByPlayer?.[p.id]) +
@@ -3686,7 +3695,7 @@ function renderPostgameTab(tab) {
         : unrankedResult ? `Unranked rating: ${unrankedResult.after} (${unrankedDelta > 0 ? '+' : ''}${unrankedDelta})` : 'Unranked · Rating unavailable for this older result';
       return makePlayerOverviewCard(p, {
         headline: `${shownVP} VP`,
-        headlineLabel: p.id === winnerId ? 'Final score · Winner' : 'Final score',
+        headlineLabel: extraVP ? `+${extraVP} unplayed VP · ${shownVP + extraVP} possible` : (p.id === winnerId ? 'Final score · Winner' : 'Final score'),
         ribbon: p.id === winnerId ? '★ Winner' : '',
         winner: p.id === winnerId,
         ratingText: ratingLabel,
@@ -4425,6 +4434,9 @@ function renderPostgameTab(tab) {
           { icon: '↝', label: 'Ship moves', value: safeNum(bl.ship_move) },
           { asset: 'Dev Cards/Knight.png', label: 'Dev played', value: safeNum(dv.played) },
           { icon: '⇄', label: 'Trades', value: safeNum(tr.bank) + safeNum(tr.player), title: `${safeNum(tr.bank)} bank / ${safeNum(tr.player)} player` },
+          { icon: '⇄', label: 'Player Trades Proposed', value: tr.proposed ?? '—' },
+          { icon: '✓', label: 'Player Trades Accepted', value: tr.accepted ?? '—' },
+          { icon: '⇄', label: 'Bank Trades', value: tr.bank ?? '—' },
           { asset: 'Robber Pirate/thief_robber.png', label: 'Robber moves', value: safeNum(ac.robberMoves) },
           { asset: 'Robber Pirate/thief_pirate.png', label: 'Pirate moves', value: safeNum(ac.pirateMoves) },
           { asset: 'Robber Pirate/thief_robber.png', label: 'Robber steals', value: safeNum(ac.robberSteals) },
@@ -4437,7 +4449,7 @@ function renderPostgameTab(tab) {
     appendOverviewGrid(section, cards);
     ui.pgTabBody.appendChild(section);
     if (!stats?.turnTimes?.byPlayer) addNote('Turn timing data is unavailable for this match; other activity totals are still shown.');
-    else addNote('Trade totals combine bank and player trades. Robber and pirate actions remain separated for direct comparison.');
+    addNote('The trade total includes completed exchanges. Each revised offer counts as a new proposal. Accepting the same offer counts once per player.');
     return;
   }
 
@@ -4452,6 +4464,8 @@ function renderPostgameTab(tab) {
     const byPlayer = stats?.dev?.byPlayer || null;
     if (!byPlayer) {
       section.appendChild(document.createTextNode('Dev card statistics are unavailable for this match.'));
+      const heldVP = players.filter(p => unplayedVictoryPoints(p) > 0);
+      if (heldVP.length) section.appendChild(makeTable(['Player', 'Unplayed VP'], heldVP.map(p => [p.name, unplayedVictoryPoints(p)])));
       ui.pgTabBody.appendChild(section);
       return;
     }
@@ -4474,6 +4488,7 @@ function renderPostgameTab(tab) {
         metrics: [
           { icon: '▶', label: 'Total played', value: safeNum(data.played) },
           { icon: '◫', label: 'Unplayed', value: Math.max(0, safeNum(data.bought) - safeNum(data.played)) },
+          { asset: 'Dev Cards/VictoryPoint.png', label: 'Unplayed VP', value: unplayedVictoryPoints(p) },
           ...types.map((type) => ({
             asset: type.asset,
             label: `${type.label} played`,
@@ -4510,6 +4525,7 @@ function renderPostgameTab(tab) {
       for (const item of [
         ['Bought', typeCount(boughtByType, type)],
         ['Played', typeCount(playedByType, type)],
+        ...(type.keys.includes('victory_point') && focus ? [['Unplayed VP', unplayedVictoryPoints(focus)]] : []),
       ]) {
         const metric = document.createElement('span');
         const metricLabel = document.createElement('small');
@@ -8351,6 +8367,10 @@ function refreshLobbyJoinLinkUi() {
 
       if (msg.type === 'error') {
         const e = msg.error || 'Error';
+        if (msg.tradeId && e === 'Insufficient Resources') {
+          showInsufficientTradeResources(msg.tradeId);
+          return;
+        }
         if (pendingPlayModeSwitch) {
           pendingPlayModeSwitch = null;
           selectedPlayMode = room?.casual ? 'casual' : room?.ranked ? 'ranked' : 'unranked';
@@ -9112,6 +9132,7 @@ function refreshLobbyJoinLinkUi() {
         sendGameAction({ kind: 'respond_trade', tradeId: trade.id, accept: false });
       }
       lastTradePromptKeySeen = pendingTradeKey();
+      insufficientTradeKey = '';
       pendingTradePromptId = 0;
       pendingTradeModalKey = '';
     }
@@ -9166,7 +9187,17 @@ function refreshLobbyJoinLinkUi() {
       b.textContent = a.label;
       b.disabled = !!a.disabled;
       b.addEventListener('click', () => a.onClick && a.onClick());
-      ui.modalActions.appendChild(b);
+      if (a.feedback) {
+        const group = document.createElement('div');
+        group.className = 'tradeActionFeedback';
+        const message = document.createElement('span');
+        message.setAttribute('role', 'alert');
+        message.textContent = a.feedback;
+        group.append(message, b);
+        ui.modalActions.appendChild(group);
+      } else {
+        ui.modalActions.appendChild(b);
+      }
     }
     ui.modal.classList.remove('hidden');
   }
@@ -16112,6 +16143,7 @@ if (ui.moveShipBtn) {
   // -------------------- Trading UI --------------------
 
   let submittedTradeKey = '';
+  let insufficientTradeKey = '';
   let lastTradePromptKeySeen = '';
   let pendingTradePromptId = 0;
   let pendingTradeModalKey = '';
@@ -16133,6 +16165,13 @@ if (ui.moveShipBtn) {
     const trade = state?.pendingTrade;
     return !!(trade?.id && myPlayerId && !historyReplay.active && !amRoomSpectator()
       && (myPlayerId === trade.fromId || Object.prototype.hasOwnProperty.call(trade.responses || {}, myPlayerId)));
+  }
+
+  function showInsufficientTradeResources(tradeId) {
+    if (modalType !== 'pendingTrade' || state?.pendingTrade?.id !== tradeId) return;
+    insufficientTradeKey = pendingTradeKey();
+    submittedTradeKey = '';
+    openPendingTradeModal(true);
   }
 
   function canOpenPlayerTrade() {
@@ -16448,7 +16487,8 @@ if (ui.moveShipBtn) {
 
     // Timer checks and unrelated state packets must not replace buttons under a
     // player's pointer or keyboard focus. Rebuild only when the offer changes.
-    const contentKey = JSON.stringify([pendingTradeKey(), t, state.paused,
+    const insufficientResources = insufficientTradeKey === pendingTradeKey();
+    const contentKey = JSON.stringify([pendingTradeKey(), t, state.paused, insufficientResources,
       (state.players || []).map(p => [p.id, p.name, p.color])]);
     lastTradePromptKeySeen = pendingTradeKey();
     pendingTradePromptId = 0;
@@ -16582,10 +16622,17 @@ if (ui.moveShipBtn) {
       }
     } else {
       const respond = (accept) => {
-        if (sendGameAction({ kind: 'respond_trade', tradeId: t.id, accept })) submittedTradeKey = pendingTradeKey();
+        if (accept && !canAffordClient(myPlayer()?.resources, t.request)) {
+          showInsufficientTradeResources(t.id);
+          return;
+        }
+        if (sendGameAction({ kind: 'respond_trade', tradeId: t.id, accept })) {
+          submittedTradeKey = pendingTradeKey();
+          insufficientTradeKey = '';
+        }
       };
       modalActions.push({ label: 'Reject', onClick: () => respond(false) });
-      modalActions.push({ label: 'Accept', primary: true, onClick: () => respond(true) });
+      modalActions.push({ label: 'Accept', primary: true, feedback: insufficientResources ? 'Insufficient Resources' : '', onClick: () => respond(true) });
     }
     modalActions.push({ label: 'Close', onClick: closeModal });
 

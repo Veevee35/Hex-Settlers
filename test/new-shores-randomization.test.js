@@ -8,7 +8,9 @@ const src = fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
 const extract = (start,end) => src.slice(src.indexOf(start),src.indexOf(end,src.indexOf(start)));
 const source = [
   extract('function isNewShoresScenario(', '\nfunction seafarersScenarioKey('),
-  extract('function newShoresGeometry(', '\nconst MAP78_PRESETS')
+  extract('function newShoresGeometry(', '\nconst MAP78_PRESETS'),
+  extract('function assignSeparatedRedNumbers(', '\nfunction generate78Ports('),
+  extract('function hasAdjacentSixEightForPlacement(', '\nfunction hasGoldSixOrEight(')
 ].join('\n');
 const neighbors = [[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]];
 function buildGeometryFromAxials(axials) {
@@ -46,7 +48,10 @@ for (const n of ['56','78']) test(`New Shores ${n} randomizes terrain, isolates 
     assert.equal(geom.tiles.filter(t=>t.type==='gold').length,3);
     assert.ok(geom.tiles.filter(t=>t.type==='gold').every(t=>t.number!==6 && t.number!==8), 'gold fields must not receive 6 or 8');
     if (n==='78') { assert.equal(geom.tiles.length,65); assert.equal(geom.tiles.filter(t=>t.type==='sea').length,17); }
-    assert.equal(geom.tiles.filter(t=>t.number!==null).length,pool.length);
+    assert.deepEqual(geom.tiles.map(t=>t.number).filter(n=>n!==null).sort((a,b)=>a-b),pool);
+    for (const tile of geom.tiles.filter(t=>t.number===6 || t.number===8)) {
+      for (const id of geom.tileNeighbors[tile.id]) assert.ok(![6,8].includes(geom.tiles[id].number), 'red tokens must never share an edge');
+    }
     assert.equal(geom.ports.length,9);
     const mainlandId=[...main][0], offshoreId=[...groups[1]][0];
     geom.nodeAdjTiles=[[mainlandId],[offshoreId]];

@@ -27,7 +27,6 @@ test('proposed trades stay open while responders can change their response', () 
 
   assert.doesNotMatch(appJs, /clicking an accepted player's checkmark/);
   assert.doesNotMatch(serverJs, /allReject/);
-  assert.match(serverJs, /If a player clicks approve but cannot afford[\s\S]*?accept = false/);
 });
 
 test('discard timers follow the global play timer in unranked games', () => {

@@ -31,15 +31,16 @@ function client(playerId = 'guest') {
     },
     room: { code: 'TEST' }, myPlayerId: playerId, historyReplay: { active: false },
     amRoomSpectator: () => playerId === 'spectator', isLocalPairedExtraTurn: () => false,
-    myPlayer: () => ({}), resIconSrcForTrade: kind => kind,
+    resIconSrcForTrade: kind => kind,
     send: message => sent.push(message), sendGameAction: action => sent.push(action),
     setTimeout: callback => timers.push(callback),
     modalLocked: false, modalType: null, activeToolModal: null, chatRefs: null,
-    submittedTradeKey: '', lastTradePromptKeySeen: '', pendingTradePromptId: 0, pendingTradeModalKey: '', pendingEndVotePromptId: 0,
+    submittedTradeKey: '', insufficientTradeKey: '', lastTradePromptKeySeen: '', pendingTradePromptId: 0, pendingTradeModalKey: '', pendingEndVotePromptId: 0,
     openModal(options) { context.lastModal = options; context.opens++; ui.modal.classList.remove('hidden'); },
     opens: 0,
   });
   vm.runInContext([
+    section('  function canAffordClient(', '  function resourcePanelPlayer('),
     section('  function pendingTradeKey()', '  function playerHasPortClient('),
     section('  function closeModal()', '  function openModal('),
     section('  function openPendingTradeModal(', '  function openEndGameVoteModal('),
@@ -91,6 +92,24 @@ test('trade responses refresh an open popup but unchanged timer and network upda
   c.run('handlePendingTradePrompt();');
   assert.equal(c.context.opens, 2);
   assert.equal(c.ui.modal.classList.contains('hidden'), false);
+});
+
+test('an unaffordable Accept keeps the offer pending and allows a later retry', () => {
+  const c = client('other');
+  const accept = () => c.context.lastModal.actions.find(action => action.label === 'Accept');
+  c.run('handlePendingTradePrompt();');
+  assert.equal(accept().feedback, '');
+  accept().onClick();
+  c.run('handlePendingTradePrompt();');
+  assert.equal(accept().feedback, 'Insufficient Resources');
+  assert.equal(c.ui.modal.classList.contains('hidden'), false);
+  assert.deepEqual(c.sent, []);
+  assert.equal(c.context.state.pendingTrade.responses.other, null);
+  c.run('myPlayer().resources = { ore: 1 };');
+  accept().onClick();
+  c.run('handlePendingTradePrompt();');
+  assert.equal(accept().feedback, '');
+  assert.deepEqual(JSON.parse(JSON.stringify(c.sent)), [{ kind: 'respond_trade', tradeId: 1, accept: true }]);
 });
 
 test('revised offers prompt again, while completed or expired offers cannot be reopened by responders', () => {

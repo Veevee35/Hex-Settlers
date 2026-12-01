@@ -54,7 +54,7 @@ test('V66 server uses real Seafarers build mechanics, player trades, and explici
   assert.match(server, /if \(msg\.type === 'tutorial_finish'\)/);
   assert.match(server, /tutorialGuide\.readyForSettings\(t\)/);
   assert.match(server, /if \(msg\.type === 'tutorial_prepare_routes'\)/);
-  assert.match(server, /const accept = room\.tutorial \? true : wouldAcceptTrade/);
+  assert.match(server, /const accept = room\.tutorial \? canAfford\(p\.resources, game\.pendingTrade\.request\) : wouldAcceptTrade/);
   assert.match(server, /'restart_tutorial_game',[\s\S]*?'tutorial_finish', 'tutorial_prepare_routes'/);
   assert.doesNotMatch(server, /sendJson\(ws, \{ type: 'tutorial_complete', user: safeUserPublic\(user\), skipped: true/);
   assert.doesNotMatch(server, /progress\.rolls >= 2 && progress\.endedTurns >= 2/);
