@@ -1262,6 +1262,7 @@
   const AUDIO_SFX_MIN_PCT = 0;
   const AUDIO_SFX_MAX_PCT = 200;
   const AUDIO_SFX_DEFS = [
+    { key: 'master', label: 'Master Volume' },
     { key: 'turn_bell', label: 'Turn Bell' },
     { key: 'paired_turn', label: 'Paired Turn' },
     { key: 'dice_roll_self', label: 'Your Dice Roll' },
@@ -1278,7 +1279,7 @@
     { key: 'game_winner', label: 'Winner Sound' },
     { key: 'game_loser', label: 'Loser Sound' },
   ];
-  let audioSfxLevels = Object.create(null);
+  let audioSfxLevels = defaultAudioSfxLevels();
   let audioPanel = null;
   let audioPanelOpen = false;
 
@@ -4434,9 +4435,9 @@ function renderPostgameTab(tab) {
           { icon: '↝', label: 'Ship moves', value: safeNum(bl.ship_move) },
           { asset: 'Dev Cards/Knight.png', label: 'Dev played', value: safeNum(dv.played) },
           { icon: '⇄', label: 'Trades', value: safeNum(tr.bank) + safeNum(tr.player), title: `${safeNum(tr.bank)} bank / ${safeNum(tr.player)} player` },
-          { icon: '✓', label: 'Successful Player Trades', value: tr.successful ?? '—' },
-          { icon: '⇄', label: 'Proposed Player Trades', value: tr.proposed ?? '—' },
           { icon: '⇄', label: 'Bank Trades', value: tr.bank ?? '—' },
+          { icon: '⇄', label: 'Proposed Player Trades', value: tr.proposed ?? '—' },
+          { icon: '✓', label: 'Successful Player Trades', value: tr.successful ?? '—' },
           { asset: 'Robber Pirate/thief_robber.png', label: 'Robber moves', value: safeNum(ac.robberMoves) },
           { asset: 'Robber Pirate/thief_pirate.png', label: 'Pirate moves', value: safeNum(ac.pirateMoves) },
           { asset: 'Robber Pirate/thief_robber.png', label: 'Robber steals', value: safeNum(ac.robberSteals) },
@@ -6855,6 +6856,7 @@ function syncPostgameToState() {
       slider.step = '1';
       slider.value = String(AUDIO_SFX_DEFAULT_PCT);
       slider.className = 'audioSfxSlider';
+      slider.setAttribute('aria-label', def.label);
       slider.addEventListener('input', () => {
         setAudioSfxLevel(def.key, slider.value, { persist: true, refreshPanel: true });
       });
@@ -7824,12 +7826,16 @@ function syncPostgameToState() {
 
 
   // --- Shared SFX (broadcast by server; played locally on all clients) ---
+  function mixedAudioVolume(baseVolume, effectPct) {
+    return clamp(baseVolume * (effectPct / 100) * (audioSfxLevels.master / 100), 0, 1);
+  }
+
   function makeSfxPool(src, volume = 0.9, poolSize = 4) {
     const pool = [];
     const baseVolume = Math.max(0, Math.min(1, Number(volume) || 0));
     let gainPct = 100;
     function applyPoolVolume(a) {
-      try { a.volume = clamp(baseVolume * (gainPct / 100), 0, 1); } catch (_) {}
+      try { a.volume = mixedAudioVolume(baseVolume, gainPct); } catch (_) {}
     }
     for (let i = 0; i < poolSize; i++) {
       const a = new Audio(src);
@@ -7927,14 +7933,12 @@ function syncPostgameToState() {
     audioSfxLevels = merged;
 
     try {
-      turnBell.volume = clamp(TURN_BELL_BASE_VOLUME * ((audioSfxLevels.turn_bell || AUDIO_SFX_DEFAULT_PCT) / 100), 0, 1);
+      turnBell.volume = mixedAudioVolume(TURN_BELL_BASE_VOLUME, audioSfxLevels.turn_bell);
     } catch (_) {}
 
     try {
-      for (const def of AUDIO_SFX_DEFS) {
-        if (def.key === 'turn_bell') continue;
-        const snd = sfx && sfx[def.key];
-        if (snd && typeof snd.setGainPercent === 'function') snd.setGainPercent(audioSfxLevels[def.key]);
+      for (const [key, sound] of Object.entries(sfx)) {
+        sound.setGainPercent(audioSfxLevels[key]);
       }
     } catch (_) {}
 
@@ -7980,20 +7984,19 @@ function syncPostgameToState() {
 
     // Prime turn bell too (avoids autoplay blocks during early setup turns)
     try {
-      const prevVol = turnBell.volume;
-      turnBell.volume = 0;
+      turnBell.muted = true;
       try { turnBell.currentTime = 0; } catch (_) {}
       const p = turnBell.play();
       if (p && typeof p.then === 'function') {
         p.then(() => {
           try { turnBell.pause(); } catch (_) {}
           try { turnBell.currentTime = 0; } catch (_) {}
-          turnBell.volume = prevVol;
-        }).catch(() => { turnBell.volume = prevVol; });
+          turnBell.muted = false;
+        }).catch(() => { turnBell.muted = false; });
       } else {
-        turnBell.volume = prevVol;
+        turnBell.muted = false;
       }
-    } catch (_) {}
+    } catch (_) { turnBell.muted = false; }
   }
   window.addEventListener('pointerdown', unlockSfxOnce, { once: true, passive: true });
   window.addEventListener('keydown', unlockSfxOnce, { once: true });
