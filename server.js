@@ -2873,7 +2873,7 @@ function initGameStats(game) {
     stats.resources.byPlayer[pid] = ensurePlayerResourceStats({});
 
     stats.builds.byPlayer[pid] = { road: 0, ship: 0, ship_move: 0, settlement: 0, city: 0 };
-    stats.trades.byPlayer[pid] = { bank: 0, player: 0, proposed: 0, accepted: 0 };
+    stats.trades.byPlayer[pid] = { bank: 0, player: 0, proposed: 0, successful: 0 };
     stats.dev.byPlayer[pid] = { bought: 0, played: 0, boughtByType: {}, playedByType: {} };
     stats.actions.byPlayer[pid] = { robberMoves: 0, pirateMoves: 0, robberSteals: 0, pirateSteals: 0, discards: 0 };
     stats.thieves.robber.movesByPlayer[pid] = 0;
@@ -8557,11 +8557,6 @@ if (kind === 'pirate_steal') {
       if (!canAfford(responder.resources, t.request)) {
         return { ok: false, error: 'Insufficient Resources', tradeId };
       }
-      t.acceptedPlayerIds ??= [];
-      if (!t.acceptedPlayerIds.includes(playerId)) {
-        t.acceptedPlayerIds.push(playerId);
-        recordTrade(game, playerId, 'accepted');
-      }
     }
 
     t.responses[playerId] = accept ? 'accept' : 'reject';
@@ -8633,6 +8628,7 @@ if (kind === 'pirate_steal') {
 
     recordTrade(game, t.fromId, 'player');
     recordTrade(game, withPlayerId, 'player');
+    recordTrade(game, t.fromId, 'successful');
 
     const turnBonusMs = extendPlayerTurn(game, t.fromId, 10_000, timerSegmentKey(game)) ? 10_000 : 0;
     game.pendingTrade = null;

@@ -4434,8 +4434,8 @@ function renderPostgameTab(tab) {
           { icon: '↝', label: 'Ship moves', value: safeNum(bl.ship_move) },
           { asset: 'Dev Cards/Knight.png', label: 'Dev played', value: safeNum(dv.played) },
           { icon: '⇄', label: 'Trades', value: safeNum(tr.bank) + safeNum(tr.player), title: `${safeNum(tr.bank)} bank / ${safeNum(tr.player)} player` },
-          { icon: '⇄', label: 'Player Trades Proposed', value: tr.proposed ?? '—' },
-          { icon: '✓', label: 'Player Trades Accepted', value: tr.accepted ?? '—' },
+          { icon: '✓', label: 'Successful Player Trades', value: tr.successful ?? '—' },
+          { icon: '⇄', label: 'Proposed Player Trades', value: tr.proposed ?? '—' },
           { icon: '⇄', label: 'Bank Trades', value: tr.bank ?? '—' },
           { asset: 'Robber Pirate/thief_robber.png', label: 'Robber moves', value: safeNum(ac.robberMoves) },
           { asset: 'Robber Pirate/thief_pirate.png', label: 'Pirate moves', value: safeNum(ac.pirateMoves) },
@@ -4449,7 +4449,7 @@ function renderPostgameTab(tab) {
     appendOverviewGrid(section, cards);
     ui.pgTabBody.appendChild(section);
     if (!stats?.turnTimes?.byPlayer) addNote('Turn timing data is unavailable for this match; other activity totals are still shown.');
-    addNote('The trade total includes completed exchanges. Each revised offer counts as a new proposal. Accepting the same offer counts once per player.');
+    addNote('Each revised offer counts as a new proposal. A player earns one successful trade when their offer results in a resource exchange.');
     return;
   }
 

@@ -341,7 +341,7 @@ test('six-player trades reach hosts and non-hosts promptly with private hands pr
   await peers[5].waitFor(message => message.type === 'error' && message.tradeId === tradeId && message.error === 'Insufficient Resources');
   const pending = await peers[5].waitFor(message => message.type === 'state' && message.state.pendingTrade?.id === tradeId);
   assert.equal(pending.state.pendingTrade.responses[guestId], null);
-  assert.equal(pending.state.stats.trades.byPlayer[guestId].accepted, 0);
+  assert.equal(pending.state.stats.trades.byPlayer[guestId].successful, 0);
   states = await actionFrom(1, { kind: 'propose_trade', replaceTradeId: tradeId, offer: { brick: 1 }, request: { ore: 1 } }, state => state.pendingTrade?.id > tradeId);
   tradeId = states[0].pendingTrade.id;
   for (let round = 0; round < 4; round++) {
@@ -355,13 +355,14 @@ test('six-player trades reach hosts and non-hosts promptly with private hands pr
   tradeId = states[0].pendingTrade.id;
   assert.ok(Object.values(states[0].pendingTrade.responses).every(response => response === null));
   const responderId = accounts[5].user.id;
-  await actionFrom(5, { kind: 'respond_trade', tradeId, accept: true }, state => state.pendingTrade?.responses[responderId] === 'accept');
+  states = await actionFrom(5, { kind: 'respond_trade', tradeId, accept: true }, state => state.pendingTrade?.responses[responderId] === 'accept');
+  assert.equal(states[1].stats.trades.byPlayer[proposerId].successful, 0);
   states = await actionFrom(1, { kind: 'finalize_trade', tradeId, withPlayerId: responderId }, state => state.pendingTrade === null);
   assert.equal(states[1].players.find(player => player.id === proposerId).resources.lumber, 1);
   assert.equal(states[5].players.find(player => player.id === responderId).resources.lumber, 3);
-  assert.deepEqual(states[5].stats.trades.byPlayer[responderId], { bank: 0, player: 1, proposed: 0, accepted: 2 });
+  assert.deepEqual(states[5].stats.trades.byPlayer[responderId], { bank: 0, player: 1, proposed: 0, successful: 0 });
   states = await actionFrom(1, { kind: 'bank_trade', giveKind: 'brick', takeKind: 'ore' }, state => !state.pendingTrade && state.players.find(p => p.id === proposerId).handCount === 9);
-  assert.deepEqual(states[1].stats.trades.byPlayer[proposerId], { bank: 1, player: 1, proposed: 3, accepted: 0 });
+  assert.deepEqual(states[1].stats.trades.byPlayer[proposerId], { bank: 1, player: 1, proposed: 3, successful: 1 });
   t.diagnostic(`Local action-to-state maximum by player (host first): ${deliveryTimes.map(times => `${Math.max(...times).toFixed(1)} ms`).join(', ')}`);
 });
 
