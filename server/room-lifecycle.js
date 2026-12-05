@@ -11,6 +11,19 @@ const ROOM_LIFETIMES_MS = Object.freeze({
   activeDisconnected: 2 * 60 * 60_000,
 });
 
+function isOngoingGame(room) {
+  return !!room.game && !['lobby', 'game-over'].includes(room.game.phase);
+}
+
+function updatePlayerPresence(room, onlineAccounts, at) {
+  if (!isOngoingGame(room)) return false;
+  const online = room.players.some(player => !player.isAI && !player.ai && onlineAccounts.has(player.id));
+  const since = online ? null : (room.playersOfflineSince ?? at);
+  if (since === room.playersOfflineSince) return false;
+  room.playersOfflineSince = since;
+  return true;
+}
+
 function roomExpiry(room, at = Date.now(), connected = false) {
   if (!room || typeof room !== 'object') return { expired: false, expiresAt: null, reason: '' };
   const created = Number(room.createdAt || 0) || at;
@@ -26,9 +39,9 @@ function roomExpiry(room, at = Date.now(), connected = false) {
     expiresAt = lastHuman + (connected ? ROOM_LIFETIMES_MS.occupiedLobbyIdle : ROOM_LIFETIMES_MS.emptyLobby);
     reason = 'This lobby closed after a period of inactivity.';
   } else {
-    // Never expire a connected, active game; a reconnecting participant has two
-    // hours from the last legitimate game activity to recover an empty room.
-    expiresAt = connected ? null : Math.max(lastHuman, lastActive) + ROOM_LIFETIMES_MS.activeDisconnected;
+    // Older snapshots lack a disconnect timestamp. Keep their original lease.
+    const since = room.playersOfflineSince ?? Math.max(lastHuman, lastActive);
+    expiresAt = connected ? null : since + ROOM_LIFETIMES_MS.activeDisconnected;
     reason = 'This abandoned game closed after two hours without a connection.';
   }
   return { expired: expiresAt != null && at >= expiresAt, expiresAt, reason };
@@ -44,4 +57,4 @@ const PLAYER_ACTIVITY_TYPES = new Set([
 
 function isPlayerActivity(type) { return PLAYER_ACTIVITY_TYPES.has(String(type || '')); }
 
-module.exports = { ROOM_LIFETIMES_MS, roomExpiry, isPlayerActivity };
+module.exports = { updatePlayerPresence, isOngoingGame, ROOM_LIFETIMES_MS, roomExpiry, isPlayerActivity };

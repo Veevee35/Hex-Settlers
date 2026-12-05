@@ -6,6 +6,7 @@ function serializeRoom(room) {
     code: String(room.code || ''), hostId: String(room.hostId || ''), createdAt: Number(room.createdAt || Date.now()),
     lastActiveAt: Number(room.lastActiveAt || room.createdAt || Date.now()),
     lastHumanActivityAt: Number(room.lastHumanActivityAt || room.lastActiveAt || room.createdAt || Date.now()),
+    ...(room.playersOfflineSince === undefined ? {} : { playersOfflineSince: room.playersOfflineSince }),
     rematchRoomCode: String(room.rematchRoomCode || ''), finishedAt: Number(room.finishedAt || 0),
     discordInstanceId: String(room.discordInstanceId || '').slice(0, 160),
     ranked: !!room.ranked, casual: !!room.casual, challenge: room.challenge || null, tutorial: room.tutorial || null, visibility: room.visibility === 'public' ? 'public' : 'private', friendsOnly: !!room.friendsOnly, bossIds: Array.isArray(room.bossIds) ? room.bossIds : [],
@@ -32,6 +33,11 @@ function restoreRoom(record, defaultRules) {
     code, hostId, createdAt: Number(record.createdAt || Date.now()),
     lastActiveAt: Number(record.lastActiveAt || record.createdAt || Date.now()),
     lastHumanActivityAt: Number(record.lastHumanActivityAt || record.lastActiveAt || record.createdAt || Date.now()),
+    // A null in an ongoing game means a participant was online at shutdown.
+    ...(game && !['lobby', 'game-over'].includes(game.phase) ? {
+      playersOfflineSince: record.playersOfflineSince === null ? Date.now() :
+        Number(record.playersOfflineSince || Math.max(record.lastHumanActivityAt || 0, record.lastActiveAt || 0) || record.createdAt || Date.now()),
+    } : {}),
     rematchRoomCode: String(record.rematchRoomCode || ''), finishedAt: Number(record.finishedAt || 0),
     discordInstanceId: typeof record.discordInstanceId === 'string' && /^[a-zA-Z0-9_-]{4,160}$/.test(record.discordInstanceId) ? record.discordInstanceId : '',
     ranked: !!record.ranked, casual: !!record.casual, tutorial: record.tutorial && record.tutorial.ownerId === hostId ? { ownerId: hostId, version: record.tutorial.version || 1 } : null, challenge: record.challenge && Number.isInteger(record.challenge.playerCount) && record.challenge.playerCount >= 4 && record.challenge.playerCount <= 8 && /^\d{4}-\d{2}-\d{2}$/.test(record.challenge.kind === 'daily' ? record.challenge.dayId : record.challenge.weekId) ? (record.challenge.kind === 'daily' ? { kind:'daily', dayId: record.challenge.dayId, playerCount: record.challenge.playerCount } : { kind:'weekly', weekId: record.challenge.weekId, playerCount: record.challenge.playerCount }) : null, visibility: record.visibility === 'public' ? 'public' : 'private', friendsOnly: !!record.friendsOnly, bossIds: Array.isArray(record.bossIds) ? record.bossIds.filter(id => typeof id === 'string' && id !== hostId && players.some(p => p && p.id === id)).slice(0,8) : [],

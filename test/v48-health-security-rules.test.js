@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
-const { ROOM_LIFETIMES_MS, roomExpiry, isPlayerActivity } = require('../server/room-lifecycle');
+const { ROOM_LIFETIMES_MS, roomExpiry, updatePlayerPresence, isPlayerActivity } = require('../server/room-lifecycle');
 const { restoreRoom, serializeRoom } = require('../server/active-rooms');
 const { SlidingWindowRateLimiter } = require('../server/security');
 
@@ -33,6 +33,34 @@ test('finished-game room cleanup uses game end time even while state broadcasts 
   assert.equal(roomExpiry(finished, t0 + ROOM_LIFETIMES_MS.finishedDisconnected + 1, false).expired, true);
   assert.equal(roomExpiry(finished, t0 + ROOM_LIFETIMES_MS.finishedConnected - 1, true).expired, false);
   assert.equal(roomExpiry(finished, t0 + ROOM_LIFETIMES_MS.finishedConnected + 1, true).expired, true);
+});
+
+test('paused games expire two hours after the last human goes offline, including across a restart', () => {
+  const game = { ...room({ phase: 'main-actions', paused: true }), code: 'ABCD', hostId: 'host',
+    players: [{ id: 'host' }, { id: 'guest' }, { id: 'bot', isAI: true }], spectators: [{ id: 'viewer' }] };
+  const online = new Set(['host', 'guest', 'viewer', 'bot']);
+  const limit = ROOM_LIFETIMES_MS.activeDisconnected;
+  updatePlayerPresence(game, online, t0);
+  online.delete('host');
+  updatePlayerPresence(game, online, t0 + 2 * limit);
+  assert.equal(game.playersOfflineSince, null);
+  assert.equal(roomExpiry(game, t0 + 2 * limit, true).expired, false);
+  online.delete('guest');
+  const left = t0 + 3 * limit;
+  updatePlayerPresence(game, online, left);
+  online.add('host');
+  updatePlayerPresence(game, online, left + limit - 1);
+  assert.equal(game.playersOfflineSince, null);
+  online.delete('host');
+  const disconnected = left + limit;
+  updatePlayerPresence(game, online, disconnected);
+  game.lastActiveAt = disconnected + 5000; // broadcasts cannot extend the lease
+  const restored = restoreRoom(serializeRoom(game), {});
+  updatePlayerPresence(restored, online, disconnected + 6000);
+  assert.equal(restored.game.paused, true);
+  assert.equal(restored.playersOfflineSince, disconnected);
+  assert.equal(roomExpiry(restored, disconnected + limit - 1, false).expired, false);
+  assert.equal(roomExpiry(restored, disconnected + limit, false).expired, true);
 });
 
 test('player activity ignores heartbeat, state polling, and preview queries', () => {

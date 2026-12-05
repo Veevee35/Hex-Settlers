@@ -26,7 +26,7 @@ const { SESSION_COOKIE_NAME, clearSessionCookie, parseCookies, readJsonBody, req
 const { PROVIDERS: OAUTH_PROVIDERS, providerAvailability, beginOAuth, finishOAuth, clearFlowCookie, safeReturnPath } = require('./server/oauth-login');
 const { claimOAuthUsername, finishVerifiedEmailLink, usernameAvailability } = require('./server/account-onboarding');
 const { parseClientMessage } = require('./server/protocol');
-const { roomExpiry, isPlayerActivity, ROOM_LIFETIMES_MS } = require('./server/room-lifecycle');
+const { isOngoingGame, updatePlayerPresence, roomExpiry, isPlayerActivity, ROOM_LIFETIMES_MS } = require('./server/room-lifecycle');
 const {
   TEXTURE_PACK_ASSET_REL,
   builtinTexturePack,
@@ -9541,6 +9541,7 @@ const ACTIVE_ROOMS_SAVE_DEBOUNCE_MS = 400;
 let activeRoomsSaveTimer = null;
 
 function activeRoomSnapshot() {
+  for (const room of rooms.values()) updatePlayerPresence(room, userSockets, now());
   return { version: 1, rooms: Array.from(rooms.values()).map(serializeRoom).filter(Boolean) };
 }
 
@@ -9576,6 +9577,7 @@ function loadActiveRooms() {
         refreshLegacyRankedBallot(room);
         ensureChallengeRoomInvariants(room);
         rooms.set(room.code, room);
+        if (record.playersOfflineSince === null && isOngoingGame(room)) scheduleActiveRoomsSave();
       }
     }
   } catch (error) {
@@ -10412,12 +10414,24 @@ function roomHasOpenSocket(room) {
   return false;
 }
 
+function currentRoomExpiry(room) {
+  if (!isOngoingGame(room)) return roomExpiry(room, now(), roomHasOpenSocket(room));
+  if (updatePlayerPresence(room, userSockets, now())) scheduleActiveRoomsSave();
+  return roomExpiry(room, now(), room.playersOfflineSince === null);
+}
+
+function refreshUserRoomPresence(userId) {
+  for (const room of rooms.values()) {
+    if (room.players.some(p => p.id === userId) && updatePlayerPresence(room, userSockets, now())) scheduleActiveRoomsSave();
+  }
+}
+
 function cleanupRooms() {
   let changed = false;
   const removedTextureStorageKeys = new Set();
   for (const [code, room] of rooms.entries()) {
     texturePackUploadsForRoom(room);
-    const expiry = roomExpiry(room, now(), roomHasOpenSocket(room));
+    const expiry = currentRoomExpiry(room);
     if (!expiry.expired) continue;
     if (room.game && !['lobby','game-over'].includes(room.game.phase) && !room.tutorial && !room._dryRun && !AI_TRAINING_MODE) BETA.abandoned();
     for (const socket of room.sockets?.values?.() || []) {
@@ -10533,10 +10547,14 @@ function activateAuthenticatedSocket(ws, user) {
   if (!ws || ws.readyState !== WebSocket.OPEN || !user) return false;
   let sockets = userSockets.get(user.id);
   if (!(sockets instanceof Set)) {
+    // Enforce the deadline if someone returns between cleanup ticks.
+    if ([...rooms.values()].some(room => isOngoingGame(room) && room.players.some(p => p.id === user.id) &&
+        room.playersOfflineSince != null && currentRoomExpiry(room).expired)) cleanupRooms();
     sockets = new Set();
     userSockets.set(user.id, sockets);
   }
   sockets.add(ws);
+  if (sockets.size === 1) refreshUserRoomPresence(user.id);
   ws._userId = user.id;
   ws._username = user.username;
   ws._authed = true;
@@ -10552,7 +10570,10 @@ function unregisterAuthenticatedSocket(ws) {
   const sockets = userSockets.get(uid);
   if (!(sockets instanceof Set)) return;
   sockets.delete(ws);
-  if (sockets.size === 0) userSockets.delete(uid);
+  if (sockets.size === 0) {
+    userSockets.delete(uid);
+    refreshUserRoomPresence(uid);
+  }
 }
 
 function revokeAuthToken(user, token) {
@@ -10569,6 +10590,7 @@ function disconnectUserSessions(userId, reason = 'Your password was reset. Pleas
     try { socket.close(4001, reason.slice(0, 120)); } catch (_) {}
   }
   userSockets.delete(uid);
+  refreshUserRoomPresence(uid);
 }
 
 function sendHttpJson(req, res, statusCode, payload, extraHeaders = {}) {
@@ -11798,7 +11820,7 @@ async function handleAdminHttp(req, res, urlPath) {
       if (!room.game || room.game.phase === 'lobby') waitingRooms++;
       else if (room.game.phase !== 'game-over') activeGames++;
       else finishedRooms++;
-      const lease = roomExpiry(room, Date.now(), roomHasOpenSocket(room));
+      const lease = currentRoomExpiry(room);
       if (lease.expired) expiringRooms++;
       if (room.game?.paused) pausedGames++;
       if (room.casual) casualRooms++;
