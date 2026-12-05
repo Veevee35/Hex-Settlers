@@ -2,6 +2,9 @@
 
 **Architecture:** Cloudflare Workers Assets (website) → Worker (`/api/*`, `/ws`, `/health`) → one `HexGameContainer` Durable Object → one Cloudflare Container running the existing Node v48 game engine. The container uses a **private R2 bucket** for `users.json`, `game_history.json`, `active_rooms.json`, `rating_policy.json`, `neural_ai_model.json`, historical admin backups, and uploaded texture packs. The downloadable built-in texture template is served from a separate public-by-route R2 key, not from a public R2 bucket. **No Railway origin, Railway CLI, D1 database, or external VPS is required.**
 
+Use `GET /uptime` or `HEAD /uptime` for recurring availability monitors. This checks the Worker and leaves a sleeping game container asleep. Use `/health` for an intentional check of the game server and its persistence state. It can start the container. The game container is configured to sleep after ten idle minutes. Open game WebSockets keep it running.
+
+
 This is intentionally **a Durable-Object-managed Container**, not a rewrite into one native Durable Object per lobby. The v48 engine uses Node's HTTP/WebSocket `upgrade` event, filesystem, and background AI timers. Keeping that engine inside Cloudflare Containers is the least disruptive full-game migration. It requires your **Workers Paid** account, the R2 service you've enabled, and Docker Desktop to build the image. It also incurs **Containers/R2 usage charges**, which are separate from merely having Workers Paid. This package has been syntax-checked and passed the existing Node tests locally, but it has not been deployed to your Cloudflare account or tested in a real Cloudflare Container.
 
 ## Files to use

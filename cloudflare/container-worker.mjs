@@ -114,7 +114,7 @@ export class HexGameContainer extends Container {
   defaultPort = 3000;
   // Keep ongoing WebSocket games alive. Idle containers can stop and rehydrate
   // from R2 on the next request. Do not let two copies run against the same data.
-  sleepAfter = '2h';
+  sleepAfter = '10m';
   // Startup probe is internal to the container. Public /health still requires
   // the trusted Worker header; /ready never accepts game actions.
   pingEndpoint = 'localhost/ready';
@@ -194,6 +194,12 @@ export default {
     }
     if (adminHost && !isAllowedAdminPortalPath(path)) {
       return hardened(new Response('Not found', { status: 404 }), request);
+    }
+    if (path === '/uptime') {
+      const headers = { 'Cache-Control': 'no-store', Allow: 'GET, HEAD' };
+      if (request.method === 'HEAD') return hardened(new Response(null, { headers }), request);
+      if (request.method === 'GET') return hardened(Response.json({ ok: true, service: 'worker' }, { headers }), request);
+      return hardened(new Response(null, { status: 405, headers }), request);
     }
     // Worker static assets have a 25 MiB per-file cap. The downloadable 27 MiB
     // texture-pack template lives in R2 and is the only public object served there.

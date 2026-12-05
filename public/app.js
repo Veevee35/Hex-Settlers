@@ -2377,6 +2377,7 @@
     try { payload = await response.json(); } catch (_) {}
     if (!response.ok || !payload.ok) {
       const error = new Error(payload.error || 'Authentication failed.');
+      error.status = response.status;
       error.captchaRequired = payload.captchaRequired === true;
       error.lockedUntil = Number(payload.lockedUntil || 0);
       throw error;
@@ -2431,7 +2432,13 @@
     try {
       if (activeSocket && (activeSocket.readyState === WebSocket.OPEN || activeSocket.readyState === WebSocket.CONNECTING)) activeSocket.close();
     } catch (_) {}
-    scheduleWebsocketReconnect(0);
+    stopWebsocketHeartbeat();
+    if (authUser) scheduleWebsocketReconnect(0);
+    else {
+      websocketReconnectAllowed = false;
+      websocketAuthenticated = false;
+      setConn(false, 'Signed out');
+    }
   }
 
   async function authenticateInBrowser(action, credentials) {
@@ -9019,7 +9026,12 @@ function refreshLobbyJoinLinkUi() {
       if (result.user) setAuthState(result.user, null, { clearToken: true });
     }).catch(() => { /* No management session yet; show sign-in. */ });
   } else {
-    connect();
+    // Open the game socket for returning players. On a transient failure,
+    // retain the socket's existing connection recovery behavior.
+    void authApi('session').then(() => connect()).catch(error => {
+      if (error.status !== 401) connect();
+      else if (!authUser && !ws) setConn(false, 'Signed out');
+    });
   }
   handleOAuthReturnFromUrl();
   if (!IS_DISCORD_ACTIVITY && !IS_ADMIN_PORTAL) {
@@ -10298,7 +10310,7 @@ function refreshLobbyJoinLinkUi() {
 
   function renderAdminHealthMonitor(container) {
     container.replaceChildren();
-    const intro = adminElement('p', 'smallNote', 'Live diagnostics reported by this Node game-server instance. CPU % is measured over the previous sample (100% = one logical CPU); host-wide usage is not available to this process. Refreshes every 5 seconds while this tab is open.');
+    const intro = adminElement('p', 'smallNote', 'Live diagnostics reported by this Node game-server instance. CPU % is measured over the previous sample (100% = one logical CPU); host-wide usage is not available to this process. Use Refresh Diagnostics for a new sample.');
     const summary = adminElement('div', 'adminHealthGrid');
     const details = adminElement('div', 'adminHealthDetails');
     const status = adminElement('div', 'smallNote', 'Connecting to server diagnostics…');
@@ -10346,10 +10358,6 @@ function refreshLobbyJoinLinkUi() {
     }
     refreshButton.addEventListener('click', refresh);
     void refresh();
-    const interval = setInterval(() => {
-      if (!container.isConnected || !container.closest('.adminDashboard')?.querySelector('.adminTabs .active[data-tab="health"]')) clearInterval(interval);
-      else void refresh();
-    }, 5000);
   }
 
   // --- Administrator game analytics: live occupancy + durable time series. ---
@@ -10410,7 +10418,7 @@ function refreshLobbyJoinLinkUi() {
     panel.appendChild(svg); host.appendChild(panel);
   }
 
-  function renderAdminGameStats(container) {
+  function renderAdminGameStats(container, snapshots) {
     container.replaceChildren();
     const shell = adminElement('div', 'adminStats');
     const top = adminElement('div', 'adminStatsTop');
@@ -10426,7 +10434,7 @@ function refreshLobbyJoinLinkUi() {
     const refreshButton = adminElement('button', 'btn', 'Refresh now'); refreshButton.type = 'button';
     buttons.append(period, refreshButton); top.append(title, buttons);
     const status = adminElement('div', 'adminStatsStatus', 'Loading analytics…'); status.setAttribute('role', 'status');
-    const liveTitle = adminElement('h3', 'adminStatsSectionTitle', 'Right now');
+    const liveTitle = adminElement('h3', 'adminStatsSectionTitle', 'At last update');
     const liveMetrics = adminElement('div', 'adminStatsMetrics');
     const periodTitle = adminElement('h3', 'adminStatsSectionTitle', 'Selected period');
     const rangeMetrics = adminElement('div', 'adminStatsMetrics');
@@ -10446,17 +10454,26 @@ function refreshLobbyJoinLinkUi() {
     let busy = false;
     let generation = 0;
     let pendingRefresh = false;
-    let visible = true;
-    const isOpen = () => visible && container.isConnected &&
+    const isOpen = () => shell.isConnected &&
       !!container.closest('.adminDashboard')?.querySelector('.adminTabs [data-tab="stats"].active');
-    async function refresh() {
+    async function refresh(useSnapshot = false) {
       if (!isOpen()) return;
       if (busy) { pendingRefresh = true; return; }
       busy = true; const request = ++generation;
       refreshButton.disabled = true;
       try {
-        const data = await adminApi('game-stats', { range:period.value });
-        if (!isOpen() || request !== generation) return;
+        const range = period.value;
+        const cached = useSnapshot && snapshots.get(range);
+        const data = cached || await adminApi('game-stats', { range });
+        if (!isOpen() || range !== period.value || request !== generation) return;
+        snapshots.set(range, data);
+        try {
+          sessionStorage.setItem(snapshotKey, JSON.stringify({
+            sampledAt: data.sampledAt,
+            activeGames: data.live.activeGames,
+            onlineAccounts: data.live.onlineAccounts,
+          }));
+        } catch (_) { /* The in-memory snapshot remains available. */ }
         const live = data.live || {}, history = data.history || {}, peaks = data.peaks || {};
         const time = new Date(data.sampledAt).toLocaleString(undefined, {timeZone:'America/Chicago'});
         status.textContent = `Updated ${time} CT · ${data.series.length-1} historical readings · Collecting since ${new Date(data.startedCollectingAt).toLocaleString()}`;
@@ -10556,13 +10573,20 @@ function refreshLobbyJoinLinkUi() {
         if (pendingRefresh) { pendingRefresh = false; void refresh(); }
       }
     }
-    refreshButton.addEventListener('click', refresh);
-    period.addEventListener('change', () => { void refresh(); });
-    void refresh();
-    const interval = setInterval(() => {
-      if (!isOpen()) { visible = false; clearInterval(interval); }
-      else void refresh();
-    }, 20_000);
+    refreshButton.addEventListener('click', () => { void refresh(); });
+    period.addEventListener('change', () => { void refresh(true); });
+    const snapshotKey = 'hex_admin_last_counts_' + authUser.id;
+    if (snapshots.has(period.value)) void refresh(true);
+    else {
+      status.textContent = 'Select Refresh now to load game stats.';
+      try {
+        const last = JSON.parse(sessionStorage.getItem(snapshotKey));
+        if (last && Number.isInteger(last.activeGames) && Number.isInteger(last.onlineAccounts)) {
+          const time = new Date(last.sampledAt).toLocaleString(undefined, { timeZone: 'America/Chicago' });
+          status.textContent = `Last recorded ${time} CT: ${last.activeGames} active games, ${last.onlineAccounts} online accounts.`;
+        }
+      } catch (_) { /* Storage may be disabled. */ }
+    }
   }
 
   function renderAdminClientStats(container) {
@@ -10656,6 +10680,7 @@ function refreshLobbyJoinLinkUi() {
       ['health', 'Health Monitor'],
     ];
     const buttons = [];
+    const snapshots = new Map();
     const selectTab = key => {
       buttons.forEach(button => {
         const active = button.dataset.tab === key;
@@ -10663,7 +10688,7 @@ function refreshLobbyJoinLinkUi() {
         button.setAttribute('aria-selected', active ? 'true' : 'false');
       });
       content.replaceChildren();
-      if (key === 'stats') renderAdminGameStats(content);
+      if (key === 'stats') renderAdminGameStats(content, snapshots);
       if (key === 'clients') renderAdminClientStats(content);
       if (key === 'beta') window.renderHexBetaAdmin?.(content, adminApi);
       if (key === 'server') void openServerManagementConsole(content);
