@@ -7059,6 +7059,59 @@ function shipEdgeConnectsToPlayer(game, edgeId, playerId, ignoreEdgeId = null) {
   return false;
 }
 
+function shipMoveSourceError(game, playerId, fromEdgeId) {
+  if ((game.rules?.mapMode || 'classic') !== 'seafarers') return 'Ships are only available in Seafarers mode.';
+  const okPhase = (game.phase === 'main-actions' || game.phase === 'main-await-roll');
+  if (!okPhase) return 'You can only move ships during your turn.';
+  if (!isEdgeOnBoard(game, fromEdgeId)) return 'Bad edge.';
+  if (game.shipMoveUsed && game.shipMoveUsed[playerId] === game.turnNumber) return 'You already moved a ship this turn.';
+  if (edgeTouchesPirate(game, fromEdgeId)) return 'The pirate blocks moving that ship.';
+  const edge = game.geom.edges[fromEdgeId];
+  if (!edge) return 'Bad edge.';
+  if (edge.shipOwner !== playerId) return 'You can only move your own ship.';
+  if (shipWasPlacedThisOpportunity(game, fromEdgeId, playerId)) {
+    return 'A ship just placed cannot be moved until your next turn or extra turn.';
+  }
+  if (!shipIsMovable(game, fromEdgeId, playerId)) return 'Only an end ship can be moved.';
+  return null;
+}
+
+function shipMoveDestinationError(game, playerId, fromEdgeId, toEdgeId) {
+  if (!isEdgeOnBoard(game, toEdgeId)) return 'Bad edge.';
+  if (fromEdgeId === toEdgeId) return 'Choose a different destination.';
+  const edge = game.geom.edges[toEdgeId];
+  if (!edge) return 'Bad edge.';
+  if (edge.shipOwner || edge.roadOwner) return 'That edge is already occupied.';
+  if (!edgeTouchesSeaAfterOuterSeaTrim(game, toEdgeId)) return 'Ships must be moved to sea edges.';
+
+  if (isFogIslandGame(game)) {
+    const tiles = edgeAdjTilesAfterOuterSeaTrim(game, toEdgeId)
+      .map(tileId => game.geom.tiles?.[tileId]).filter(Boolean);
+    if (tiles.length && tiles.every(tile => tile.fog && !tile.revealed)) {
+      return 'You must explore from an adjacent revealed tile.';
+    }
+  }
+  if (edgeTouchesPirate(game, toEdgeId)) return 'The pirate blocks that destination.';
+  if (!shipEdgeConnectsToPlayer(game, toEdgeId, playerId, fromEdgeId)) {
+    return 'Moved ship must remain connected to your ships or a settlement/city.';
+  }
+  return null;
+}
+
+function listShipMoveTargets(game, playerId, fromEdgeId) {
+  if (!game || game.paused || !isPlayersTurn(game, playerId)) return [];
+  const player = playerById(game, playerId);
+  if (!player || player.departed || game.special?.kind === 'production_gold' ||
+      (game.special?.kind === 'discovery_gold' && game.special.forPlayerId === playerId)) return [];
+  if (shipMoveSourceError(game, playerId, fromEdgeId)) return [];
+
+  const targets = [];
+  for (let toEdgeId = 0; toEdgeId < game.geom.edges.length; toEdgeId++) {
+    if (!shipMoveDestinationError(game, playerId, fromEdgeId, toEdgeId)) targets.push(toEdgeId);
+  }
+  return targets;
+}
+
 function pirateVictims(game, pirateTileId, thiefId) {
   const victims = new Set();
   for (const e of game.geom.edges || []) {
@@ -7618,64 +7671,13 @@ if (ttdFarSideBonus) {
   }
 
   if (kind === 'move_ship') {
-    if ((game.rules?.mapMode || 'classic') !== 'seafarers') return { ok: false, error: 'Ships are only available in Seafarers mode.' };
-    const okPhase = (game.phase === 'main-actions' || game.phase === 'main-await-roll');
-    if (!okPhase) return { ok: false, error: 'You can only move ships during your turn.' };
+    const { fromEdgeId, toEdgeId } = action;
+    const error = shipMoveSourceError(game, playerId, fromEdgeId) ||
+      shipMoveDestinationError(game, playerId, fromEdgeId, toEdgeId);
+    if (error) return { ok: false, error };
 
-    const fromEdgeId = action.fromEdgeId;
-    const toEdgeId = action.toEdgeId;
-    if (!isEdgeOnBoard(game, fromEdgeId) || !isEdgeOnBoard(game, toEdgeId)) return { ok: false, error: 'Bad edge.' };
-    if (fromEdgeId === toEdgeId) return { ok: false, error: 'Choose a different destination.' };
-
-    const used = (game.shipMoveUsed && game.shipMoveUsed[playerId] === game.turnNumber);
-    if (used) return { ok: false, error: 'You already moved a ship this turn.' };
-
-    const fromE = game.geom.edges[fromEdgeId];
     const toE = game.geom.edges[toEdgeId];
-    // Pirate blocks moving ships both into and out of adjacent edges.
-    if (edgeTouchesPirate(game, fromEdgeId)) return { ok: false, error: 'The pirate blocks moving that ship.' };
-    if (!fromE || !toE) return { ok: false, error: 'Bad edge.' };
-    if (fromE.shipOwner !== playerId) return { ok: false, error: 'You can only move your own ship.' };
-    if (shipWasPlacedThisOpportunity(game, fromEdgeId, playerId)) {
-      return { ok: false, error: 'A ship just placed cannot be moved until your next turn or extra turn.' };
-    }
-    if (toE.shipOwner || toE.roadOwner) return { ok: false, error: 'That edge is already occupied.' };
-
-    // Must be a movable end-ship (classic Seafarers rule).
-    if (!shipIsMovable(game, fromEdgeId, playerId)) return { ok: false, error: 'Only an end ship can be moved.' };
-
-    // Destination must touch sea and must not be blocked by pirate.
-    const adj = edgeAdjTilesAfterOuterSeaTrim(game, toEdgeId);
-    const touchesSea = edgeTouchesSeaAfterOuterSeaTrim(game, toEdgeId);
-    if (!touchesSea) return { ok: false, error: 'Ships must be moved to sea edges.' };
-
-    // Fog Island: you cannot move a ship "inside" unrevealed fog (i.e., to an edge adjacent only to unrevealed fog).
-    // Exploration is triggered from an adjacent known tile.
-    if (isFogIslandGame(game)) {
-      let hasHiddenFog = false;
-      let hasKnownNeighbor = false;
-      for (const tid of adj) {
-        const t = game.geom.tiles?.[tid];
-        if (!t) continue;
-        if (t.fog && !t.revealed) hasHiddenFog = true;
-        else hasKnownNeighbor = true;
-      }
-      if (hasHiddenFog && !hasKnownNeighbor) {
-        // Restore ship if we already removed it.
-        fromE.shipOwner = playerId;
-        return { ok: false, error: 'You must explore from an adjacent revealed tile.' };
-      }
-    }
-    if (edgeTouchesPirate(game, toEdgeId)) return { ok: false, error: 'The pirate blocks that destination.' };
-
-    // Temporarily remove the ship, then require that the destination connects to your ship/building network.
-    fromE.shipOwner = null;
-    const connected = shipEdgeConnectsToPlayer(game, toEdgeId, playerId, fromEdgeId);
-    if (!connected) {
-      fromE.shipOwner = playerId;
-      return { ok: false, error: 'Moved ship must remain connected to your ships or a settlement/city.' };
-    }
-
+    game.geom.edges[fromEdgeId].shipOwner = null;
     toE.shipOwner = playerId;
     clearShipPlacementMarker(game, fromEdgeId);
     clearShipPlacementMarker(game, toEdgeId);
@@ -14575,35 +14577,12 @@ if (msg.type === 'create_tutorial_room') {
     }
 
     if (msg.type === 'query_ship_move_targets') {
-      if (!room.game) {
-        sendJson(ws, { type: 'ship_move_targets', fromEdgeId: msg.fromEdgeId, targets: [] });
-        return;
-      }
-      const game = room.game;
       const fromEdgeId = Math.floor(Number(msg.fromEdgeId));
-      if (!Number.isFinite(fromEdgeId) || fromEdgeId < 0 || fromEdgeId >= (game.geom?.edges?.length || 0)) {
+      if (!Number.isFinite(fromEdgeId)) {
         sendJson(ws, { type: 'ship_move_targets', fromEdgeId: msg.fromEdgeId, targets: [] });
         return;
       }
-      if (game.paused || !isPlayersTurn(game, pid)) {
-        sendJson(ws, { type: 'ship_move_targets', fromEdgeId, targets: [] });
-        return;
-      }
-      const fromE = game.geom.edges[fromEdgeId];
-      if (!fromE || fromE.shipOwner !== pid) {
-        sendJson(ws, { type: 'ship_move_targets', fromEdgeId, targets: [] });
-        return;
-      }
-
-      const targets = [];
-      for (let toEdgeId = 0; toEdgeId < (game.geom?.edges?.length || 0); toEdgeId++) {
-        if (toEdgeId === fromEdgeId) continue;
-        const clonedGame = cloneGameForSimulation(game);
-        if (!clonedGame) continue;
-        const tempRoom = { game: clonedGame, _dryRun: true };
-        const r = applyAction(tempRoom, pid, { kind: 'move_ship', fromEdgeId, toEdgeId });
-        if (r && r.ok) targets.push(toEdgeId);
-      }
+      const targets = listShipMoveTargets(room.game, pid, fromEdgeId);
       sendJson(ws, { type: 'ship_move_targets', fromEdgeId, targets });
       return;
     }
