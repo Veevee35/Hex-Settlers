@@ -17,7 +17,7 @@
       "class_name": "HexGameContainer",
       "image": "./cloudflare/Dockerfile",
       "image_build_context": ".",
-      "instance_type": "standard-1",
+      "instance_type": "basic",
       "max_instances": 1
     }
   ],
