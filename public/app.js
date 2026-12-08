@@ -588,6 +588,36 @@
     return defaultTexturePackUrl(norm);
   }
 
+  function terrainIcon(name) {
+    const image = document.createElement('img');
+    image.className = 'terrainIcon';
+    image.alt = '';
+    image.draggable = false;
+    image.src = `/icons/terrain/${name}.webp`;
+    return image;
+  }
+
+  function gameIcon({ piece: kind, color, asset, icon }) {
+    if (kind) {
+      const piece = document.createElement('span');
+      piece.className = 'gamePieceIcon';
+      piece.setAttribute('aria-hidden', 'true');
+      const source = resolveLegacyTextureUrl(STRUCT_IMG_SRC[playerColorIndex(color)] || STRUCT_IMG_SRC[0]);
+      const position = tokenBgPosPct(kind);
+      piece.style.backgroundImage = `url('${source}')`;
+      piece.style.backgroundPosition = `${position.x}% ${position.y}%`;
+      return piece;
+    }
+    if (asset) {
+      const image = document.createElement('img');
+      image.alt = '';
+      image.draggable = false;
+      setTextureImageElementSrcFromRel(image, asset);
+      return image;
+    }
+    return terrainIcon(icon);
+  }
+
   function getTextureAssetUrl(rel) {
     return resolveTextureAssetUrl(rel);
   }
@@ -1714,7 +1744,7 @@
     const champion = rows[0];
     const spotlightLabel = document.createElement('div');
     spotlightLabel.className = 'challengeTopPlayerLabel';
-    spotlightLabel.textContent = `★ ${kindLabel.toUpperCase()} #1 · ${count}-PLAYER CHALLENGE`;
+    spotlightLabel.append(terrainIcon('trophy'), `${kindLabel.toUpperCase()} #1 · ${count}-PLAYER CHALLENGE`);
     spotlight.appendChild(spotlightLabel);
     const championName = document.createElement('strong');
     championName.className = 'challengeTopPlayerName';
@@ -2605,7 +2635,11 @@
     if (loggedIn) {
       const label = authUser.displayName || authUser.username || '?';
       if ($('accountOrbInitial')) $('accountOrbInitial').textContent = label.slice(0, 1).toUpperCase();
-      if ($('accountMenuName')) $('accountMenuName').textContent = `${label} · ${authUser.username}${authUser.foundingPlaytester ? ' · ★ Founding Playtester' : ''}`;
+      const menuName = $('accountMenuName');
+      if (menuName) {
+        menuName.textContent = `${label} · ${authUser.username}`;
+        if (authUser.foundingPlaytester) menuName.append(' · ', terrainIcon('shield'), 'Founding Playtester');
+      }
       if (ui.nameInput) ui.nameInput.value = label;
     }
     if (ui.authStatus) {
@@ -3110,21 +3144,21 @@
 
 // -------------------- Post-game overlay (splash + stats) --------------------
 const POSTGAME_RESOURCE_CATEGORIES = Object.freeze([
-  { key: 'gain_dice', direction: 'gain', icon: '⚄', label: 'Resources gained from dice rolls', sources: ['production', 'gold_production'] },
-  { key: 'gain_own_roll', direction: 'gain', icon: '⚄', label: 'Resources gained on own rolls', detail: ['ownRoll', 'ownGold'] },
-  { key: 'gain_steal', direction: 'gain', icon: '♜', label: 'Resources gained from robber and pirate', sources: ['steal'] },
-  { key: 'gain_dev', direction: 'gain', icon: '✦', label: 'Resources gained from Monopolies and Years of Plenty', sources: ['dev'] },
-  { key: 'gain_trade', direction: 'gain', icon: '⇄', label: 'Gained from trades (partner unknown)', sources: ['trade'] },
-  { key: 'gain_player_trade', direction: 'gain', icon: '⇄', label: 'Gained from player trades', detail: ['fromPlayers'] },
-  { key: 'gain_bank_trade', direction: 'gain', icon: '⇄', label: 'Gained from bank trades', detail: ['fromBank'] },
-  { key: 'loss_spent', direction: 'loss', icon: '⌂', label: 'Spent resources', sources: ['build'] },
-  { key: 'loss_seven', direction: 'loss', icon: '7', label: 'Resources lost to 7 rolls', sources: ['discard'] },
-  { key: 'loss_blocked', direction: 'loss', icon: '⊘', label: 'Resources lost to blocked production', sources: ['blocked'] },
-  { key: 'loss_trade', direction: 'loss', icon: '⇄', label: 'Traded (partner unknown)', sources: ['trade'] },
-  { key: 'loss_bank_trade', direction: 'loss', icon: '⇄', label: 'Traded to bank', detail: ['toBank'] },
-  { key: 'loss_player_trade', direction: 'loss', icon: '⇄', label: 'Traded to players', detail: ['toPlayers'] },
-  { key: 'loss_steal', direction: 'loss', icon: '♜', label: 'Resources lost to stealing', sources: ['steal'] },
-  { key: 'loss_monopoly', direction: 'loss', icon: 'M', label: 'Resources lost from Monopolies', sources: ['monopoly'], legacySources: ['dev'] },
+  { key: 'gain_dice', direction: 'gain', icon: 'dice', label: 'Resources gained from dice rolls', sources: ['production', 'gold_production'] },
+  { key: 'gain_own_roll', direction: 'gain', icon: 'own-roll', label: 'Resources gained on own rolls', detail: ['ownRoll', 'ownGold'] },
+  { key: 'gain_steal', direction: 'gain', asset: 'Robber Pirate/thief_robber.png', label: 'Resources gained from robber and pirate', sources: ['steal'] },
+  { key: 'gain_dev', direction: 'gain', asset: 'Dev Cards/Invention.png', label: 'Resources gained from Monopolies and Years of Plenty', sources: ['dev'] },
+  { key: 'gain_trade', direction: 'gain', icon: 'market', label: 'Gained from trades (partner unknown)', sources: ['trade'] },
+  { key: 'gain_player_trade', direction: 'gain', icon: 'exchange', label: 'Gained from player trades', detail: ['fromPlayers'] },
+  { key: 'gain_bank_trade', direction: 'gain', icon: 'bank', label: 'Gained from bank trades', detail: ['fromBank'] },
+  { key: 'loss_spent', direction: 'loss', icon: 'tools', label: 'Spent resources', sources: ['build'] },
+  { key: 'loss_seven', direction: 'loss', icon: 'seven', label: 'Resources lost to 7 rolls', sources: ['discard'] },
+  { key: 'loss_blocked', direction: 'loss', icon: 'blocked', label: 'Resources lost to blocked production', sources: ['blocked'] },
+  { key: 'loss_trade', direction: 'loss', icon: 'market', label: 'Traded (partner unknown)', sources: ['trade'] },
+  { key: 'loss_bank_trade', direction: 'loss', icon: 'bank', label: 'Traded to bank', detail: ['toBank'] },
+  { key: 'loss_player_trade', direction: 'loss', icon: 'exchange', label: 'Traded to players', detail: ['toPlayers'] },
+  { key: 'loss_steal', direction: 'loss', icon: 'empty-purse', label: 'Resources lost to stealing', sources: ['steal'] },
+  { key: 'loss_monopoly', direction: 'loss', asset: 'Dev Cards/Monopoly.png', label: 'Resources lost from Monopolies', sources: ['monopoly'], legacySources: ['dev'] },
 ]);
 
 function defaultPostgameResourceCategories() {
@@ -3573,25 +3607,8 @@ function renderPostgameTab(tab) {
 
     const icon = document.createElement('span');
     icon.className = 'pgOverviewMetricIcon';
-    if (metric.piece) {
-      icon.classList.add('pieceArt');
-      const piece = document.createElement('span');
-      piece.className = 'pgOverviewPieceArt';
-      const colorIndex = playerColorIndex(metric.color);
-      const source = resolveLegacyTextureUrl(STRUCT_IMG_SRC[colorIndex] || STRUCT_IMG_SRC[0]);
-      const position = tokenBgPosPct(metric.piece);
-      piece.style.backgroundImage = `url('${source}')`;
-      piece.style.backgroundPosition = `${position.x}% ${position.y}%`;
-      icon.appendChild(piece);
-    } else if (metric.asset) {
-      const image = document.createElement('img');
-      image.src = getTextureAssetUrl(metric.asset);
-      image.alt = metric.label || '';
-      image.draggable = false;
-      icon.appendChild(image);
-    } else {
-      icon.textContent = metric.icon || '•';
-    }
+    if (metric.piece) icon.classList.add('pieceArt');
+    icon.appendChild(gameIcon(metric));
 
     const copy = document.createElement('span');
     copy.className = 'pgOverviewMetricCopy';
@@ -3626,7 +3643,7 @@ function renderPostgameTab(tab) {
     if (options.ribbon) {
       const ribbon = document.createElement('span');
       ribbon.className = 'pgOverviewRibbon';
-      ribbon.textContent = options.ribbon;
+      ribbon.append(terrainIcon('crown'), options.ribbon);
       head.appendChild(ribbon);
     }
     card.appendChild(head);
@@ -3709,7 +3726,7 @@ function renderPostgameTab(tab) {
       return makePlayerOverviewCard(p, {
         headline: `${shownVP} VP`,
         headlineLabel: extraVP ? `+${extraVP} unplayed VP · ${shownVP + extraVP} possible` : (p.id === winnerId ? 'Final score · Winner' : 'Final score'),
-        ribbon: p.id === winnerId ? '★ Winner' : '',
+        ribbon: p.id === winnerId ? 'Winner' : '',
         winner: p.id === winnerId,
         ratingText: ratingLabel,
         ratingTone: st?.ranked && ratingResult ? (ratingDelta > 0 ? 'positive' : ratingDelta < 0 ? 'negative' : '') : unrankedResult ? (unrankedDelta > 0 ? 'positive' : unrankedDelta < 0 ? 'negative' : '') : '',
@@ -3718,10 +3735,10 @@ function renderPostgameTab(tab) {
           { piece: 'city', color: p.color, label: 'City VP', value: cityVP },
           { piece: 'road', color: p.color, label: 'Roads', value: safeNum(pc.roads) },
           { piece: 'ship', color: p.color, label: 'Ships', value: safeNum(pc.ships) },
-          { icon: '◈', label: 'Exploration VP', value: explorationVP, title: `${safeNum(p.newIslandVP)} island / ${safeNum(p.ttdFarSideVP)} desert` },
+          { icon: 'compass', label: 'Exploration VP', value: explorationVP, title: `${safeNum(p.newIslandVP)} island / ${safeNum(p.ttdFarSideVP)} desert` },
           { asset: 'Dev Cards/Knight.png', label: 'Knights Played', value: knightsPlayed },
-          { icon: '!', label: 'Stolen From', value: stolenFrom, tone: stolenFrom ? 'negative' : '' },
-          { icon: '♜', label: 'Steals', value: steals },
+          { icon: 'empty-purse', label: 'Stolen From', value: stolenFrom, tone: stolenFrom ? 'negative' : '' },
+          { asset: 'Robber Pirate/thief_robber.png', label: 'Steals', value: steals },
         ],
       });
     });
@@ -3735,14 +3752,14 @@ function renderPostgameTab(tab) {
     const lr = st.longestRoad?.playerId ? (players.find(p=>p.id===st.longestRoad.playerId)?.name || '—') : '—';
     const la = st.largestArmy?.playerId ? (players.find(p=>p.id===st.largestArmy.playerId)?.name || '—') : '—';
     for (const item of [
-      { icon: '★', label: 'Victory target', value: `${target} VP` },
-      { icon: '━', label: 'Longest Road', value: `${lr} · ${st.longestRoad?.length ?? 0}` },
-      { icon: '♞', label: 'Largest Army', value: `${la} · ${st.largestArmy?.size ?? 0}` },
+      { icon: 'trophy', label: 'Victory target', value: `${target} VP` },
+      { asset: 'Dev Cards/RoadBuilding.png', label: 'Longest Road', value: `${lr} · ${st.longestRoad?.length ?? 0}` },
+      { asset: 'Dev Cards/Knight.png', label: 'Largest Army', value: `${la} · ${st.largestArmy?.size ?? 0}` },
     ]) {
       const highlight = document.createElement('div');
       highlight.className = 'pgMatchHighlight';
       const icon = document.createElement('span');
-      icon.textContent = item.icon;
+      icon.appendChild(gameIcon(item));
       const copy = document.createElement('div');
       const label = document.createElement('small');
       label.textContent = item.label;
@@ -4090,7 +4107,8 @@ function renderPostgameTab(tab) {
 
       const icon = document.createElement('span');
       icon.className = 'pgResCategoryIcon';
-      icon.textContent = category.icon;
+      icon.setAttribute('aria-hidden', 'true');
+      icon.appendChild(gameIcon(category));
       const label = document.createElement('span');
       label.className = 'pgResCategoryLabel';
       label.textContent = caption;
@@ -4467,26 +4485,26 @@ function renderPostgameTab(tab) {
         headline: fmtMs(safeNum(tt.avgMs)),
         headlineLabel: 'Average turn',
         metrics: [
-          { icon: '◷', label: 'Total time', value: fmtMs(safeNum(tt.totalMs)) },
-          { icon: '↻', label: 'Turns', value: safeNum(tt.turns) },
-          { icon: '⚄', label: 'Dice rolls', value: diceTotalFor(rl) },
-          { icon: '⌂', label: 'Total builds', value: buildsTotal },
-          { icon: '⌂', label: 'Settlements', value: safeNum(bl.settlement) },
-          { icon: '▰', label: 'Cities', value: safeNum(bl.city) },
-          { icon: '━', label: 'Roads', value: safeNum(bl.road) },
-          { icon: '▲', label: 'Ships', value: safeNum(bl.ship) },
-          { icon: '↝', label: 'Ship moves', value: safeNum(bl.ship_move) },
+          { icon: 'hourglass', label: 'Total time', value: fmtMs(safeNum(tt.totalMs)) },
+          { icon: 'turn', label: 'Turns', value: safeNum(tt.turns) },
+          { icon: 'dice', label: 'Dice rolls', value: diceTotalFor(rl) },
+          { icon: 'tools', label: 'Total builds', value: buildsTotal },
+          { piece: 'settlement', color: p.color, label: 'Settlements', value: safeNum(bl.settlement) },
+          { piece: 'city', color: p.color, label: 'Cities', value: safeNum(bl.city) },
+          { piece: 'road', color: p.color, label: 'Roads', value: safeNum(bl.road) },
+          { piece: 'ship', color: p.color, label: 'Ships', value: safeNum(bl.ship) },
+          { icon: 'voyage', label: 'Ship moves', value: safeNum(bl.ship_move) },
           { asset: 'Dev Cards/Knight.png', label: 'Dev played', value: safeNum(dv.played) },
-          { icon: '⇄', label: 'Trades', value: safeNum(tr.bank) + safeNum(tr.player), title: `${safeNum(tr.bank)} bank / ${safeNum(tr.player)} player` },
-          { icon: '⇄', label: 'Bank Trades', value: tr.bank ?? '—' },
-          { icon: '⇄', label: 'Proposed Player Trades', value: tr.proposed ?? '—' },
-          { icon: '✓', label: 'Successful Player Trades', value: tr.successful ?? '—' },
+          { icon: 'market', label: 'Trades', value: safeNum(tr.bank) + safeNum(tr.player), title: `${safeNum(tr.bank)} bank / ${safeNum(tr.player)} player` },
+          { icon: 'bank', label: 'Bank Trades', value: tr.bank ?? '—' },
+          { icon: 'offer', label: 'Proposed Player Trades', value: tr.proposed ?? '—' },
+          { icon: 'exchange', label: 'Successful Player Trades', value: tr.successful ?? '—' },
           { asset: 'Robber Pirate/thief_robber.png', label: 'Robber moves', value: safeNum(ac.robberMoves) },
           { asset: 'Robber Pirate/thief_pirate.png', label: 'Pirate moves', value: safeNum(ac.pirateMoves) },
           { asset: 'Robber Pirate/thief_robber.png', label: 'Robber steals', value: safeNum(ac.robberSteals) },
           { asset: 'Robber Pirate/thief_pirate.png', label: 'Pirate steals', value: safeNum(ac.pirateSteals) },
-          { icon: '!', label: 'Stolen from', value: stolenFrom, tone: stolenFrom ? 'negative' : '' },
-          { icon: '7', label: 'Discards', value: safeNum(ac.discards), tone: safeNum(ac.discards) ? 'negative' : '' },
+          { icon: 'empty-purse', label: 'Stolen from', value: stolenFrom, tone: stolenFrom ? 'negative' : '' },
+          { icon: 'seven', label: 'Discards', value: safeNum(ac.discards), tone: safeNum(ac.discards) ? 'negative' : '' },
         ],
       });
     });
@@ -4530,8 +4548,8 @@ function renderPostgameTab(tab) {
         headline: safeNum(data.bought),
         headlineLabel: 'Cards bought',
         metrics: [
-          { icon: '▶', label: 'Total played', value: safeNum(data.played) },
-          { icon: '◫', label: 'Unplayed', value: Math.max(0, safeNum(data.bought) - safeNum(data.played)) },
+          { icon: 'played', label: 'Total played', value: safeNum(data.played) },
+          { icon: 'deck', label: 'Unplayed', value: Math.max(0, safeNum(data.bought) - safeNum(data.played)) },
           { asset: 'Dev Cards/VictoryPoint.png', label: 'Unplayed VP', value: unplayedVictoryPoints(p) },
           ...types.map((type) => ({
             asset: type.asset,
@@ -9285,7 +9303,11 @@ function refreshLobbyJoinLinkUi() {
     username.className = 'playerProfileUsername';
     username.textContent = profile.username ? `@${profile.username}` : 'Hex Settlers player';
     identity.append(displayName, username);
-    if (profile.foundingPlaytester) identity.appendChild(adminElement('span', 'betaFoundingBadge', '★ Founding Playtester'));
+    if (profile.foundingPlaytester) {
+      const badge = adminElement('span', 'betaFoundingBadge', 'Founding Playtester');
+      badge.prepend(terrainIcon('shield'));
+      identity.appendChild(badge);
+    }
     const ratingGroup = document.createElement('div');
     ratingGroup.className = 'playerProfileRatings';
     for (const [label, value] of [['RANKED RATING', rating], ['UNRANKED RATING', unranked]]) {
@@ -11200,7 +11222,8 @@ function refreshLobbyJoinLinkUi() {
     if (entry && entry.auto && entry.auto.kind === 'timeout') {
       const autoIcon = document.createElement('span');
       autoIcon.className = 'logAutoIcon';
-      autoIcon.textContent = '🤖';
+      autoIcon.appendChild(terrainIcon('automaton'));
+      autoIcon.setAttribute('role', 'img');
       autoIcon.title = 'Auto-played after timer expired';
       autoIcon.setAttribute('aria-label', 'Auto-played after timer expired');
       row.appendChild(autoIcon);
@@ -14736,11 +14759,8 @@ function refreshLobbyJoinLinkUi() {
   }
 
   function getBuildActionIcon(kind) {
-    if (kind === 'upgrade_city') return '🏰';
-    if (kind === 'place_settlement') return '🏠';
-    if (kind === 'place_ship') return '⛵';
-    if (kind === 'place_road') return '🛣️';
-    return '•';
+    const piece = { upgrade_city: 'city', place_settlement: 'settlement', place_ship: 'ship', place_road: 'road' }[kind];
+    return gameIcon({ piece, color: myPlayer()?.color, icon: 'tools' });
   }
 
   function hideBoardHoverIndicator() {
@@ -14753,7 +14773,7 @@ function refreshLobbyJoinLinkUi() {
     if (!boardHoverIndicator) return;
     const iconEl = boardHoverIndicator.querySelector('.nodeBuildHoverIcon');
     const txtEl = boardHoverIndicator.querySelector('.nodeBuildHoverText');
-    if (iconEl) iconEl.textContent = getBuildActionIcon(actionKind);
+    if (iconEl) iconEl.replaceChildren(getBuildActionIcon(actionKind));
     if (txtEl) txtEl.textContent = (actionKind === 'upgrade_city') ? 'City' : 'Settlement';
     boardHoverIndicator.classList.remove('hidden');
     const pad = 10;
@@ -14781,7 +14801,7 @@ function refreshLobbyJoinLinkUi() {
     if (!nodeConfirmPopup || !actionOpt) return;
     const iconEl = nodeConfirmPopup.querySelector('.nodeBuildConfirmIcon');
     const labelEl = nodeConfirmPopup.querySelector('.nodeBuildConfirmLabel');
-    if (iconEl) iconEl.textContent = getBuildActionIcon(actionOpt.kind);
+    if (iconEl) iconEl.replaceChildren(getBuildActionIcon(actionOpt.kind));
     if (labelEl) labelEl.textContent = (actionOpt.kind === 'upgrade_city') ? 'Upgrade to City?' : 'Build Settlement?';
     const okBtn = nodeConfirmPopup.querySelector('.nodeBuildConfirmOk');
     const cancelBtn = nodeConfirmPopup.querySelector('.nodeBuildConfirmCancel');
@@ -14807,14 +14827,14 @@ function refreshLobbyJoinLinkUi() {
     if (!boardHoverIndicator) {
       boardHoverIndicator = document.createElement('div');
       boardHoverIndicator.className = 'nodeBuildHover hidden';
-      boardHoverIndicator.innerHTML = `<div class="nodeBuildHoverIcon">🏠</div><div class="nodeBuildHoverText">Settlement</div>`;
+      boardHoverIndicator.innerHTML = `<div class="nodeBuildHoverIcon"></div><div class="nodeBuildHoverText">Settlement</div>`;
       document.body.appendChild(boardHoverIndicator);
     }
     if (!nodeConfirmPopup) {
       nodeConfirmPopup = document.createElement('div');
       nodeConfirmPopup.className = 'nodeBuildConfirm hidden';
       nodeConfirmPopup.innerHTML = `
-        <div class="nodeBuildConfirmIcon">🏠</div>
+        <div class="nodeBuildConfirmIcon"></div>
         <div class="nodeBuildConfirmLabel">Build Settlement?</div>
         <button class="nodeBuildConfirmOk" title="Confirm" aria-label="Confirm">✓</button>
         <button class="nodeBuildConfirmCancel" title="Cancel" aria-label="Cancel">✕</button>
@@ -14899,7 +14919,7 @@ function refreshLobbyJoinLinkUi() {
       for (const opt of opts) {
         const s = document.createElement('span');
         s.className = 'nodeBuildHoverIcon';
-        s.textContent = getBuildActionIcon(opt.kind);
+        s.appendChild(getBuildActionIcon(opt.kind));
         iconsEl.appendChild(s);
       }
     }
@@ -14954,7 +14974,7 @@ function refreshLobbyJoinLinkUi() {
         b.style.cursor = 'pointer';
         b.style.fontWeight = '700';
         b.title = opt.kind === 'place_ship' ? 'Confirm ship placement' : 'Confirm road placement';
-        b.innerHTML = `<span class="edgeBuildConfirmChoiceIcon">${getBuildActionIcon(opt.kind)}</span><span>${opt.kind === 'place_ship' ? 'Ship' : 'Road'}</span>`;
+        b.append(getBuildActionIcon(opt.kind), opt.kind === 'place_ship' ? 'Ship' : 'Road');
         b.addEventListener('click', (ev) => {
           ev.preventDefault();
           ev.stopPropagation();
@@ -15301,7 +15321,7 @@ function refreshLobbyJoinLinkUi() {
     el.style.font = '600 12px/1.2 system-ui, sans-serif';
     el.style.userSelect = 'none';
     el.innerHTML = `
-      <span class="shipMoveCancelIcon" aria-hidden="true">⛵</span>
+      <img class="terrainIcon shipMoveCancelIcon" src="/icons/terrain/voyage.webp" alt="">
       <span class="shipMoveCancelLabel">Ship selected</span>
       <button type="button" class="shipMoveCancelBtn" title="Cancel ship move">✕</button>
     `;

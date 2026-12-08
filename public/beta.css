@@ -5,7 +5,7 @@
 .betaSessionRow strong{min-width:170px}.betaSessionRow span{color:#accedf}.betaSessionRow small{width:100%;color:#9eb5c7}
 /* One floating, moveable, accessible insect affordance on all game and beta pages. */
 .betaFeedbackLaunch{position:fixed;z-index:1600;right:max(14px,env(safe-area-inset-right));top:calc(82px + env(safe-area-inset-top));display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid #6a8fa3;border-radius:14px;background:linear-gradient(150deg,#204252,#102734);color:#f0c974;box-shadow:0 4px 17px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.08);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:border-color .15s ease,box-shadow .15s ease,background .15s ease}
-.betaFeedbackLaunch svg{display:block;pointer-events:none}
+.betaFeedbackLaunch img{display:block;pointer-events:none}
 .betaFeedbackLaunch:hover,.betaFeedbackLaunch:focus-visible{border-color:#f0c974;background:#244759;box-shadow:0 0 0 2px rgba(232,185,78,.16),0 7px 24px #0008;outline:none}
 .betaFeedbackLaunch.is-dragging{cursor:grabbing;transition:none;border-color:#f0c974;box-shadow:0 0 0 3px rgba(232,185,78,.26),0 12px 30px #000a}
 .betaFeedbackLaunch.is-hidden{display:none!important}

@@ -261,7 +261,7 @@ body.uncreated-lobby #lobbyCard>.lobbyCardHeading {padding-bottom:8px;border-bot
   background:linear-gradient(160deg,#e26b40,#b8492b);
   box-shadow:0 5px 22px rgba(0,0,0,.25);
 }
-.loginSupport .kofiIcon {display:inline-grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#fff9ed;color:#ab5332;font-size:14px;}
+.loginSupport .kofiIcon {display:block;width:23px;height:23px;object-fit:contain;}
 .loginSupport .kofiText {display:inline;}
 #registerOverlay .appVersion {
   position:fixed;left:50%;bottom:calc(18px + var(--safe-bottom));transform:translateX(-50%);

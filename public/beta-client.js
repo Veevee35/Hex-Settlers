@@ -148,7 +148,7 @@
     if (settingsVisible) settingsVisible.checked = visible;
     if (formVisible) formVisible.checked = visible;
     if (menuToggle) {
-      menuToggle.textContent = visible ? '🐞 Hide feedback icon' : '🐞 Show feedback icon';
+      menuToggle.querySelector('span').textContent = visible ? 'Hide feedback icon' : 'Show feedback icon';
       menuToggle.setAttribute('aria-pressed', String(visible));
     }
     if (landingToggle) {

@@ -14,7 +14,7 @@ test('insect feedback button, form, and mobile controls are present once on all 
       assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, `${page} ${id}`);
     }
     assert.match(html, /class="betaFeedbackLaunch"[^>]*aria-label="Report bug or suggest a feature/);
-    assert.match(html, /<svg viewBox="0 0 24 24"/);
+    assert.match(html, /id="betaFeedbackLaunch"[^>]*>\s*<img[^>]*src="\/icons\/terrain\/ladybug\.webp"[^>]*alt=""/);
     assert.doesNotMatch(html, /class="betaFeedbackLaunch"[^>]*>Report bug \/ Suggestion/);
     assert.match(html, /beta-client\.js\?v=/);
   }

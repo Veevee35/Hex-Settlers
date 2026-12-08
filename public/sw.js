@@ -65,7 +65,7 @@ const PRECACHE_URLS = [
   "/texture%20pack/Tokens/tokens_white.png",
   "/texture%20pack/Tokens/tokens_yellow.png",
 ];
-const ASSET_EXT_RE = /\.(?:png|wav)$/i;
+const ASSET_EXT_RE = /\.(?:png|webp|wav)$/i;
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
