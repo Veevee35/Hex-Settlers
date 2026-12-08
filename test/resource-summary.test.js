@@ -177,18 +177,18 @@ test('legacy resource summaries gain the new loss buckets without losing old dat
 
 test('resources overview groups the trade filters by direction', () => {
   const labels = [
-    'Resources gained from dice rolls',
-    'Resources gained from robber and pirate',
-    'Resources gained from Monopolies and Years of Plenty',
+    'Gained on player rolls',
+    'Gained from robber and pirate',
+    'Gained from Monopolies and Years of Plenty',
     'Gained from player trades',
     'Gained from bank trades',
-    'Spent resources',
-    'Resources lost to 7 rolls',
-    'Resources lost to blocked production',
+    'Spent on Roads, Boats, Settlements, Cities, and Dev cards',
+    'Lost to 7 rolls',
+    'Lost to blocked production',
     'Traded to bank',
     'Traded to players',
-    'Resources lost to stealing',
-    'Resources lost from Monopolies',
+    'Lost to stealing',
+    'Lost from Monopolies',
   ];
   let previous = -1;
   for (const label of labels) {

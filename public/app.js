@@ -3144,21 +3144,21 @@
 
 // -------------------- Post-game overlay (splash + stats) --------------------
 const POSTGAME_RESOURCE_CATEGORIES = Object.freeze([
-  { key: 'gain_dice', direction: 'gain', icon: 'dice', label: 'Resources gained from dice rolls', sources: ['production', 'gold_production'] },
-  { key: 'gain_own_roll', direction: 'gain', icon: 'own-roll', label: 'Resources gained on own rolls', detail: ['ownRoll', 'ownGold'] },
-  { key: 'gain_steal', direction: 'gain', asset: 'Robber Pirate/thief_robber.png', label: 'Resources gained from robber and pirate', sources: ['steal'] },
-  { key: 'gain_dev', direction: 'gain', asset: 'Dev Cards/Invention.png', label: 'Resources gained from Monopolies and Years of Plenty', sources: ['dev'] },
+  { key: 'gain_dice', direction: 'gain', icon: 'dice', label: 'Gained on player rolls', sources: ['production', 'gold_production'] },
+  { key: 'gain_own_roll', direction: 'gain', icon: 'own-roll', label: 'Gained on own rolls', detail: ['ownRoll', 'ownGold'] },
+  { key: 'gain_steal', direction: 'gain', asset: 'Robber Pirate/thief_robber.png', label: 'Gained from robber and pirate', sources: ['steal'] },
+  { key: 'gain_dev', direction: 'gain', asset: 'Dev Cards/Invention.png', label: 'Gained from Monopolies and Years of Plenty', sources: ['dev'] },
   { key: 'gain_trade', direction: 'gain', icon: 'market', label: 'Gained from trades (partner unknown)', sources: ['trade'] },
   { key: 'gain_player_trade', direction: 'gain', icon: 'exchange', label: 'Gained from player trades', detail: ['fromPlayers'] },
   { key: 'gain_bank_trade', direction: 'gain', icon: 'bank', label: 'Gained from bank trades', detail: ['fromBank'] },
-  { key: 'loss_spent', direction: 'loss', icon: 'tools', label: 'Spent resources', sources: ['build'] },
-  { key: 'loss_seven', direction: 'loss', icon: 'seven', label: 'Resources lost to 7 rolls', sources: ['discard'] },
-  { key: 'loss_blocked', direction: 'loss', icon: 'blocked', label: 'Resources lost to blocked production', sources: ['blocked'] },
+  { key: 'loss_spent', direction: 'loss', icon: 'tools', label: 'Spent on Roads, Boats, Settlements, Cities, and Dev cards', sources: ['build'] },
+  { key: 'loss_seven', direction: 'loss', icon: 'seven', label: 'Lost to 7 rolls', sources: ['discard'] },
+  { key: 'loss_blocked', direction: 'loss', icon: 'blocked', label: 'Lost to blocked production', sources: ['blocked'] },
   { key: 'loss_trade', direction: 'loss', icon: 'market', label: 'Traded (partner unknown)', sources: ['trade'] },
   { key: 'loss_bank_trade', direction: 'loss', icon: 'bank', label: 'Traded to bank', detail: ['toBank'] },
   { key: 'loss_player_trade', direction: 'loss', icon: 'exchange', label: 'Traded to players', detail: ['toPlayers'] },
-  { key: 'loss_steal', direction: 'loss', icon: 'empty-purse', label: 'Resources lost to stealing', sources: ['steal'] },
-  { key: 'loss_monopoly', direction: 'loss', asset: 'Dev Cards/Monopoly.png', label: 'Resources lost from Monopolies', sources: ['monopoly'], legacySources: ['dev'] },
+  { key: 'loss_steal', direction: 'loss', icon: 'empty-purse', label: 'Lost to stealing', sources: ['steal'] },
+  { key: 'loss_monopoly', direction: 'loss', asset: 'Dev Cards/Monopoly.png', label: 'Lost from Monopolies', sources: ['monopoly'], legacySources: ['dev'] },
 ]);
 
 function defaultPostgameResourceCategories() {
@@ -4024,7 +4024,7 @@ function renderPostgameTab(tab) {
     categoryGrid.className = 'pgResCategoryGrid';
     for (const category of categories) {
       const enabled = available.includes(category) && !!postgameState.resourceCategoryEnabled[category.key];
-      const caption = category.key === 'gain_dice' && complete ? 'Resources gained on other players’ rolls' : category.label;
+      const caption = category.label;
       const button = document.createElement('button');
       button.type = 'button';
       button.className = `pgResCategoryToggle ${category.direction}${enabled ? ' active' : ''}`;
