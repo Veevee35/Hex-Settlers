@@ -4228,6 +4228,11 @@ function renderPostgameTab(tab) {
     }
 
     secTop.appendChild(overview);
+    const breakdown = players.map(player => {
+      const cards = resByPlayer?.[player.id]?.cardBreakdown;
+      return [player.name, cards?.toBank ?? '\u2014', cards?.toPlayers ?? '\u2014', cards?.ownRoll ?? '\u2014'];
+    });
+    secTop.appendChild(makeTable(['Player', 'Cards traded to bank', 'Cards traded to players', 'Cards gained on own rolls'], breakdown));
     ui.pgTabBody.appendChild(secTop);
 
     if (!resByPlayer) {
@@ -13109,6 +13114,7 @@ function refreshLobbyJoinLinkUi() {
         ui.classicCustomMapToggle.disabled = !isHost;
       }
     }
+    $('randomMapPoolBtn').disabled = !canManageLobbySettings();
     syncPlayerCountOptions(r.playerCount);
     if (ui.playerCountSelect) ui.playerCountSelect.disabled = !isHost || gameStarted;
     if (ui.devDeckModeSelect) {
@@ -14423,6 +14429,58 @@ function refreshLobbyJoinLinkUi() {
   ui.settingsAutosaveStatus = $('settingsAutosaveStatus');
   ui.saveRulesBtn?.addEventListener('click', openRulesTemplateDialog);
   $('loadRulesBtn')?.addEventListener('click', openLoadRulesTemplateDialog);
+
+  $('randomMapPoolBtn').addEventListener('click', () => {
+    if (!canManageLobbySettings()) return;
+    const code = room.code;
+    const size = setupSizeForMapMode(ui.mapModeSelect.value);
+    const scenarios = size === 8 ? ui.mapScenario78Select : size === 6 ? ui.mapScenario56Select : ui.mapScenarioSelect;
+    const maps = [{ value: 'classic', label: 'Classic' }, ...Array.from(scenarios.options)
+      .filter(option => !option.hidden && !option.disabled)
+      .map(option => ({ value: option.value, label: option.textContent }))];
+    const storageKey = 'hex_random_map_pool_' + size;
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch (_) {}
+    const body = document.createElement('div');
+    const choices = maps.map(map => {
+      const label = document.createElement('label');
+      label.className = 'checkRow';
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.checked = Array.isArray(saved) ? saved.includes(map.value) : true;
+      label.append(input, document.createTextNode(map.label));
+      body.appendChild(label);
+      return { map, input };
+    });
+    const draw = document.createElement('button');
+    draw.type = 'button';
+    draw.className = 'btn primary';
+    draw.textContent = 'Draw map';
+    const update = () => { draw.disabled = !choices.some(choice => choice.input.checked); };
+    body.addEventListener('change', update);
+    update();
+    draw.addEventListener('click', () => {
+      if (!canManageLobbySettings() || room.code !== code || size !== setupSizeForMapMode(ui.mapModeSelect.value)) {
+        closeModal();
+        return;
+      }
+      const pool = choices.filter(choice => choice.input.checked).map(choice => choice.map);
+      if (!pool.length) return;
+      try { localStorage.setItem(storageKey, JSON.stringify(pool.map(map => map.value))); } catch (_) {}
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      const classic = picked.value === 'classic';
+      ui.classicCustomMapToggle.checked = false;
+      if (!classic) scenarios.value = picked.value;
+      ui.mapModeSelect.value = mapModeForSetupSelection(classic ? 'classic' : 'seafarers', size);
+      ui.mapModeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      if (!classic) scenarios.dispatchEvent(new Event('change', { bubbles: true }));
+      commitLobbySettings();
+      closeModal();
+      toast('Map drawn: ' + picked.label);
+    });
+    body.appendChild(draw);
+    openModal({ title: 'Random map pool', bodyNode: body, actions: [{ label: 'Cancel', onClick: closeModal }] });
+  });
 
   if (ui.regenMapBtn) {
     ui.regenMapBtn.addEventListener('click', () => {

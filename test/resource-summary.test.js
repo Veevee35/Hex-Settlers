@@ -20,6 +20,20 @@ const appJs = fs.readFileSync(path.join(projectRoot, 'public', 'app.js'), 'utf8'
 const stylesCss = fs.readFileSync(path.join(projectRoot, 'public', 'styles.css'), 'utf8');
 const serverJs = fs.readFileSync(path.join(projectRoot, 'server.js'), 'utf8');
 
+test('own-roll and trade card counts preserve aggregate hand changes', () => {
+  const stats = ensurePlayerResourceStats({ cardBreakdown: { toBank: 0, toPlayers: 0, ownRoll: 0 } });
+  applyResourceDelta(stats, { wool: -2, brick: -4 }, 'trade', 1, 'toBank');
+  applyResourceDelta(stats, { ore: 2 }, 'trade', 1);
+  applyResourceDelta(stats, { ore: -2 }, 'trade', 2, 'toPlayers');
+  applyResourceDelta(stats, { brick: 2 }, 'production', 2, 'ownRoll');
+  applyResourceDelta(stats, { wool: 1 }, 'gold_production', 2, 'ownRoll');
+  applyResourceDelta(stats, { brick: 3 }, 'production', 3);
+  assert.deepEqual(stats.cardBreakdown, { toBank: 6, toPlayers: 2, ownRoll: 3 });
+  assert.equal(stats.gained.brick, 5);
+  assert.equal(stats.lostBySource.trade.ore, 2);
+  assert.equal(applyResourceDelta({}, { ore: 1 }, 'production', 2, 'ownRoll').cardBreakdown, undefined);
+});
+
 test('resource summary separates actual deltas by source and turn', () => {
   const stats = ensurePlayerResourceStats({});
   applyResourceDelta(stats, { grain: 2, ore: -1 }, 'production', 4);

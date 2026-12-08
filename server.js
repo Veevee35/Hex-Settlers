@@ -2870,7 +2870,7 @@ function initGameStats(game) {
     stats.rolls.byPlayer[pid] = emptyDiceStats();
     stats.turnTimes.byPlayer[pid] = { totalMs: 0, turns: 0, avgMs: 0 };
 
-    stats.resources.byPlayer[pid] = ensurePlayerResourceStats({});
+    stats.resources.byPlayer[pid] = ensurePlayerResourceStats({ cardBreakdown: { toBank: 0, toPlayers: 0, ownRoll: 0 } });
 
     stats.builds.byPlayer[pid] = { road: 0, ship: 0, ship_move: 0, settlement: 0, city: 0 };
     stats.trades.byPlayer[pid] = { bank: 0, player: 0, proposed: 0, successful: 0 };
@@ -2990,13 +2990,14 @@ function recordDevPlayed(game, playerId, cardType) {
   d.playedByType[cardType] = (d.playedByType[cardType] || 0) + 1;
 }
 
-function recordResourceDelta(game, playerId, delta, source) {
+function recordResourceDelta(game, playerId, delta, source, detail) {
   const st = ensureGameStats(game);
   if (!st) return;
   const pr = st.resources?.byPlayer?.[playerId];
   if (!pr || !delta) return;
   const t = (game && Number.isFinite(game.turnNumber)) ? game.turnNumber : 0;
-  applyResourceStatsDelta(pr, delta, source, t);
+  if (playerId === game.currentPlayerId && (source === 'production' || source === 'gold_production')) detail = 'ownRoll';
+  applyResourceStatsDelta(pr, delta, source, t, detail);
 }
 
 function recordBlockedProduction(game, playerId, losses) {
@@ -8426,7 +8427,7 @@ if (kind === 'pirate_steal') {
       const quantity = Number(plan.give[resourceKind] || 0);
       if (quantity > 0) spentDelta[resourceKind] = -quantity;
     }
-    recordResourceDelta(game, playerId, spentDelta, 'trade');
+    recordResourceDelta(game, playerId, spentDelta, 'trade', 'toBank');
     recordTrade(game, playerId, 'bank');
 
     const formatResources = (resourceMap) => RESOURCE_KINDS
@@ -8619,12 +8620,12 @@ if (kind === 'pirate_steal') {
     // Execute: counterparty gives request to proposer; proposer gives offer to counterparty
     for (const [k, n] of Object.entries(t.request || {})) {
       toP.resources[k] = (toP.resources[k] || 0) - n;
-      recordResourceDelta(game, withPlayerId, { [k]: -n }, 'trade');
+      recordResourceDelta(game, withPlayerId, { [k]: -n }, 'trade', 'toPlayers');
       grantStats(game, t.fromId, fromP.resources, k, n, 'trade');
     }
     for (const [k, n] of Object.entries(t.offer || {})) {
       fromP.resources[k] = (fromP.resources[k] || 0) - n;
-      recordResourceDelta(game, t.fromId, { [k]: -n }, 'trade');
+      recordResourceDelta(game, t.fromId, { [k]: -n }, 'trade', 'toPlayers');
       grantStats(game, withPlayerId, toP.resources, k, n, 'trade');
     }
 

@@ -101,7 +101,7 @@ function sourceResourceMap(container, source) {
   return container[key];
 }
 
-function applyResourceDelta(value, delta, source = 'other', turn = 0) {
+function applyResourceDelta(value, delta, source = 'other', turn = 0, detail) {
   const stats = ensurePlayerResourceStats(value);
   const sourceKey = String(source || 'other');
   const turnKey = Number.isFinite(Number(turn)) ? Math.floor(Number(turn)) : 0;
@@ -118,6 +118,8 @@ function applyResourceDelta(value, delta, source = 'other', turn = 0) {
       stats.lost[key] += lost;
       sourceResourceMap(stats.lostBySource, sourceKey)[key] += lost;
     }
+    // Pre-existing games lack the full history needed for these lifetime totals.
+    if (detail && stats.cardBreakdown) stats.cardBreakdown[detail] += Math.abs(amount);
     stats.byTurn[turnKey][key] += amount;
   }
   return stats;
