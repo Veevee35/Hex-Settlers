@@ -1517,6 +1517,10 @@ select.input{
   grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
   gap:16px;
 }
+.pgGameOverviewSection .pgSummarySingleRow{
+  grid-template-columns:repeat(var(--pg-summary-player-count), minmax(0, 1fr));
+  gap:10px;
+}
 .pgGameOverviewSection .pgOverviewPlayerCard{
   padding:16px 14px 14px;
   border-radius:20px;
@@ -2081,6 +2085,7 @@ select.input{
   .pgResPlayerColumn{min-height:calc(var(--pg-res-stack-ceiling, 520px) + 128px);}
   .pgOverviewPlayerGrid{grid-template-columns:1fr;}
   .pgGameOverviewSection .pgOverviewPlayerGrid{grid-template-columns:1fr;}
+  .pgGameOverviewSection .pgSummarySingleRow{grid-template-columns:1fr;}
   .pgMatchHighlights{grid-template-columns:1fr;}
   .pgDiceChartArea{height:330px; min-width:620px;}
   .pgDevTypeGrid{grid-template-columns:repeat(2, minmax(0, 1fr));}
