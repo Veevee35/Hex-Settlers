@@ -119,10 +119,11 @@ function applyResourceDelta(value, delta, source = 'other', turn = 0, detail) {
       sourceResourceMap(stats.lostBySource, sourceKey)[key] += lost;
     }
     // Pre-existing games lack the full history needed for these lifetime totals.
-    if (detail && stats.cardBreakdown) stats.cardBreakdown[detail] += Math.abs(amount);
+    if (detail && stats.cardBreakdown && Object.hasOwn(stats.cardBreakdown, detail)) stats.cardBreakdown[detail] += Math.abs(amount);
     if (detail && stats.cardTypes) {
       const bucket = detail === 'ownRoll' && source === 'gold_production' ? 'ownGold' : detail;
-      sourceResourceMap(stats.cardTypes, bucket)[key] += Math.abs(amount);
+      const receipt = detail === 'fromBank' || detail === 'fromPlayers';
+      if (!receipt || stats.cardTypes[bucket]) sourceResourceMap(stats.cardTypes, bucket)[key] += Math.abs(amount);
     }
     stats.byTurn[turnKey][key] += amount;
   }
@@ -145,9 +146,9 @@ function recoverCardTypes(entry) {
   const stats = entry.snapshot?.stats;
   const byPlayer = stats?.resources?.byPlayer;
   if (!byPlayer || !Array.isArray(entry.replay?.steps) || !Array.isArray(entry.log)) return;
-  if (Object.values(byPlayer).every(player => player.cardTypes)) return;
+  if (Object.values(byPlayer).every(player => player.cardTypes?.fromBank)) return;
   const records = new Map(Object.keys(byPlayer).map(id => [id, {
-    ownRoll: {}, ownGold: {}, toBank: {}, toPlayers: {}, production: {}, gold: {}, banks: 0,
+    ownRoll: {}, ownGold: {}, toBank: {}, toPlayers: {}, fromBank: {}, production: {}, gold: {}, banks: 0, receipts: 0,
   }]));
   function add(target, cards) {
     for (const key of RESOURCE_KEYS) target[key] = (target[key] || 0) + Number(cards?.[key] || 0);
@@ -174,17 +175,26 @@ function recoverCardTypes(entry) {
         if (!row || step.action?.kind !== 'bank_trade' || !data.give) return;
         row.banks++;
         add(row.toBank, data.give);
+        if (data.take && RESOURCE_KEYS.some(k => data.take[k] > 0)) {
+          add(row.fromBank, data.take);
+          row.receipts++;
+        }
       }
     }
   }
   for (const [id, row] of records) {
     const player = byPlayer[id];
     const traded = player.lostBySource?.trade || {};
-    if (player.cardTypes || row.banks !== stats.trades?.byPlayer?.[id]?.bank) continue;
+    if (row.banks !== stats.trades?.byPlayer?.[id]?.bank) continue;
     if (!RESOURCE_KEYS.every(k => (row.production[k] || 0) === (player.gainedBySource?.production?.[k] || 0) &&
       (row.gold[k] || 0) === (player.gainedBySource?.gold_production?.[k] || 0) && (row.toBank[k] || 0) <= (traded[k] || 0))) continue;
     for (const k of RESOURCE_KEYS) row.toPlayers[k] = (traded[k] || 0) - (row.toBank[k] || 0);
-    player.cardTypes = { ownRoll: row.ownRoll, ownGold: row.ownGold, toBank: row.toBank, toPlayers: row.toPlayers };
+    player.cardTypes ??= { ownRoll: row.ownRoll, ownGold: row.ownGold, toBank: row.toBank, toPlayers: row.toPlayers };
+    const received = player.gainedBySource?.trade;
+    if (!received || player.cardTypes.fromBank || row.receipts !== row.banks) continue;
+    if (!RESOURCE_KEYS.every(k => (row.fromBank[k] || 0) <= (received[k] || 0))) continue;
+    player.cardTypes.fromBank = row.fromBank;
+    player.cardTypes.fromPlayers = Object.fromEntries(RESOURCE_KEYS.map(k => [k, (received[k] || 0) - (row.fromBank[k] || 0)]));
   }
 }
 

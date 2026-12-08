@@ -2872,7 +2872,7 @@ function initGameStats(game) {
     stats.rolls.byPlayer[pid] = emptyDiceStats();
     stats.turnTimes.byPlayer[pid] = { totalMs: 0, turns: 0, avgMs: 0 };
 
-    stats.resources.byPlayer[pid] = ensurePlayerResourceStats({ cardBreakdown: { toBank: 0, toPlayers: 0, ownRoll: 0 }, cardTypes: {} });
+    stats.resources.byPlayer[pid] = ensurePlayerResourceStats({ cardBreakdown: { toBank: 0, toPlayers: 0, ownRoll: 0 }, cardTypes: { fromBank: {}, fromPlayers: {} } });
 
     stats.builds.byPlayer[pid] = { road: 0, ship: 0, ship_move: 0, settlement: 0, city: 0 };
     stats.trades.byPlayer[pid] = { bank: 0, player: 0, proposed: 0, successful: 0 };
@@ -3024,10 +3024,10 @@ function payCostStats(game, playerId, res, cost, source) {
   recordResourceDelta(game, playerId, delta, source || 'build');
 }
 
-function grantStats(game, playerId, res, kind, n, source) {
+function grantStats(game, playerId, res, kind, n, source, detail) {
   grant(res, kind, n);
   if (!kind) return;
-  recordResourceDelta(game, playerId, { [kind]: Number(n || 0) }, source || 'production');
+  recordResourceDelta(game, playerId, { [kind]: Number(n || 0) }, source || 'production', detail);
 }
 
 function recordRobberMove(game, playerId) {
@@ -8410,7 +8410,7 @@ if (kind === 'pirate_steal') {
       if (!NATIVE_RULES.applyBankTrade(game.bank, p.resources, plan, bankMaxForGame(game))) {
         throw new Error('Native rules rejected an available bank trade');
       }
-      recordResourceDelta(game, playerId, plan.take, 'trade');
+      recordResourceDelta(game, playerId, plan.take, 'trade', 'fromBank');
       if (!room._dryRun) game._nativeBankTradeCalls = (game._nativeBankTradeCalls || 0) + 1;
     } else {
       // Apply the validated basket atomically. Each offered resource uses its own
@@ -8427,7 +8427,7 @@ if (kind === 'pirate_steal') {
         const quantity = Number(plan.take[resourceKind] || 0);
         if (quantity <= 0) continue;
         bankGive(game, resourceKind, quantity);
-        grantStats(game, playerId, p.resources, resourceKind, quantity, 'trade');
+        grantStats(game, playerId, p.resources, resourceKind, quantity, 'trade', 'fromBank');
       }
     }
 
@@ -8630,12 +8630,12 @@ if (kind === 'pirate_steal') {
     for (const [k, n] of Object.entries(t.request || {})) {
       toP.resources[k] = (toP.resources[k] || 0) - n;
       recordResourceDelta(game, withPlayerId, { [k]: -n }, 'trade', 'toPlayers');
-      grantStats(game, t.fromId, fromP.resources, k, n, 'trade');
+      grantStats(game, t.fromId, fromP.resources, k, n, 'trade', 'fromPlayers');
     }
     for (const [k, n] of Object.entries(t.offer || {})) {
       fromP.resources[k] = (fromP.resources[k] || 0) - n;
       recordResourceDelta(game, t.fromId, { [k]: -n }, 'trade', 'toPlayers');
-      grantStats(game, withPlayerId, toP.resources, k, n, 'trade');
+      grantStats(game, withPlayerId, toP.resources, k, n, 'trade', 'fromPlayers');
     }
 
     recordTrade(game, t.fromId, 'player');

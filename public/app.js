@@ -3114,13 +3114,15 @@ const POSTGAME_RESOURCE_CATEGORIES = Object.freeze([
   { key: 'gain_own_roll', direction: 'gain', icon: '⚄', label: 'Resources gained on own rolls', detail: ['ownRoll', 'ownGold'] },
   { key: 'gain_steal', direction: 'gain', icon: '♜', label: 'Resources gained from robber and pirate', sources: ['steal'] },
   { key: 'gain_dev', direction: 'gain', icon: '✦', label: 'Resources gained from Monopolies and Years of Plenty', sources: ['dev'] },
-  { key: 'gain_trade', direction: 'gain', icon: '⇄', label: 'Resources gained from trading', sources: ['trade'] },
+  { key: 'gain_trade', direction: 'gain', icon: '⇄', label: 'Gained from trades (partner unknown)', sources: ['trade'] },
+  { key: 'gain_player_trade', direction: 'gain', icon: '⇄', label: 'Gained from player trades', detail: ['fromPlayers'] },
+  { key: 'gain_bank_trade', direction: 'gain', icon: '⇄', label: 'Gained from bank trades', detail: ['fromBank'] },
   { key: 'loss_spent', direction: 'loss', icon: '⌂', label: 'Spent resources', sources: ['build'] },
   { key: 'loss_seven', direction: 'loss', icon: '7', label: 'Resources lost to 7 rolls', sources: ['discard'] },
   { key: 'loss_blocked', direction: 'loss', icon: '⊘', label: 'Resources lost to blocked production', sources: ['blocked'] },
-  { key: 'loss_trade', direction: 'loss', icon: '⇄', label: 'Resources lost to trading', sources: ['trade'] },
-  { key: 'loss_bank_trade', direction: 'loss', icon: '⇄', label: 'Cards traded to bank', detail: ['toBank'] },
-  { key: 'loss_player_trade', direction: 'loss', icon: '⇄', label: 'Cards traded to players', detail: ['toPlayers'] },
+  { key: 'loss_trade', direction: 'loss', icon: '⇄', label: 'Traded (partner unknown)', sources: ['trade'] },
+  { key: 'loss_bank_trade', direction: 'loss', icon: '⇄', label: 'Traded to bank', detail: ['toBank'] },
+  { key: 'loss_player_trade', direction: 'loss', icon: '⇄', label: 'Traded to players', detail: ['toPlayers'] },
   { key: 'loss_steal', direction: 'loss', icon: '♜', label: 'Resources lost to stealing', sources: ['steal'] },
   { key: 'loss_monopoly', direction: 'loss', icon: 'M', label: 'Resources lost from Monopolies', sources: ['monopoly'], legacySources: ['dev'] },
 ]);
@@ -3993,8 +3995,12 @@ function renderPostgameTab(tab) {
 
     const complete = players.every(p => resByPlayer?.[p.id]?.cardTypes);
     const hasDetail = players.some(p => resByPlayer?.[p.id]?.cardTypes);
-    const categories = POSTGAME_RESOURCE_CATEGORIES.filter(c => c.key !== 'loss_trade' || !complete);
-    const available = categories.filter(c => !c.detail || hasDetail);
+    const receiptsComplete = players.every(p => resByPlayer?.[p.id]?.cardTypes?.fromBank);
+    const hasReceipts = players.some(p => resByPlayer?.[p.id]?.cardTypes?.fromBank);
+    const categories = POSTGAME_RESOURCE_CATEGORIES.filter(c =>
+      !(c.key === 'loss_trade' && complete) && !(c.key === 'gain_trade' && receiptsComplete));
+    const available = categories.filter(c =>
+      c.key === 'gain_player_trade' || c.key === 'gain_bank_trade' ? hasReceipts : !c.detail || hasDetail);
     const selectedCategories = available.filter(category => postgameState.resourceCategoryEnabled[category.key]);
     const categoryMapFor = (resourceStats, category) => {
       const out = Object.fromEntries(POSTGAME_RESOURCE_KEYS.map((key) => [key, 0]));
@@ -4006,6 +4012,7 @@ function renderPostgameTab(tab) {
         if (!map) continue;
         // Partition the aggregate lanes so Select all counts each card once.
         if (details && category.key === 'loss_trade') continue;
+        if (details?.fromBank && category.key === 'gain_trade') continue;
         if (details && category.key === 'gain_dice') {
           const own = details[source === 'gold_production' ? 'ownGold' : 'ownRoll'];
           map = Object.fromEntries(RESOURCE_KEYS.map(k => [k, Math.max(0, safeNum(map[k]) - safeNum(own?.[k]))]));
@@ -4062,7 +4069,7 @@ function renderPostgameTab(tab) {
     const categoryMeta = document.createElement('div');
     categoryMeta.className = 'pgResCategoryMeta';
     categoryMeta.textContent = `${selectedCategories.length} of ${available.length} available categories selected`;
-    if (!complete) categoryMeta.textContent += ' · Some archived cards have no recorded breakdown.';
+    if (!complete || !receiptsComplete) categoryMeta.textContent += ' · Some cards have no recorded breakdown.';
     categoryHeading.appendChild(categoryTitle);
     categoryHeading.appendChild(categoryMeta);
     categoryPanel.appendChild(categoryHeading);
@@ -4253,9 +4260,10 @@ function renderPostgameTab(tab) {
         toBank: sumRes(types.toBank), toPlayers: sumRes(types.toPlayers),
         ownRoll: sumRes(types.ownRoll) + sumRes(types.ownGold),
       });
-      return [player.name, cards?.toBank ?? '\u2014', cards?.toPlayers ?? '\u2014', cards?.ownRoll ?? '\u2014'];
+      return [player.name, types?.fromPlayers ? sumRes(types.fromPlayers) : '—',
+        types?.fromBank ? sumRes(types.fromBank) : '—', cards?.toBank ?? '—', cards?.toPlayers ?? '—', cards?.ownRoll ?? '—'];
     });
-    secTop.appendChild(makeTable(['Player', 'Cards traded to bank', 'Cards traded to players', 'Cards gained on own rolls'], breakdown));
+    secTop.appendChild(makeTable(['Player', 'Gained from player trades', 'Gained from bank trades', 'Traded to bank', 'Traded to players', 'Cards gained on own rolls'], breakdown));
     ui.pgTabBody.appendChild(secTop);
 
     if (!resByPlayer) {

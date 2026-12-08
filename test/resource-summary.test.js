@@ -22,7 +22,7 @@ const serverJs = fs.readFileSync(path.join(projectRoot, 'server.js'), 'utf8');
 
 test('replay resource filters recover own-roll gold and split bank from player cards only with matching history', () => {
   const { recoverCardTypes } = require('../server/resource-summary');
-  const player = { gainedBySource: {production:{ore:3},gold_production:{brick:1}}, lostBySource: {trade:{grain:5}} };
+  const player = { gainedBySource: {production:{ore:3},gold_production:{brick:1},trade:{wool:3,ore:2}}, lostBySource: {trade:{grain:5}} };
   const entry = {snapshot:{stats:{resources:{byPlayer:{a:player}},trades:{byPlayer:{a:{bank:1}}}}},
     replay:{steps:[
       {actorId:'a',action:{kind:'roll_dice'},logCount:2}, {actorId:'a',action:{},logCount:3},
@@ -30,13 +30,22 @@ test('replay resource filters recover own-roll gold and split bank from player c
     ]},log:[
       {kind:'roll'}, {kind:'production',data:{gains:{a:{ore:2}}}},
       {kind:'production',data:{goldChoice:true,gains:{a:{brick:1}}}}, {kind:'roll'},
-      {kind:'production',data:{gains:{a:{ore:1}}}}, {kind:'trade',data:{kind:'bank',give:{grain:4}}},
+      {kind:'production',data:{gains:{a:{ore:1}}}}, {kind:'trade',data:{kind:'bank',give:{grain:4},take:{wool:1}}},
     ]};
   recoverCardTypes(entry);
   assert.equal(player.cardTypes.ownRoll.ore, 2);
   assert.equal(player.cardTypes.ownGold.brick, 1);
   assert.equal(player.cardTypes.toBank.grain, 4);
   assert.equal(player.cardTypes.toPlayers.grain, 1);
+  assert.equal(player.cardTypes.fromBank.wool, 1);
+  assert.equal(player.cardTypes.fromPlayers.wool, 2);
+  assert.equal(player.cardTypes.fromPlayers.ore, 2);
+  delete player.cardTypes.fromPlayers;
+  delete player.cardTypes.fromBank;
+  delete entry.log.at(-1).data.take;
+  recoverCardTypes(entry);
+  assert.equal(player.cardTypes.fromBank, undefined);
+  assert.equal(player.cardTypes.toBank.grain, 4);
   delete player.cardTypes;
   entry.log.pop();
   recoverCardTypes(entry);
@@ -44,15 +53,20 @@ test('replay resource filters recover own-roll gold and split bank from player c
 });
 
 test('own-roll and trade card counts preserve aggregate hand changes', () => {
-  const stats = ensurePlayerResourceStats({ cardBreakdown: { toBank: 0, toPlayers: 0, ownRoll: 0 } });
+  const stats = ensurePlayerResourceStats({ cardBreakdown: { toBank: 0, toPlayers: 0, ownRoll: 0 }, cardTypes: { fromBank: {}, fromPlayers: {} } });
   applyResourceDelta(stats, { wool: -2, brick: -4 }, 'trade', 1, 'toBank');
-  applyResourceDelta(stats, { ore: 2 }, 'trade', 1);
+  applyResourceDelta(stats, { ore: 2 }, 'trade', 1, 'fromBank');
+  applyResourceDelta(stats, { ore: 3, grain: 1 }, 'trade', 2, 'fromPlayers');
   applyResourceDelta(stats, { ore: -2 }, 'trade', 2, 'toPlayers');
   applyResourceDelta(stats, { brick: 2 }, 'production', 2, 'ownRoll');
   applyResourceDelta(stats, { wool: 1 }, 'gold_production', 2, 'ownRoll');
   applyResourceDelta(stats, { brick: 3 }, 'production', 3);
   assert.deepEqual(stats.cardBreakdown, { toBank: 6, toPlayers: 2, ownRoll: 3 });
   assert.equal(stats.gained.brick, 5);
+  assert.equal(stats.gainedBySource.trade.ore, 5);
+  assert.equal(stats.cardTypes.fromBank.ore, 2);
+  assert.equal(stats.cardTypes.fromPlayers.ore, 3);
+  assert.equal(stats.cardTypes.fromPlayers.grain, 1);
   assert.equal(stats.lostBySource.trade.ore, 2);
   assert.equal(applyResourceDelta({}, { ore: 1 }, 'production', 2, 'ownRoll').cardBreakdown, undefined);
 });
@@ -161,16 +175,18 @@ test('legacy resource summaries gain the new loss buckets without losing old dat
   assert.ok(RESOURCE_LOSS_SOURCES.includes('dev'));
 });
 
-test('resources overview exposes the ten requested toggles in order', () => {
+test('resources overview groups the trade filters by direction', () => {
   const labels = [
     'Resources gained from dice rolls',
     'Resources gained from robber and pirate',
     'Resources gained from Monopolies and Years of Plenty',
-    'Resources gained from trading',
+    'Gained from player trades',
+    'Gained from bank trades',
     'Spent resources',
     'Resources lost to 7 rolls',
     'Resources lost to blocked production',
-    'Resources lost to trading',
+    'Traded to bank',
+    'Traded to players',
     'Resources lost to stealing',
     'Resources lost from Monopolies',
   ];
