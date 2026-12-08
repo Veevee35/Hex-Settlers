@@ -46,7 +46,7 @@ test('summary player cards contain only the requested eight breakdown metrics', 
 test('game overview uses larger cards, metric boxes, and readable text', () => {
   assert.match(appJs, /section\.classList\.add\('pgStyledSection', 'pgGameOverviewSection'\)/);
   assert.match(stylesCss, /\.pgGameOverviewSection \.pgOverviewPlayerGrid\s*\{[^}]*minmax\(280px,/s);
-  assert.match(stylesCss, /\.pgGameOverviewSection \.pgOverviewMetric\s*\{[^}]*min-height:64px/s);
+  assert.match(stylesCss, /\.pgGameOverviewSection \.pgOverviewMetric\s*\{[^}]*min-height:58px/s);
   assert.match(stylesCss, /\.pgGameOverviewSection \.pgOverviewMetricLabel\{font-size:9px/);
   assert.match(stylesCss, /\.pgGameOverviewSection \.pgOverviewMetricValue\{font-size:14px/);
 });

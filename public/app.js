@@ -3147,7 +3147,7 @@ const POSTGAME_RESOURCE_CATEGORIES = Object.freeze([
   { key: 'gain_dice', direction: 'gain', icon: 'dice', label: 'Gained on player rolls', sources: ['production', 'gold_production'] },
   { key: 'gain_own_roll', direction: 'gain', icon: 'own-roll', label: 'Gained on own rolls', detail: ['ownRoll', 'ownGold'] },
   { key: 'gain_steal', direction: 'gain', asset: 'Robber Pirate/thief_robber.png', label: 'Gained from robber and pirate', sources: ['steal'] },
-  { key: 'gain_dev', direction: 'gain', asset: 'Dev Cards/Invention.png', label: 'Gained from Monopolies and Years of Plenty', sources: ['dev'] },
+  { key: 'gain_dev', direction: 'gain', asset: 'Dev Cards/Invention.png', label: 'Gained from Monopolies and Inventions', sources: ['dev'] },
   { key: 'gain_trade', direction: 'gain', icon: 'market', label: 'Gained from trades (partner unknown)', sources: ['trade'] },
   { key: 'gain_player_trade', direction: 'gain', icon: 'exchange', label: 'Gained from player trades', detail: ['fromPlayers'] },
   { key: 'gain_bank_trade', direction: 'gain', icon: 'bank', label: 'Gained from bank trades', detail: ['fromBank'] },
@@ -4291,7 +4291,7 @@ function renderPostgameTab(tab) {
       { keys: ['knight'], label: 'Knight', asset: 'Dev Cards/Knight.png' },
       { keys: ['victory_point'], label: 'Victory Point', asset: 'Dev Cards/VictoryPoint.png' },
       { keys: ['road_building'], label: 'Road Building', asset: 'Dev Cards/RoadBuilding.png' },
-      { keys: ['year_of_plenty', 'invention'], label: 'Year of Plenty', asset: 'Dev Cards/Invention.png' },
+      { keys: ['year_of_plenty', 'invention'], label: 'Inventions', asset: 'Dev Cards/Invention.png' },
       { keys: ['monopoly'], label: 'Monopoly', asset: 'Dev Cards/Monopoly.png' },
     ];
     const typeCount = (bucket, type) => type.keys.reduce((sum, key) => sum + safeNum(bucket?.[key]), 0);

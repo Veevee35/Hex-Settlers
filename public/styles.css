@@ -1429,14 +1429,16 @@ select.input{
   gap:2px;
 }
 .pgOverviewMetricLabel{
-  overflow:hidden;
+  overflow:visible;
   color:var(--muted);
   font-family:var(--mono);
   font-size:7px;
   font-weight:800;
   line-height:1.15;
   text-transform:uppercase;
-  text-overflow:ellipsis;
+  text-overflow:clip;
+  white-space:normal;
+  overflow-wrap:normal;
 }
 .pgOverviewMetricValue{
   overflow:hidden;
@@ -1534,7 +1536,7 @@ select.input{
 .pgGameOverviewSection .pgOverviewRibbon{padding:5px 8px; font-size:9px;}
 .pgGameOverviewSection .pgOverviewMetricGrid{gap:8px;}
 .pgGameOverviewSection .pgOverviewMetric{
-  min-height:64px;
+  min-height:58px;
   gap:10px;
   padding:9px;
   border-radius:12px;
@@ -1606,7 +1608,7 @@ select.input{
 }
 .pgDiceChartArea{
   position:relative;
-  height:clamp(320px, 48vh, 470px);
+  height:clamp(420px, 58vh, 620px);
   min-width:660px;
   margin:16px 8px 30px 36px;
 }

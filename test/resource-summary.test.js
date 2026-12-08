@@ -179,7 +179,7 @@ test('resources overview groups the trade filters by direction', () => {
   const labels = [
     'Gained on player rolls',
     'Gained from robber and pirate',
-    'Gained from Monopolies and Years of Plenty',
+    'Gained from Monopolies and Inventions',
     'Gained from player trades',
     'Gained from bank trades',
     'Spent on Roads, Boats, Settlements, Cities, and Dev cards',
