@@ -120,6 +120,10 @@ function applyResourceDelta(value, delta, source = 'other', turn = 0, detail) {
     }
     // Pre-existing games lack the full history needed for these lifetime totals.
     if (detail && stats.cardBreakdown) stats.cardBreakdown[detail] += Math.abs(amount);
+    if (detail && stats.cardTypes) {
+      const bucket = detail === 'ownRoll' && source === 'gold_production' ? 'ownGold' : detail;
+      sourceResourceMap(stats.cardTypes, bucket)[key] += Math.abs(amount);
+    }
     stats.byTurn[turnKey][key] += amount;
   }
   return stats;
@@ -135,7 +139,57 @@ function applyResourceOpportunityLoss(value, losses, source = 'blocked') {
   return stats;
 }
 
+// Older archives record the actor for each replay step and the corresponding
+// range of production/trade log entries. Check coverage before using a split.
+function recoverCardTypes(entry) {
+  const stats = entry.snapshot?.stats;
+  const byPlayer = stats?.resources?.byPlayer;
+  if (!byPlayer || !Array.isArray(entry.replay?.steps) || !Array.isArray(entry.log)) return;
+  if (Object.values(byPlayer).every(player => player.cardTypes)) return;
+  const records = new Map(Object.keys(byPlayer).map(id => [id, {
+    ownRoll: {}, ownGold: {}, toBank: {}, toPlayers: {}, production: {}, gold: {}, banks: 0,
+  }]));
+  function add(target, cards) {
+    for (const key of RESOURCE_KEYS) target[key] = (target[key] || 0) + Number(cards?.[key] || 0);
+  }
+  let offset = 0;
+  let roller;
+  for (const step of entry.replay.steps) {
+    if (!Number.isInteger(step?.logCount) || step.logCount < offset || step.logCount > entry.log.length) return;
+    for (; offset < step.logCount; offset++) {
+      const { kind, data } = entry.log[offset] || {};
+      if (data?.kind === 'turn_undo_applied') return;
+      if (kind === 'roll') roller = step.action?.kind === 'roll_dice' ? step.actorId : null;
+      if (kind === 'production' && data?.gains) {
+        if (!roller) return;
+        for (const [id, cards] of Object.entries(data.gains)) {
+          const row = records.get(id);
+          if (!row) continue;
+          add(data.goldChoice ? row.gold : row.production, cards);
+          if (id === roller) add(data.goldChoice ? row.ownGold : row.ownRoll, cards);
+        }
+      }
+      if (kind === 'trade' && data?.kind === 'bank') {
+        const row = records.get(step.actorId);
+        if (!row || step.action?.kind !== 'bank_trade' || !data.give) return;
+        row.banks++;
+        add(row.toBank, data.give);
+      }
+    }
+  }
+  for (const [id, row] of records) {
+    const player = byPlayer[id];
+    const traded = player.lostBySource?.trade || {};
+    if (player.cardTypes || row.banks !== stats.trades?.byPlayer?.[id]?.bank) continue;
+    if (!RESOURCE_KEYS.every(k => (row.production[k] || 0) === (player.gainedBySource?.production?.[k] || 0) &&
+      (row.gold[k] || 0) === (player.gainedBySource?.gold_production?.[k] || 0) && (row.toBank[k] || 0) <= (traded[k] || 0))) continue;
+    for (const k of RESOURCE_KEYS) row.toPlayers[k] = (traded[k] || 0) - (row.toBank[k] || 0);
+    player.cardTypes = { ownRoll: row.ownRoll, ownGold: row.ownGold, toBank: row.toBank, toPlayers: row.toPlayers };
+  }
+}
+
 module.exports = {
+  recoverCardTypes,
   RESOURCE_GAIN_SOURCES,
   RESOURCE_KEYS,
   RESOURCE_LOSS_SOURCES,

@@ -39,6 +39,29 @@ function defaultVictoryPointsForScenario(scenario) {
   return 14;
 }
 
+// Editable custom boards need a lobby preview. A surprise draw uses generated boards.
+const SURPRISE_MAPS = {
+  4: [...RANKED_SCENARIOS.map(s => s.id), 'cartographer_4_manual'],
+  6: ['classic', 'six_islands', 'through_the_desert_56', 'heading_for_new_shores_56',
+    'fog_island_56', 'cartographer_56_manual', 'cartographer_56_random'],
+  8: ['classic', 'eight_islands_78', 'through_the_desert_78', 'heading_for_new_shores_78',
+    'fog_island_78', 'cartographer_78', 'scattered_tiles_78'],
+};
+
+function validSurprisePool(values, size) {
+  return (SURPRISE_MAPS[size] || []).filter(id => Array.isArray(values) && values.includes(id));
+}
+
+function drawSurpriseRules(rules, size) {
+  if (!rules.useMapPool || !rules.randomMapAtStart) return rules;
+  const pool = validSurprisePool(rules.mapPool, size);
+  if (!pool.length) return rules;
+  const picked = pool[Math.floor(Math.random() * pool.length)];
+  const classic = picked === 'classic';
+  return { ...rules, customMap: false, mapMode: classic ? ({4:'classic',6:'classic56',8:'classic78'})[size] : 'seafarers',
+    seafarersScenario: classic ? 'four_islands' : picked };
+}
+
 function defaultExplorationPointsForScenario(scenario) {
   const id = String(scenario?.id || scenario?.seafarersScenario || '').toLowerCase().replace(/-/g, '_');
   return id !== 'fog_island' && id !== 'fog_island_56';
@@ -117,6 +140,7 @@ function bankMaxForRules(rules) {
 }
 
 module.exports = {
+  validSurprisePool, drawSurpriseRules,
   BANK_MAX_DEFAULT,
   BANK_MAX_56,
   BANK_MAX_78,

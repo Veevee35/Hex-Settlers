@@ -20,6 +20,29 @@ const appJs = fs.readFileSync(path.join(projectRoot, 'public', 'app.js'), 'utf8'
 const stylesCss = fs.readFileSync(path.join(projectRoot, 'public', 'styles.css'), 'utf8');
 const serverJs = fs.readFileSync(path.join(projectRoot, 'server.js'), 'utf8');
 
+test('replay resource filters recover own-roll gold and split bank from player cards only with matching history', () => {
+  const { recoverCardTypes } = require('../server/resource-summary');
+  const player = { gainedBySource: {production:{ore:3},gold_production:{brick:1}}, lostBySource: {trade:{grain:5}} };
+  const entry = {snapshot:{stats:{resources:{byPlayer:{a:player}},trades:{byPlayer:{a:{bank:1}}}}},
+    replay:{steps:[
+      {actorId:'a',action:{kind:'roll_dice'},logCount:2}, {actorId:'a',action:{},logCount:3},
+      {actorId:'b',action:{kind:'roll_dice'},logCount:5}, {actorId:'a',action:{kind:'bank_trade'},logCount:6},
+    ]},log:[
+      {kind:'roll'}, {kind:'production',data:{gains:{a:{ore:2}}}},
+      {kind:'production',data:{goldChoice:true,gains:{a:{brick:1}}}}, {kind:'roll'},
+      {kind:'production',data:{gains:{a:{ore:1}}}}, {kind:'trade',data:{kind:'bank',give:{grain:4}}},
+    ]};
+  recoverCardTypes(entry);
+  assert.equal(player.cardTypes.ownRoll.ore, 2);
+  assert.equal(player.cardTypes.ownGold.brick, 1);
+  assert.equal(player.cardTypes.toBank.grain, 4);
+  assert.equal(player.cardTypes.toPlayers.grain, 1);
+  delete player.cardTypes;
+  entry.log.pop();
+  recoverCardTypes(entry);
+  assert.equal(player.cardTypes, undefined);
+});
+
 test('own-roll and trade card counts preserve aggregate hand changes', () => {
   const stats = ensurePlayerResourceStats({ cardBreakdown: { toBank: 0, toPlayers: 0, ownRoll: 0 } });
   applyResourceDelta(stats, { wool: -2, brick: -4 }, 'trade', 1, 'toBank');

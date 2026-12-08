@@ -526,6 +526,20 @@ test('every map and scenario preview keeps ports valid and completed Seafarers m
       assertPirateStartsOnVisibleSea(preview.state);
     }
   }
+
+  host.send({ type: 'set_rules', rules: { mapMode: 'classic', useMapPool: true, randomMapAtStart: true,
+    mapPool: ['six_islands', 'fog_island', 'fog_island'] } });
+  const configured = await host.waitFor(m => m.type === 'room' && m.room.rules.useMapPool);
+  assert.deepEqual(configured.room.rules.mapPool, ['fog_island']);
+  assert.equal(configured.room.rules.mapMode, 'classic');
+  host.send({ type: 'fill_ai', targetCount: 2 });
+  await host.waitFor(m => m.type === 'room' && m.room.players.length === 2);
+  host.send({ type: 'set_ready', ready: true });
+  await host.waitFor(m => m.type === 'room' && m.room.players.some(p => !p.isAI && p.ready));
+  host.send({ type: 'start_game' });
+  const started = await host.waitFor(m => m.type === 'state' && m.state.phase !== 'lobby');
+  assert.equal(started.state.rules.mapMode, 'seafarers');
+  assert.equal(started.state.rules.seafarersScenario, 'fog_island');
 });
 
 test('Test Builder supports custom port painting on both Seafarers board sizes', { timeout: 20_000 }, async (t) => {

@@ -74,6 +74,7 @@ const { clientType, recordClientDay, clientReport } = require('./server/client-a
 const {
   DEFAULT_RULES,
   RANKED_SCENARIOS,
+  validSurprisePool, drawSurpriseRules,
   bankMaxForRules,
   microActionDurationMs,
   rankedRulesForScenario,
@@ -122,6 +123,7 @@ const { METRICS, DEFAULT_RATING_POLICY, validatedRatingPolicy, computePolicyRati
 const { UNRANKED_RATING_VERSION, unrankedRating, calculateUnrankedChanges, replayUnrankedHistory } = require('./server/unranked-rating');
 const {
   applyResourceDelta: applyResourceStatsDelta,
+  recoverCardTypes,
   applyResourceOpportunityLoss,
   blockedProductionByPlayer,
   ensurePlayerResourceStats,
@@ -2870,7 +2872,7 @@ function initGameStats(game) {
     stats.rolls.byPlayer[pid] = emptyDiceStats();
     stats.turnTimes.byPlayer[pid] = { totalMs: 0, turns: 0, avgMs: 0 };
 
-    stats.resources.byPlayer[pid] = ensurePlayerResourceStats({ cardBreakdown: { toBank: 0, toPlayers: 0, ownRoll: 0 } });
+    stats.resources.byPlayer[pid] = ensurePlayerResourceStats({ cardBreakdown: { toBank: 0, toPlayers: 0, ownRoll: 0 }, cardTypes: {} });
 
     stats.builds.byPlayer[pid] = { road: 0, ship: 0, ship_move: 0, settlement: 0, city: 0 };
     stats.trades.byPlayer[pid] = { bank: 0, player: 0, proposed: 0, successful: 0 };
@@ -6571,7 +6573,13 @@ function startGame(room) {
     // persisted placeholder may influence competitive game configuration.
     room.rules = rankedRulesForScenario(selectedId);
   }
-  const game = newEmptyGame(room);
+  const lobbyRules = room.rules || DEFAULT_RULES;
+  const drawRules = room.ranked || room.challenge || room.tutorial ? lobbyRules :
+    drawSurpriseRules(lobbyRules, playerCountRangeForRules(lobbyRules).max);
+  if (drawRules !== lobbyRules && lobbyRules.victoryPointsToWin === defaultVictoryPointsToWin(lobbyRules)) {
+    drawRules.victoryPointsToWin = defaultVictoryPointsToWin(drawRules);
+  }
+  const game = newEmptyGame(drawRules === lobbyRules ? room : { ...room, rules: drawRules });
   // Freeze the chosen 7/8-player inventory in the running game. The lobby keeps
   // the unified scenario selection so a rematch can choose afresh by seat count.
   if (is78Rules(game.rules) && game.rules.mapMode === 'seafarers') {
@@ -6694,6 +6702,7 @@ function startGame(room) {
 
   recomputeLongestRoad(game);
   computeVP(game);
+  if (drawRules !== lobbyRules) room.rules = drawRules;
   room.game = game;
   if (!room._dryRun && !AI_TRAINING_MODE) {
     const humanIds = (room.players || []).filter(p => p && !p.isAI && findUserById(p.id)).map(p => p.id);
@@ -12999,6 +13008,7 @@ wss.on('connection', (ws, req) => {
         return;
       }
       // Send full snapshot for postgame viewer
+      recoverCardTypes(entry);
       sendJson(ws, { type: 'game_history_entry', game: entry });
       return;
     }
@@ -14044,7 +14054,11 @@ if (msg.type === 'create_tutorial_room') {
         sendJson(ws, { type: 'error', error: `Cannot select ${seatLimit} seats while ${humanCount} human players are in the lobby.` });
         return;
       }
-      if (editableCustomMapRules(next)) next.randomMapAtStart = false;
+      if ('mapPool' in r || next.mapPool) {
+        next.mapPool = validSurprisePool(r.mapPool ?? next.mapPool, range.max);
+        next.useMapPool = (r.useMapPool ?? next.useMapPool) === true && next.mapPool.length > 0;
+      }
+      if (editableCustomMapRules(next) && !next.useMapPool) next.randomMapAtStart = false;
 
       if (typeof r.explorationPointsEnabled === 'boolean') {
         next.explorationPointsEnabled = r.explorationPointsEnabled;

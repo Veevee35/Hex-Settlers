@@ -3111,6 +3111,7 @@
 // -------------------- Post-game overlay (splash + stats) --------------------
 const POSTGAME_RESOURCE_CATEGORIES = Object.freeze([
   { key: 'gain_dice', direction: 'gain', icon: '⚄', label: 'Resources gained from dice rolls', sources: ['production', 'gold_production'] },
+  { key: 'gain_own_roll', direction: 'gain', icon: '⚄', label: 'Resources gained on own rolls', detail: ['ownRoll', 'ownGold'] },
   { key: 'gain_steal', direction: 'gain', icon: '♜', label: 'Resources gained from robber and pirate', sources: ['steal'] },
   { key: 'gain_dev', direction: 'gain', icon: '✦', label: 'Resources gained from Monopolies and Years of Plenty', sources: ['dev'] },
   { key: 'gain_trade', direction: 'gain', icon: '⇄', label: 'Resources gained from trading', sources: ['trade'] },
@@ -3118,6 +3119,8 @@ const POSTGAME_RESOURCE_CATEGORIES = Object.freeze([
   { key: 'loss_seven', direction: 'loss', icon: '7', label: 'Resources lost to 7 rolls', sources: ['discard'] },
   { key: 'loss_blocked', direction: 'loss', icon: '⊘', label: 'Resources lost to blocked production', sources: ['blocked'] },
   { key: 'loss_trade', direction: 'loss', icon: '⇄', label: 'Resources lost to trading', sources: ['trade'] },
+  { key: 'loss_bank_trade', direction: 'loss', icon: '⇄', label: 'Cards traded to bank', detail: ['toBank'] },
+  { key: 'loss_player_trade', direction: 'loss', icon: '⇄', label: 'Cards traded to players', detail: ['toPlayers'] },
   { key: 'loss_steal', direction: 'loss', icon: '♜', label: 'Resources lost to stealing', sources: ['steal'] },
   { key: 'loss_monopoly', direction: 'loss', icon: 'M', label: 'Resources lost from Monopolies', sources: ['monopoly'], legacySources: ['dev'] },
 ]);
@@ -3988,15 +3991,27 @@ function renderPostgameTab(tab) {
       postgameState.resourceCategoryEnabled = defaultPostgameResourceCategories();
     }
 
-    const selectedCategories = POSTGAME_RESOURCE_CATEGORIES.filter((category) => postgameState.resourceCategoryEnabled[category.key]);
+    const complete = players.every(p => resByPlayer?.[p.id]?.cardTypes);
+    const hasDetail = players.some(p => resByPlayer?.[p.id]?.cardTypes);
+    const categories = POSTGAME_RESOURCE_CATEGORIES.filter(c => c.key !== 'loss_trade' || !complete);
+    const available = categories.filter(c => !c.detail || hasDetail);
+    const selectedCategories = available.filter(category => postgameState.resourceCategoryEnabled[category.key]);
     const categoryMapFor = (resourceStats, category) => {
       const out = Object.fromEntries(POSTGAME_RESOURCE_KEYS.map((key) => [key, 0]));
       if (!resourceStats) return out;
       const buckets = category.direction === 'gain' ? resourceStats.gainedBySource : resourceStats.lostBySource;
-      for (const source of category.sources || []) {
-        const map = buckets && buckets[source];
+      const details = resourceStats.cardTypes;
+      for (const source of category.detail || category.sources || []) {
+        let map = category.detail ? details?.[source] : buckets?.[source];
         if (!map) continue;
-        if (source === 'gold_production' && postgameState.showGoldProductionAsGold) {
+        // Partition the aggregate lanes so Select all counts each card once.
+        if (details && category.key === 'loss_trade') continue;
+        if (details && category.key === 'gain_dice') {
+          const own = details[source === 'gold_production' ? 'ownGold' : 'ownRoll'];
+          map = Object.fromEntries(RESOURCE_KEYS.map(k => [k, Math.max(0, safeNum(map[k]) - safeNum(own?.[k]))]));
+        }
+        if ((source === 'gold_production' && postgameState.showGoldProductionAsGold) ||
+            (source === 'ownGold' && postgameState.showGoldProductionAsGold)) {
           out.gold += RESOURCE_KEYS.reduce((total, key) => total + safeNum(map[key]), 0);
           continue;
         }
@@ -4046,29 +4061,32 @@ function renderPostgameTab(tab) {
     categoryTitle.textContent = 'Resources Gained & Lost';
     const categoryMeta = document.createElement('div');
     categoryMeta.className = 'pgResCategoryMeta';
-    categoryMeta.textContent = `${selectedCategories.length} of ${POSTGAME_RESOURCE_CATEGORIES.length} categories selected`;
+    categoryMeta.textContent = `${selectedCategories.length} of ${available.length} available categories selected`;
+    if (!complete) categoryMeta.textContent += ' · Some archived cards have no recorded breakdown.';
     categoryHeading.appendChild(categoryTitle);
     categoryHeading.appendChild(categoryMeta);
     categoryPanel.appendChild(categoryHeading);
 
     const categoryGrid = document.createElement('div');
     categoryGrid.className = 'pgResCategoryGrid';
-    for (const category of POSTGAME_RESOURCE_CATEGORIES) {
-      const enabled = !!postgameState.resourceCategoryEnabled[category.key];
+    for (const category of categories) {
+      const enabled = available.includes(category) && !!postgameState.resourceCategoryEnabled[category.key];
+      const caption = category.key === 'gain_dice' && complete ? 'Resources gained on other players’ rolls' : category.label;
       const button = document.createElement('button');
       button.type = 'button';
       button.className = `pgResCategoryToggle ${category.direction}${enabled ? ' active' : ''}`;
       button.dataset.resourceCategory = category.key;
-      button.setAttribute('aria-label', category.label);
+      button.disabled = !available.includes(category);
+      button.setAttribute('aria-label', caption);
       button.setAttribute('aria-pressed', String(enabled));
-      button.title = category.label;
+      button.title = button.disabled ? 'This archive has insufficient detail for this filter.' : caption;
 
       const icon = document.createElement('span');
       icon.className = 'pgResCategoryIcon';
       icon.textContent = category.icon;
       const label = document.createElement('span');
       label.className = 'pgResCategoryLabel';
-      label.textContent = category.label;
+      label.textContent = caption;
       button.appendChild(icon);
       button.appendChild(label);
       button.addEventListener('click', () => {
@@ -4111,7 +4129,7 @@ function renderPostgameTab(tab) {
     allButton.type = 'button';
     allButton.className = 'pgResCategoryAction';
     allButton.textContent = 'Select all';
-    allButton.disabled = selectedCategories.length === POSTGAME_RESOURCE_CATEGORIES.length;
+    allButton.disabled = selectedCategories.length === available.length;
     allButton.addEventListener('click', () => setAllCategories(true));
     const noneButton = document.createElement('button');
     noneButton.type = 'button';
@@ -4229,7 +4247,12 @@ function renderPostgameTab(tab) {
 
     secTop.appendChild(overview);
     const breakdown = players.map(player => {
-      const cards = resByPlayer?.[player.id]?.cardBreakdown;
+      const row = resByPlayer?.[player.id];
+      const types = row?.cardTypes;
+      const cards = row?.cardBreakdown || (types && {
+        toBank: sumRes(types.toBank), toPlayers: sumRes(types.toPlayers),
+        ownRoll: sumRes(types.ownRoll) + sumRes(types.ownGold),
+      });
       return [player.name, cards?.toBank ?? '\u2014', cards?.toPlayers ?? '\u2014', cards?.ownRoll ?? '\u2014'];
     });
     secTop.appendChild(makeTable(['Player', 'Cards traded to bank', 'Cards traded to players', 'Cards gained on own rolls'], breakdown));
@@ -13115,6 +13138,8 @@ function refreshLobbyJoinLinkUi() {
       }
     }
     $('randomMapPoolBtn').disabled = !canManageLobbySettings();
+    $('useMapPoolToggle').disabled = !canManageLobbySettings();
+    $('useMapPoolToggle').checked = !!r.useMapPool;
     syncPlayerCountOptions(r.playerCount);
     if (ui.playerCountSelect) ui.playerCountSelect.disabled = !isHost || gameStarted;
     if (ui.devDeckModeSelect) {
@@ -13124,7 +13149,7 @@ function refreshLobbyJoinLinkUi() {
     }
     if (ui.randomMapAtStartToggle) {
       ui.randomMapAtStartToggle.checked = r.randomMapAtStart === true;
-      ui.randomMapAtStartToggle.disabled = !isHost || !!r.customMap || ((r.mapMode === 'seafarers') && uiIsTestBuilderScenario(r));
+      ui.randomMapAtStartToggle.disabled = !isHost || (!r.useMapPool && (!!r.customMap || (r.mapMode === 'seafarers' && uiIsTestBuilderScenario(r))));
     }
     // Seafarers scenario selector
     const mmNow = uiMapModeFromRules(r);
@@ -14103,7 +14128,7 @@ function refreshLobbyJoinLinkUi() {
       if (ui.diceAlgorithmSelect) ui.diceAlgorithmSelect.value = 'probability_corrected';
       if (ui.devDeckModeSelect) ui.devDeckModeSelect.value = '25';
       if (ui.friendlyRobberToggle) ui.friendlyRobberToggle.checked = false;
-      if (ui.randomMapAtStartToggle) ui.randomMapAtStartToggle.checked = false;
+      if (ui.randomMapAtStartToggle && !$('useMapPoolToggle').checked) ui.randomMapAtStartToggle.checked = false;
       if (ui.explorationPointsToggle) ui.explorationPointsToggle.checked = !scenario.startsWith('fog_island');
       if (ui.timerSpeedSelect) ui.timerSpeedSelect.value = room?.casual || selectedPlayMode === 'casual' ? 'off' : 'normal';
       if (ui.victoryPointsSelect) ui.victoryPointsSelect.value = String(defaultVictoryPointsFor({ mapMode:mode, seafarersScenario:scenario }));
@@ -14261,13 +14286,16 @@ function refreshLobbyJoinLinkUi() {
       friendlyRobber: ui.friendlyRobberToggle ? !!ui.friendlyRobberToggle.checked : false,
       explorationPointsEnabled: ui.explorationPointsToggle ? !!ui.explorationPointsToggle.checked : true,
       randomMapAtStart: !!ui.randomMapAtStartToggle?.checked,
+      useMapPool: $('useMapPoolToggle').checked,
+      mapPool: selectedPoolForSize(setupSizeForMapMode(modeUi)),
     };
   }
-  function commitLobbySettings() {
+  function commitLobbySettings(mapPool) {
     if (!canManageLobbySettings()) return;
     if (settingsAutosaveTimer) clearTimeout(settingsAutosaveTimer);
     settingsAutosaveTimer = null;
     const rules = collectCurrentRules();
+    if (Array.isArray(mapPool)) rules.mapPool = mapPool;
     if (ui.settingsAutosaveStatus) ui.settingsAutosaveStatus.textContent = 'Saving…';
     send({ type: 'set_rules', rules });
     if (ui.settingsAutosaveStatus) ui.settingsAutosaveStatus.textContent = 'Changes sent to lobby automatically.';
@@ -14430,17 +14458,39 @@ function refreshLobbyJoinLinkUi() {
   ui.saveRulesBtn?.addEventListener('click', openRulesTemplateDialog);
   $('loadRulesBtn')?.addEventListener('click', openLoadRulesTemplateDialog);
 
+  function poolScenarios(size) {
+    return size === 8 ? ui.mapScenario78Select : size === 6 ? ui.mapScenario56Select : ui.mapScenarioSelect;
+  }
+  function selectedPoolForSize(size) {
+    const choices = ['classic', ...Array.from(poolScenarios(size).options)
+      .filter(o => !o.disabled && !o.hidden && !o.value.startsWith('test_builder')).map(o => o.value)];
+    let saved;
+    if (size === setupSizeForMapMode(uiMapModeFromRules(room?.rules)) && room?.rules?.mapPool?.length) saved = room.rules.mapPool;
+    else {
+      try { saved = JSON.parse(localStorage.getItem('hex_random_map_pool_' + size)); } catch (_) {}
+    }
+    const valid = choices.filter(id => Array.isArray(saved) && saved.includes(id));
+    return valid.length ? valid : choices;
+  }
+
+  $('useMapPoolToggle').addEventListener('change', () => {
+    if (!canManageLobbySettings()) return;
+    if ($('useMapPoolToggle').checked) ui.randomMapAtStartToggle.checked = true;
+    commitLobbySettings();
+  });
   $('randomMapPoolBtn').addEventListener('click', () => {
     if (!canManageLobbySettings()) return;
     const code = room.code;
     const size = setupSizeForMapMode(ui.mapModeSelect.value);
-    const scenarios = size === 8 ? ui.mapScenario78Select : size === 6 ? ui.mapScenario56Select : ui.mapScenarioSelect;
+    const scenarios = poolScenarios(size);
+    const usePool = $('useMapPoolToggle').checked;
     const maps = [{ value: 'classic', label: 'Classic' }, ...Array.from(scenarios.options)
-      .filter(option => !option.hidden && !option.disabled)
+      .filter(option => !option.hidden && !option.disabled && !(usePool && option.value.startsWith('test_builder')))
       .map(option => ({ value: option.value, label: option.textContent }))];
     const storageKey = 'hex_random_map_pool_' + size;
     let saved;
     try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch (_) {}
+    if (usePool) saved = selectedPoolForSize(size);
     const body = document.createElement('div');
     const choices = maps.map(map => {
       const label = document.createElement('label');
@@ -14455,7 +14505,7 @@ function refreshLobbyJoinLinkUi() {
     const draw = document.createElement('button');
     draw.type = 'button';
     draw.className = 'btn primary';
-    draw.textContent = 'Draw map';
+    draw.textContent = usePool ? 'Save pool' : 'Draw map';
     const update = () => { draw.disabled = !choices.some(choice => choice.input.checked); };
     body.addEventListener('change', update);
     update();
@@ -14467,6 +14517,11 @@ function refreshLobbyJoinLinkUi() {
       const pool = choices.filter(choice => choice.input.checked).map(choice => choice.map);
       if (!pool.length) return;
       try { localStorage.setItem(storageKey, JSON.stringify(pool.map(map => map.value))); } catch (_) {}
+      if (usePool) {
+        commitLobbySettings(pool.map(map => map.value));
+        closeModal();
+        return;
+      }
       const picked = pool[Math.floor(Math.random() * pool.length)];
       const classic = picked.value === 'classic';
       ui.classicCustomMapToggle.checked = false;
@@ -14474,7 +14529,7 @@ function refreshLobbyJoinLinkUi() {
       ui.mapModeSelect.value = mapModeForSetupSelection(classic ? 'classic' : 'seafarers', size);
       ui.mapModeSelect.dispatchEvent(new Event('change', { bubbles: true }));
       if (!classic) scenarios.dispatchEvent(new Event('change', { bubbles: true }));
-      commitLobbySettings();
+      commitLobbySettings(pool.map(map => map.value));
       closeModal();
       toast('Map drawn: ' + picked.label);
     });

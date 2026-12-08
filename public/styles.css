@@ -1775,9 +1775,8 @@ select.input{
 .pgResCategoryMeta{font-family:var(--mono); color:var(--muted); font-size:10px;}
 .pgResCategoryGrid{
   display:grid;
-  grid-template-columns:repeat(10, minmax(80px, 1fr));
+  grid-template-columns:repeat(auto-fit, minmax(96px, 1fr));
   gap:8px;
-  min-width:840px;
 }
 .pgResCategoryPanel{overflow-x:auto;}
 .pgResCategoryToggle{
