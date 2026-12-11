@@ -4107,7 +4107,7 @@ function renderPostgameTab(tab) {
     // ceiling and all other lanes are a linear fraction of it. Gold mode only
     // redistributes cards between colored sections, so it cannot alter a lane's
     // total visual height.
-    const maxVisualStackHeight = Math.max(280, Math.min(430, 190 + Math.round(maxStackMagnitude * 2.1)));
+    const maxVisualStackHeight = Math.max(220, Math.min(300, 150 + Math.round(maxStackMagnitude * 1.5)));
     const minNonZeroStackHeight = 34;
     overview.style.setProperty('--pg-res-stack-ceiling', `${maxVisualStackHeight}px`);
     const resourceOrder = ['lumber', 'brick', 'wool', 'grain', 'ore', 'gold'];

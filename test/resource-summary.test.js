@@ -230,7 +230,7 @@ test('development purchases count as spent and Monopoly victims use their own lo
 
 test('resource overview uses one shared proportional stack scale that is stable when Gold display changes', () => {
   assert.match(appJs, /const maxStackMagnitude = Math\.max\(1, \.\.\.resourceSummaries\.flatMap/);
-  assert.match(appJs, /const maxVisualStackHeight = Math\.max\(280, Math\.min\(430,/);
+  assert.match(appJs, /const maxVisualStackHeight = Math\.max\(220, Math\.min\(300,/);
   assert.match(appJs, /Math\.round\(\(laneSpec\.total \/ maxStackMagnitude\) \* maxVisualStackHeight\)/);
   assert.match(appJs, /stack\.style\.height = `\$\{stackHeight\}px`/);
   assert.match(appJs, /block\.style\.flexGrow = String\(value\)/);

@@ -1424,6 +1424,8 @@ select.input{
 }
 .pgOverviewMetricCopy{
   min-width:0;
+  width:0;
+  flex:1 1 auto;
   display:flex;
   flex-direction:column;
   gap:2px;
@@ -1438,7 +1440,8 @@ select.input{
   text-transform:uppercase;
   text-overflow:clip;
   white-space:normal;
-  overflow-wrap:normal;
+  overflow-wrap:anywhere;
+  word-break:break-word;
 }
 .pgOverviewMetricValue{
   overflow:hidden;
@@ -1524,6 +1527,7 @@ select.input{
   gap:10px;
 }
 .pgGameOverviewSection .pgOverviewPlayerCard{
+  min-height:clamp(520px, calc(100vh - 400px), 680px);
   padding:16px 14px 14px;
   border-radius:20px;
 }
