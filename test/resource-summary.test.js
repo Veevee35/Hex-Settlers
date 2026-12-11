@@ -232,7 +232,7 @@ test('resource overview uses one shared proportional stack scale that is stable 
   assert.match(appJs, /const maxStackMagnitude = Math\.max\(1, \.\.\.resourceSummaries\.flatMap/);
   assert.match(appJs, /const maxVisualStackHeight = Math\.max\(220, Math\.min\(300,/);
   assert.match(appJs, /Math\.round\(\(laneSpec\.total \/ maxStackMagnitude\) \* maxVisualStackHeight\)/);
-  assert.match(appJs, /stack\.style\.height = `\$\{stackHeight\}px`/);
+  assert.match(appJs, /stack\.style\.setProperty\('--pg-res-stack-height', `\$\{stackHeight\}px`\)/);
   assert.match(appJs, /block\.style\.flexGrow = String\(value\)/);
   assert.match(appJs, /Gold mode only[\s\S]*cannot alter a lane's[\s\S]*total visual height/);
   assert.doesNotMatch(appJs, /const height = 34 \+ Math\.round\(\(value \/ maxStackMagnitude\)/);

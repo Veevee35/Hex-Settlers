@@ -4073,7 +4073,6 @@ function renderPostgameTab(tab) {
     goldMode.appendChild(goldModeCheckbox);
     goldMode.appendChild(goldModeIcon);
     goldMode.appendChild(goldModeText);
-    categoryPanel.appendChild(goldMode);
 
     const categoryActions = document.createElement('div');
     categoryActions.className = 'pgResCategoryActions';
@@ -4095,7 +4094,10 @@ function renderPostgameTab(tab) {
     noneButton.addEventListener('click', () => setAllCategories(false));
     categoryActions.appendChild(allButton);
     categoryActions.appendChild(noneButton);
-    categoryPanel.appendChild(categoryActions);
+    const categoryFooter = document.createElement('div');
+    categoryFooter.className = 'pgResCategoryFooter';
+    categoryFooter.append(goldMode, categoryActions);
+    categoryPanel.appendChild(categoryFooter);
     secTop.appendChild(categoryPanel);
 
     const overview = document.createElement('div');
@@ -4154,7 +4156,8 @@ function renderPostgameTab(tab) {
           : 0;
         if (blockCount) {
           stack.classList.add('hasValues');
-          stack.style.height = `${stackHeight}px`;
+          stack.style.setProperty('--pg-res-stack-height', `${stackHeight}px`);
+          stack.style.setProperty('--pg-res-stack-share', `${100 * laneSpec.total / maxStackMagnitude}%`);
           const usableBlockHeight = Math.max(1, stackHeight - Math.max(0, blockCount - 1) * 3);
           for (const { key, value } of laneEntries) {
             const block = document.createElement('div');

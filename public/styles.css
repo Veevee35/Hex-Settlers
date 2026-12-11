@@ -1395,6 +1395,7 @@ select.input{
   height:30px;
   flex:0 0 30px;
   display:grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items:center;
   border-radius:8px;
   background:color-mix(in srgb, var(--pg-player-color) 11%, rgba(0,0,0,.22));
@@ -1424,8 +1425,7 @@ select.input{
 }
 .pgOverviewMetricCopy{
   min-width:0;
-  width:0;
-  flex:1 1 auto;
+  flex:1;
   display:flex;
   flex-direction:column;
   gap:2px;
@@ -1441,7 +1441,6 @@ select.input{
   text-overflow:clip;
   white-space:normal;
   overflow-wrap:anywhere;
-  word-break:break-word;
 }
 .pgOverviewMetricValue{
   overflow:hidden;
@@ -1476,7 +1475,7 @@ select.input{
   font-size:11px;
   font-weight:950;
 }
-.pgOverviewPlayerFooter span:last-child{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pgOverviewPlayerFooter span:last-child{overflow-wrap:anywhere;}
 .pgOverviewPlayerSwatch{
   width:11px;
   height:11px;
@@ -1514,7 +1513,7 @@ select.input{
 }
 .pgMatchHighlight div{min-width:0; display:flex; flex-direction:column; gap:2px;}
 .pgMatchHighlight small{color:var(--muted); font-family:var(--mono); font-size:10px; text-transform:uppercase;}
-.pgMatchHighlight strong{overflow:hidden; font-size:14px; text-overflow:ellipsis; white-space:nowrap;}
+.pgMatchHighlight strong{font-size:14px; overflow-wrap:anywhere;}
 
 /* Summary tab: intentionally larger than the denser Activity and Dev Card views. */
 .pgGameOverviewSection .pgSectionTitle{font-size:18px;}
@@ -1527,7 +1526,6 @@ select.input{
   gap:10px;
 }
 .pgGameOverviewSection .pgOverviewPlayerCard{
-  min-height:clamp(520px, calc(100vh - 400px), 680px);
   padding:16px 14px 14px;
   border-radius:20px;
 }
@@ -1740,6 +1738,12 @@ select.input{
   border-radius:18px;
   background:rgba(0,0,0,.16);
 }
+.pgDevFocusSection .pgSectionHead{flex-wrap:wrap;}
+.pgDevFocusSection :is(.pgSectionTitle, .pgControls, .pgControl, .pgSelect){
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
 .pgDevTypeGrid{
   display:grid;
   grid-template-columns:repeat(5, minmax(140px, 1fr));
@@ -1764,7 +1768,7 @@ select.input{
   object-fit:contain;
   filter:drop-shadow(0 5px 7px rgba(0,0,0,.48));
 }
-.pgDevTypeCard > strong{overflow:hidden; font-size:10px; text-overflow:ellipsis; white-space:nowrap;}
+.pgDevTypeCard > strong{font-size:10px; overflow-wrap:anywhere;}
 .pgDevTypeValues{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:4px;}
 .pgDevTypeValues span{
   min-width:0;
@@ -1875,7 +1879,6 @@ select.input{
   display:flex;
   justify-content:flex-end;
   gap:8px;
-  min-width:840px;
   padding-top:10px;
 }
 .pgResCategoryAction{
@@ -2004,6 +2007,7 @@ select.input{
   height:100%;
   max-height:none;
 }
+.pgResPlayerStack.hasValues{height:var(--pg-res-stack-height);}
 .pgResStackBlock{
   position:relative;
   isolation:isolate;
@@ -2076,7 +2080,7 @@ select.input{
   font-size:12px;
   font-weight:950;
 }
-.pgResPlayerFooter span:last-child{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pgResPlayerFooter span:last-child{overflow-wrap:anywhere;}
 .pgResPlayerSwatch{
   width:12px;
   height:12px;
@@ -2097,6 +2101,96 @@ select.input{
   .pgDevTypeGrid{grid-template-columns:repeat(2, minmax(0, 1fr));}
   .pgDevTypeCard{grid-template-columns:44px 1fr;}
   .pgDevTypeCard > img{width:44px; height:58px;}
+}
+
+/* Share the available postgame body height between the sections on wide screens. */
+@media (min-width: 1500px) and (min-height: 820px){
+  .postgamePanel .postgameBody{min-height:0; padding:14px;}
+  .postgamePanel .postgameWinnerLine{
+    max-width:55vw;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    text-align:center;
+  }
+  .pgTabBody{
+    min-height:100%;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .pgTabBody > .pgSection,
+  .pgTabBody > .pgNote,
+  .pgTabBody > .pgMatchHighlights{margin:0;}
+  .pgTabBody > .pgSection{
+    display:flex;
+    flex-direction:column;
+    flex:1 0 auto;
+  }
+  .pgTabBody > .pgDevFocusSection{flex-grow:2;}
+  .pgOverviewPlayerGrid,
+  .pgDevTypeGrid,
+  .pgResOverviewGrid{flex:1;}
+  .pgOverviewMetricGrid{align-content:stretch;}
+  .pgGameOverviewSection .pgOverviewMetric{
+    flex-direction:column;
+    justify-content:center;
+    gap:6px;
+    padding:6px;
+    text-align:center;
+  }
+  .pgGameOverviewSection .pgOverviewMetricCopy{flex:0 1 auto; max-width:100%;}
+  .pgGameOverviewSection .pgOverviewMetricIcon{
+    width:36px;
+    height:36px;
+    flex-basis:36px;
+  }
+  .pgGameOverviewSection .pgOverviewMetricIcon img{width:100%; height:100%;}
+  .pgGameOverviewSection .pgOverviewMetricLabel{font-size:10px;}
+  .pgDiceChart{display:flex; flex-direction:column; flex:1;}
+  .pgDiceChartArea{flex:1; height:auto; min-height:280px;}
+  .pgDevTypeCard{
+    min-height:96px;
+    grid-template-columns:minmax(0, 40%) minmax(0, 1fr);
+    grid-template-rows:1fr 1fr;
+  }
+  .pgDevTypeCard > img{width:100%; height:0; min-height:100%;}
+  .pgDevTypeCard > strong{font-size:14px; align-self:end;}
+  .pgDevTypeValues{align-self:start;}
+  .pgDevTypeValues small{font-size:9px; overflow-wrap:anywhere;}
+  .pgDevTypeValues b{font-size:14px;}
+  .pgResCategoryPanel{margin-bottom:0;}
+  .pgResCategoryFooter{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:10px;
+  }
+  .pgResCategoryFooter > *{margin:0; padding-top:0;}
+  .pgResCategoryFooter .pgResGoldMode{padding-top:6px;}
+  .pgResOverviewGrid{margin-top:12px; padding:0;}
+  .pgResPlayerColumn{
+    min-height:0;
+    min-width:0;
+    grid-template-rows:auto minmax(230px, 1fr) auto;
+  }
+  .pgResPlayerLanes{min-height:0;}
+  .pgResPlayerLane{grid-template-rows:auto minmax(0, 1fr);}
+  .pgResPlayerStack.hasValues{
+    height:var(--pg-res-stack-share);
+    max-height:none;
+    min-height:17px;
+  }
+  .pgResStackBlock{container-type:size;}
+  .pgResStackBlock.micro img,
+  .pgResStackBlock.micro span{display:block;}
+  @container (height < 24px){
+    .pgResStackBlock img{width:15px; height:15px;}
+    .pgResStackBlock span{font-size:10px;}
+  }
+  @container (height < 15px){
+    .pgResStackBlock img,.pgResStackBlock span{display:none;}
+  }
 }
 
 /* User-adjustable scaling for tabbed overlays (Postgame + History) */
