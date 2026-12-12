@@ -10,9 +10,15 @@ The canvas derives shores from neighboring tile identities and avoids drawing hi
 
 server/texture-packs.js defines the case-sensitive PNG allowlist for gold-resource.png, Dev Cards, Numbers, Ports, Resource Hexes and Tokens. Use cloudflare/large-assets/texture-pack-template.zip as the layout reference. Preserve transparency, filenames, relative paths and sprite placement. Neither user PNG files nor the Simplified pack require conversion. The default renderer resolves built-in artwork to public/art/v1, retaining legacy sources under public/texture pack. The Simplified directory under public/texture-packs is distinct. Update the manifest, precache and boot-preload references together when changing default files. Run the texture tests and check both built-ins and a synthetic custom pack. No format migration is required.
 
+## Resources and ports · 1.0.58
+
+The [six painted goods and six port markers](evidence/harbor-icons.png) share the default pack's 256-pixel transparent WebPs. The five trade goods live in Ports and gold uses gold-resource.webp. Ports/generic.webp holds the anchor and 3:1 ratio. The board and map previews draw the pier and brass frame at the current zoom. Keep these separate from the goods used in the bank and trades.
+
+The [fog board](evidence/harbor-fog.png) uses a local replay fixture. See the live tutorial at [laptop](evidence/harbor-table-1366.jpg), [portrait](evidence/harbor-table-390.jpg) and [landscape](evidence/harbor-table-844.jpg) sizes.
+
 ## Painted board · 1.0.57
 
-Default terrain faces measure 336 × 388 pixels with points at the top and bottom. The transparent corners are part of each WebP. Align their bevel to the six node bounds. Only legacy and uploaded rectangular textures use the old overscan crop. Rotations of sea and fog use multiples of 60 degrees derived from the tile position.
+Default terrain faces measure 336 × 388 pixels with points at the top and bottom. The transparent corners are part of each WebP. Align their bevel to the six node bounds. Only legacy and uploaded rectangular textures use the old overscan crop. As of 1.0.58, draw sea and fog in the same orientation as every other face.
 
 Each 640 × 640 team sheet has four 320-pixel cells. Read settlement, city, road and ship in row order. Keep the empty space around the road. It sets the beam thickness. The sail stays upright while a short wake traces the route. Use a new cache version after any image change so an old PWA cache cannot keep serving previous art.
 

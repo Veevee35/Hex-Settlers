@@ -87,7 +87,7 @@ test('automatic fit includes open-boundary ports on either side of an island', (
     const sandbox = vm.createContext({state:{phase:'lobby',geom},view,shouldHideOuterSeaBorderTileClient:()=>false});
     vm.runInContext(fitHelper, sandbox);
     sandbox.fitBoardToViewport(360,640);
-    const {portPos} = sandbox.portMarkerPosition(port,.405);
+    const {portPos} = sandbox.portMarkerPosition(port,.46);
     const center = 180 + portPos.x * view.scale + view.ox;
     assert.ok(sign * portPos.x > .866);
     assert.ok(center - view.scale*.295 >= 15.99);
@@ -102,7 +102,7 @@ test('painted ships stay upright and wood beams follow the route without flatten
   const ctx={save(){},restore(){},translate(){},rotate(){},setLineDash(){},beginPath(){},moveTo(){},lineTo(){},stroke(){}};
   const sandbox=vm.createContext({view:{scale:60},STRUCT:{ready:true},ctx,pickStructImg:()=>image,
     drawStructureSprite(...args){calls.push(args);return true;}});
-  vm.runInContext(extract('  function usesPaintedArt(', '  function drawBoard(')+
+  vm.runInContext(extract('  function usesPaintedArt(', '  function drawHarborFrame(')+
     extract('  function drawEdgeStructureSprite(', '  function drawSettlement('),sandbox);
   const draw=kind=>sandbox.drawEdgeStructureSprite(kind,1,10,10,10,70);
   draw('ship');draw('road');
@@ -112,4 +112,20 @@ test('painted ships stay upright and wood beams follow the route without flatten
   assert.equal(calls[0][6],0);
   assert.equal(calls[1][6],Math.PI/2);
   assert.deepEqual(calls[2].slice(4),[30,10,Math.PI/2]);
+});
+
+test('painted sea, fog and land keep their upright artwork at every axial position', () => {
+  const start = appJs.indexOf('      if (usesPaintedArt(img)) {');
+  const end = appJs.indexOf('      } else {', start);
+  assert.ok(start > 0 && end > start);
+  const paint = new vm.Script(appJs.slice(start, end) + '}');
+  for (const imgKey of ['sea', 'unexplored', 'forest']) {
+    for (const q of [-3, 0, 1, 2]) {
+      const calls = [], img = { src: '/art/v1/' + imgKey + '.webp' };
+      paint.runInNewContext({imgKey, img, t:{q,r:1}, usesPaintedArt:()=>true,
+        minDrawX:5, minDrawY:9, maxDrawX:109, maxDrawY:129,
+        ctx:{drawImage(...args){ calls.push(args); }}});
+      assert.deepEqual(calls, [[img, 5, 9, 104, 120]]);
+    }
+  }
 });

@@ -3878,6 +3878,7 @@ body.in-game .rightSidebar #devCard .panelScaleHost .tabScaleLabel {
 /* v29 — Resource counts overlay larger art in high-contrast, round badges.
    Applies to both the desktop Resources panel and the mobile pinned strip. */
 body.in-game .resCell {
+  container-type:inline-size;
   position:relative;
   display:grid;
   place-items:center;
@@ -3904,6 +3905,7 @@ body.in-game .resCell .resVal,
 body.in-game .rightSidebarResStrip .resVal,
 body.in-game .resourcesOverlay .resVal {
   grid-area:1 / 1;
+  place-self:end;
   position:relative;
   z-index:2;
   display:grid;
@@ -3915,7 +3917,7 @@ body.in-game .resourcesOverlay .resVal {
   box-sizing:border-box;
   margin:0;
   border-radius:999px;
-  border:1px solid rgba(218,237,255,.85);
+  border:1px solid #ffda8b;
   background:rgba(6,15,25,.92);
   color:#fff;
   font-family:var(--mono);
@@ -3927,6 +3929,13 @@ body.in-game .resourcesOverlay .resVal {
   text-shadow:0 1px 2px #000;
   box-shadow:0 1px 5px rgba(0,0,0,.85);
   pointer-events:none;
+}
+/* Leave the count over a corner on narrow strips and beside the art when space permits. */
+@container (min-width:56px) {
+  body.in-game .resCell .resIcon {margin-inline-end:12px;}
+}
+@container (min-width:72px) {
+  body.in-game .resCell .resIcon {margin-inline-end:22px;}
 }
 body.in-game .rightSidebarResStrip {gap:4px; min-width:0;}
 /* Compact mobile strips retain five icons per line without unreadable counts. */

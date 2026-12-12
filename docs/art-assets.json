@@ -1,10 +1,10 @@
 {
   "public/art/v1/gold-resource.webp": {
-    "source": "public/texture pack/gold-resource.png",
-    "bytes": 132086,
-    "method": "Re-encoded from project PNG to WebP",
-    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
-    "sha256": "8878d42c77c2b16ffb1c6fbfc69e5f25896082d17d9d6dc694136020bb3e9f69"
+    "source": "Generated resource atlas, gold",
+    "bytes": 29462,
+    "method": "OpenAI image generation, separated into transparent cells and encoded to WebP",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "f4e7e07af0aed0fbebd5328bd287ac4a5cba8c48bcbbce8079b71fdef44f0658"
   },
   "public/art/v1/Dev Cards/Invention.webp": {
     "source": "public/texture pack/Dev Cards/Invention.png",
@@ -112,46 +112,46 @@
     "sha256": "f8b17a98b1492ca85c9ea4eb588c92debc3a207143aa8814207fd9a846460c37"
   },
   "public/art/v1/Ports/brick.webp": {
-    "source": "public/texture pack/Ports/brick.png",
-    "bytes": 5732,
-    "method": "Re-encoded from project PNG to WebP",
-    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
-    "sha256": "d24eaa63e136699f4f2858817443b5d0977598be7936d9f55e8154252178cbd9"
+    "source": "Generated resource atlas, brick",
+    "bytes": 26734,
+    "method": "OpenAI image generation, separated into transparent cells and encoded to WebP",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "0bfbe152facfd123b8d62a4b14d26c54d3a66f7cf96ee8ad3ccf009b7e56da7b"
   },
   "public/art/v1/Ports/generic.webp": {
-    "source": "public/texture pack/Ports/generic.png",
-    "bytes": 7252,
-    "method": "Re-encoded from project PNG to WebP",
-    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
-    "sha256": "a071300dcffe75860fbe31d5e538b9a362d1eefb2afc741795d793a35152a758"
+    "source": "Original 3:1 anchor emblem",
+    "bytes": 20202,
+    "method": "Canvas vector paths and lettering encoded to WebP",
+    "rights": "Original graphic created for Hex Settlers.",
+    "sha256": "ba1349e590e83226e34a63bfdd04ac908965cd9f5c07cfc7fc4d81ef786327ec"
   },
   "public/art/v1/Ports/grain.webp": {
-    "source": "public/texture pack/Ports/grain.png",
-    "bytes": 7930,
-    "method": "Re-encoded from project PNG to WebP",
-    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
-    "sha256": "a3657cb839aabc012b68f62773422888d67eaf0880bc6e042a2184ea727e2bde"
+    "source": "Generated resource atlas, grain",
+    "bytes": 29414,
+    "method": "OpenAI image generation, separated into transparent cells and encoded to WebP",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "fbf16ce40481444d190add21c130fcdc9c4aef385c8eef76d42f52ea9a4d43f9"
   },
   "public/art/v1/Ports/lumber.webp": {
-    "source": "public/texture pack/Ports/lumber.png",
-    "bytes": 6184,
-    "method": "Re-encoded from project PNG to WebP",
-    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
-    "sha256": "013ddc16aa8454b0ae48c8a376ba666525eb546af9260d78d8ebfc233ddd0d33"
+    "source": "Generated resource atlas, lumber",
+    "bytes": 30380,
+    "method": "OpenAI image generation, separated into transparent cells and encoded to WebP",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "5a874375888a345da02516b24d6fa80d90ec3a5092c7544f5a31205b6512bbe2"
   },
   "public/art/v1/Ports/ore.webp": {
-    "source": "public/texture pack/Ports/ore.png",
-    "bytes": 5506,
-    "method": "Re-encoded from project PNG to WebP",
-    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
-    "sha256": "6b60bee33cca44e35fcc511a437ee1649fad20bcc0a6ecabad348053922e6b42"
+    "source": "Generated resource atlas, ore",
+    "bytes": 29402,
+    "method": "OpenAI image generation, separated into transparent cells and encoded to WebP",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "776f49765770cd87a083221e4c58afa5de8a2e1bf1b467dce5e0ecfe4c3fbfe2"
   },
   "public/art/v1/Ports/wool.webp": {
-    "source": "public/texture pack/Ports/wool.png",
-    "bytes": 7430,
-    "method": "Re-encoded from project PNG to WebP",
-    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
-    "sha256": "1eb76dcb6e8af7186028804c651f00c3026c37336cbbadd0434c2ad0fbc41078"
+    "source": "Generated resource atlas, wool",
+    "bytes": 32110,
+    "method": "OpenAI image generation, separated into transparent cells and encoded to WebP",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "de29e4cfe28e31ffb693bef918c8ecdec0c366078724289860e7ebf590fce55d"
   },
   "public/art/v1/Resource Hexes/Desert.webp": {
     "source": "Point-up painted terrain atlas, cell 6",

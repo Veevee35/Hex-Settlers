@@ -43,7 +43,7 @@
 
 
   // Local asset cache (PNGs/WAVs): versioned service worker with safe cache rollover.
-  const ASSET_CACHE_SW_BUILD = 'release-v1.0.57';
+  const ASSET_CACHE_SW_BUILD = 'release-v1.0.58';
   function registerAssetCacheServiceWorker() {
     try {
       if (!('serviceWorker' in navigator)) return;
@@ -11404,6 +11404,60 @@ function refreshLobbyJoinLinkUi() {
     return null;
   }
 
+  function usesPaintedArt(image) {
+    return !!image && (image.currentSrc || image.src || '').includes('/art/v1/');
+  }
+
+  // The pier connects the marker to the two vertices that can use the port.
+  // Paint in local units so the brass edge stays sharp at every zoom level.
+  function drawHarborFrame(context, x, y, r, edgeX, edgeY) {
+    context.save();
+    context.translate(x, y);
+    context.scale(r, r);
+    const dx = (edgeX - x) / r, dy = (edgeY - y) / r;
+    const length = Math.hypot(dx, dy);
+    if (length > .86) {
+      context.save();
+      context.rotate(Math.atan2(dy, dx));
+      context.fillStyle = '#3b2219';
+      context.fillRect(.8, -.18, length - .8, .36);
+      for (let u = length; u > .8; u -= .17) {
+        context.fillStyle = '#c68646';
+        context.fillRect(u - .15, -.14, .15, .28);
+        context.fillStyle = '#ffdb90';
+        context.fillRect(u - .06, -.14, .06, .28);
+      }
+      context.restore();
+    }
+    function face(size, offset, fill) {
+      const half = size * .5, side = size * Math.sqrt(3) / 2;
+      context.beginPath();
+      context.moveTo(0, offset - size);
+      context.lineTo(side, offset - half);
+      context.lineTo(side, offset + half);
+      context.lineTo(0, offset + size);
+      context.lineTo(-side, offset + half);
+      context.lineTo(-side, offset - half);
+      context.closePath();
+      context.fillStyle = fill;
+      context.fill();
+    }
+    const brass = context.createLinearGradient(-.4, -.9, .4, .9);
+    brass.addColorStop(0, '#fff2bf');
+    brass.addColorStop(.28, '#eda642');
+    brass.addColorStop(.5, '#fff1ac');
+    brass.addColorStop(.85, '#bc722d');
+    brass.addColorStop(1, '#f9cb71');
+    const enamel = context.createLinearGradient(0, -.8, 0, .8);
+    enamel.addColorStop(0, '#081a26');
+    enamel.addColorStop(1, '#205063');
+    face(1.04, .06, '#231916');
+    face(1, 0, brass);
+    face(.9, 0, '#633418');
+    face(.865, .015, enamel);
+    context.restore();
+  }
+
   function drawRankedMiniMap(canvas, tiles, options = {}) {
     if (!canvas || !Array.isArray(tiles) || !tiles.length) return;
     const context = canvas.getContext('2d');
@@ -11415,10 +11469,10 @@ function refreshLobbyJoinLinkUi() {
     const halfWidth = Math.sqrt(3) / 2;
     const ports = Array.isArray(options.ports) ? options.ports.filter(port =>
       Number.isFinite(port.x) && Number.isFinite(port.y)) : [];
-    const minX = Math.min(...visible.map(tile => tile.x - halfWidth), ...ports.map(port => port.x - .23));
-    const maxX = Math.max(...visible.map(tile => tile.x + halfWidth), ...ports.map(port => port.x + .23));
-    const minY = Math.min(...visible.map(tile => tile.y - 1), ...ports.map(port => port.y - .23));
-    const maxY = Math.max(...visible.map(tile => tile.y + 1), ...ports.map(port => port.y + .23));
+    const minX = Math.min(...visible.map(tile => tile.x - halfWidth), ...ports.map(port => port.x - .35));
+    const maxX = Math.max(...visible.map(tile => tile.x + halfWidth), ...ports.map(port => port.x + .35));
+    const minY = Math.min(...visible.map(tile => tile.y - 1), ...ports.map(port => port.y - .35));
+    const maxY = Math.max(...visible.map(tile => tile.y + 1), ...ports.map(port => port.y + .35));
     const scale = Math.min((width - 18) / (maxX - minX), (height - 16) / (maxY - minY));
     const offX = (width - (maxX - minX) * scale) / 2;
     const offY = (height - (maxY - minY) * scale) / 2;
@@ -11538,16 +11592,21 @@ function refreshLobbyJoinLinkUi() {
       const py = offY + (port.y - minY) * scale;
       const mx = offX + ((Number.isFinite(port.edgeX) ? port.edgeX : port.x) - minX) * scale;
       const my = offY + ((Number.isFinite(port.edgeY) ? port.edgeY : port.y) - minY) * scale;
-      const radius = Math.max(6, scale * .24);
-      context.save();
-      context.strokeStyle = 'rgba(245,245,238,.55)';
-      context.lineWidth = Math.max(1, scale * .035);
-      context.beginPath(); context.moveTo(mx, my); context.lineTo(px, py); context.stroke();
-      context.beginPath(); context.arc(px, py, radius, 0, Math.PI * 2);
-      context.fillStyle = 'rgba(4,13,22,.83)'; context.fill();
-      context.strokeStyle = 'rgba(245,245,238,.8)'; context.stroke();
       const art = portArt.get(PORT_IMG[port.kind] ? port.kind : 'generic');
-      if (art) drawVisibleImageCentered(context, art, px, py, radius * 1.8);
+      const painted = usesPaintedArt(art);
+      const radius = Math.max(6, scale * (painted ? .32 : .24));
+      context.save();
+      if (painted) {
+        drawHarborFrame(context, px, py, radius, mx, my);
+      } else {
+        context.strokeStyle = 'rgba(245,245,238,.55)';
+        context.lineWidth = Math.max(1, scale * .035);
+        context.beginPath(); context.moveTo(mx, my); context.lineTo(px, py); context.stroke();
+        context.beginPath(); context.arc(px, py, radius, 0, Math.PI * 2);
+        context.fillStyle = 'rgba(4,13,22,.83)'; context.fill();
+        context.strokeStyle = 'rgba(245,245,238,.8)'; context.stroke();
+      }
+      if (art) drawVisibleImageCentered(context, art, px, py, radius * (painted ? 1.36 : 1.8));
       else {
         context.fillStyle = '#f8ecd4'; context.textAlign = 'center'; context.textBaseline = 'middle';
         context.font = `bold ${Math.max(7, radius*.8)}px system-ui`;
@@ -17411,13 +17470,13 @@ function handleProductionGoldPrompt() {
     // A border port can extend past the land when outer sea is trimmed.
     // Fit its full brass rim, including on irregular, off-center boards.
     for (const port of state.geom.ports || []) {
-      const marker = portMarkerPosition(port, .405);
+      const marker = portMarkerPosition(port, .46);
       if (!marker) continue;
       const {x, y} = marker.portPos;
-      minX = Math.min(minX, x - .30);
-      maxX = Math.max(maxX, x + .30);
-      minY = Math.min(minY, y - .30);
-      maxY = Math.max(maxY, y + .30);
+      minX = Math.min(minX, x - .37);
+      maxX = Math.max(maxX, x + .37);
+      minY = Math.min(minY, y - .37);
+      maxY = Math.max(maxY, y + .37);
     }
     const inGame = state.phase !== 'lobby';
     const top = inGame ? Math.max(56, Math.min(140, height * 0.25)) : 16;
@@ -17496,10 +17555,6 @@ function handleProductionGoldPrompt() {
     });
   }
 
-  function usesPaintedArt(image) {
-    return !!image && (image.currentSrc || image.src || '').includes('/art/v1/');
-  }
-
   function drawBoard() {
     if (!state) hideShipMoveCancelPopup();
     // Clear
@@ -17555,19 +17610,8 @@ function handleProductionGoldPrompt() {
       // Painted hexes have transparent corners and a bevel at their true
       // perimeter. The six node coordinates are also the hit-test boundary.
       if (usesPaintedArt(img)) {
-        const width = maxDrawX - minDrawX, height = maxDrawY - minDrawY;
-        if (imgKey === 'sea' || imgKey === 'unexplored') {
-          // Six rotations share the same contour. Vary currents and fog by
-          // location so panning, reconnects and replays never shuffle them.
-          const turn = ((t.q || 0) * 5 + (t.r || 0) * 2) % 6;
-          ctx.save();
-          ctx.translate(c.x, c.y);
-          ctx.rotate(turn * Math.PI / 3);
-          ctx.drawImage(img, -width/2, -height/2, width, height);
-          ctx.restore();
-        } else {
-          ctx.drawImage(img, minDrawX, minDrawY, width, height);
-        }
+        // All painted faces share the same upper point and lighting.
+        ctx.drawImage(img, minDrawX, minDrawY, maxDrawX - minDrawX, maxDrawY - minDrawY);
       } else {
         // Third-party PNGs may rely on the original overscan and crop.
         ctx.save();
@@ -17698,7 +17742,7 @@ function handleProductionGoldPrompt() {
     const ports = state.geom.ports || [];
     if (ports.length) {
       for (const p of ports) {
-        const marker = portMarkerPosition(p, activeTexturePackId() === DEFAULT_TEXTURE_PACK_ID ? .405 : .30);
+        const marker = portMarkerPosition(p, activeTexturePackId() === DEFAULT_TEXTURE_PACK_ID ? .46 : .30);
         if (!marker) continue;
         const {na, nb, mid, portPos} = marker;
         const ms = worldToScreen(mid);
@@ -17731,21 +17775,24 @@ function handleProductionGoldPrompt() {
         const portImg = images[`port_${pk}`];
 
         ctx.save();
-        ctx.globalAlpha = 0.95;
         const paintedPort = usesPaintedArt(portImg);
-        ctx.fillStyle = paintedPort ? '#102c35' : 'rgba(0,0,0,.55)';
-        ctx.strokeStyle = paintedPort ? '#ffda89' : 'rgba(255,255,255,.65)';
-        ctx.lineWidth = paintedPort ? Math.max(1, view.scale * .031) : 1;
-        const hexH2 = 2 * view.scale;
-        const pr = paintedPort ? Math.max(6, view.scale * .275) : Math.max(10, Math.round((hexH2 / 4) * 0.52));
-        ctx.beginPath();
-        ctx.arc(ps.x, ps.y, pr, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        const pr = paintedPort ? Math.max(6, view.scale * .335) : Math.max(10, Math.round(view.scale * .26));
+        if (paintedPort) {
+          drawHarborFrame(ctx, ps.x, ps.y, pr, ms.x, ms.y);
+        } else {
+          ctx.globalAlpha = 0.95;
+          ctx.fillStyle = 'rgba(0,0,0,.55)';
+          ctx.strokeStyle = 'rgba(255,255,255,.65)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(ps.x, ps.y, pr, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
 
         if (portImg) {
           const hexH = 2 * view.scale;
-          const sz = paintedPort ? pr * 1.8 : Math.round(hexH / 4);
+          const sz = paintedPort ? pr * 1.45 : Math.round(hexH / 4);
           ctx.globalAlpha = 1;
           drawVisibleImageCentered(ctx, portImg, ps.x, ps.y, sz * 0.94);
         } else {
