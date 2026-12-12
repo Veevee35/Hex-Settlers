@@ -43,7 +43,7 @@
 
 
   // Local asset cache (PNGs/WAVs): versioned service worker with safe cache rollover.
-  const ASSET_CACHE_SW_BUILD = 'release-v1.0.60';
+  const ASSET_CACHE_SW_BUILD = 'release-v1.0.61';
   function registerAssetCacheServiceWorker() {
     try {
       if (!('serviceWorker' in navigator)) return;
@@ -11465,10 +11465,30 @@ function refreshLobbyJoinLinkUi() {
   function setPieceShadow(context, size, colorIndex, narrow = false) {
     const ratio = context.getTransform().a;
     const black = colorIndex === BLACK_PIECE_INDEX;
-    const blur = Math.min(22, Math.max(4, size * (narrow ? .135 : .19)));
+    const blur = black
+      ? Math.min(22, Math.max(4, size * (narrow ? .135 : .19)))
+      : Math.min(28, Math.max(5, size * (narrow ? .17 : .23)));
     context.shadowColor = black ? '#ffffff' : 'rgba(0, 0, 0, .98)';
     context.shadowBlur = blur * ratio;
-    context.shadowOffsetY = blur * (black ? .22 : .42) * ratio;
+    context.shadowOffsetY = blur * (black ? .22 : .36) * ratio;
+  }
+
+  // Keep a dark shadow close to the top and sides too, where a single
+  // downward shadow disappears against terrain of the same color.
+  function drawPieceWithShadow(context, image, draw, black = false) {
+    if (usesPaintedArt(image)) {
+      draw();
+      context.shadowOffsetY = 0;
+      if (black) {
+        context.shadowBlur *= .42;
+      } else {
+        context.shadowBlur *= .56;
+        draw();
+        context.shadowBlur *= .45;
+      }
+    }
+    // Custom sprites can be translucent. Draw them only once.
+    draw();
   }
 
   function drawFogCounter(context, image, x, y, radius) {
@@ -11614,7 +11634,9 @@ function refreshLobbyJoinLinkUi() {
         if (image) {
           context.save();
           setPieceShadow(context, scale * .68);
-          drawVisibleImageCentered(context, image, cx, cy - scale * .2, scale * .68);
+          drawPieceWithShadow(context, image, () => {
+            drawVisibleImageCentered(context, image, cx, cy - scale * .2, scale * .68);
+          });
           context.restore();
         }
       }
@@ -18113,7 +18135,9 @@ function handleProductionGoldPrompt() {
         ctx.globalAlpha = 0.98;
         setPieceShadow(ctx, iconSz);
         if (rImg) {
-          ctx.drawImage(rImg, rx - iconSz / 2, ry - iconSz / 2, iconSz, iconSz);
+          drawPieceWithShadow(ctx, rImg, () => {
+            ctx.drawImage(rImg, rx - iconSz / 2, ry - iconSz / 2, iconSz, iconSz);
+          });
         } else {
           ctx.fillStyle = 'rgba(0,0,0,.65)';
           ctx.beginPath();
@@ -18150,7 +18174,9 @@ function handleProductionGoldPrompt() {
         ctx.globalAlpha = 0.98;
         setPieceShadow(ctx, iconSz);
         if (pImg) {
-          ctx.drawImage(pImg, px - iconSz / 2, py - iconSz / 2, iconSz, iconSz);
+          drawPieceWithShadow(ctx, pImg, () => {
+            ctx.drawImage(pImg, px - iconSz / 2, py - iconSz / 2, iconSz, iconSz);
+          });
         } else {
           ctx.fillStyle = 'rgba(0,0,0,.65)';
           ctx.beginPath();
@@ -18307,14 +18333,9 @@ function handleProductionGoldPrompt() {
       ctx.rotate(rotRad);
       x = y = 0;
     }
-    if (colorIdx === BLACK_PIECE_INDEX && usesPaintedArt(img)) {
-      // Keep the broad white shadow visible on dark water with a tighter
-      // second layer at the silhouette. Draw translucent custom art only once.
+    drawPieceWithShadow(ctx, img, () => {
       ctx.drawImage(img, sx, sy, t, t, x - w / 2, y - h / 2, w, h);
-      ctx.shadowOffsetY = 0;
-      ctx.shadowBlur *= .42;
-    }
-    ctx.drawImage(img, sx, sy, t, t, x - w / 2, y - h / 2, w, h);
+    }, colorIdx === BLACK_PIECE_INDEX);
     ctx.restore();
     // Draw accessibility marks once, over the complete board.
     return true;

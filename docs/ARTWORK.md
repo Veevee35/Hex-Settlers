@@ -10,6 +10,12 @@ The canvas masks hidden terrain and its number until discovery. New selection an
 
 server/texture-packs.js defines the case-sensitive PNG allowlist for gold-resource.png, Dev Cards, Numbers, Ports, Resource Hexes and Tokens. Use cloudflare/large-assets/texture-pack-template.zip as the layout reference. Preserve transparency, filenames, relative paths and sprite placement. Neither user PNG files nor the Simplified pack require conversion. The default renderer resolves built-in artwork to public/art/v1, retaining legacy sources under public/texture pack. The Simplified directory under public/texture-packs is distinct. Update the manifest, precache and boot-preload references together when changing default files. Run the texture tests and check both built-ins and a synthetic custom pack. No format migration is required.
 
+## Dark shadows · 1.0.61
+
+The default colored pieces, robber and pirate use a broad drop shadow and two progressively tighter shadows centered on the silhouette. The centered shadows keep the upper edges visible. Custom sprites retain one pass with a wider drop shadow. The black team retains both white layers from 1.0.60.
+
+Compare the [same positions](evidence/depth-contrast.png) with 1.0.60 below, or check [similar colors](evidence/depth-match.png) and the [full board](evidence/depth-table.png). These captures use local board fixtures.
+
 ## Piece shadows · 1.0.60
 
 Set shadows before rotating a route or animating placement. Canvas blur and offsets use backing pixels, so the renderer scales them for the display. The black player uses a white shadow and a tighter second pass on the default painted pieces. Custom sprites draw once to preserve transparency. Other teams and the neutral robber and pirate use dark shadows.

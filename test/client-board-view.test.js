@@ -157,7 +157,19 @@ test('piece shadows follow player colors, zoom and display density, including ro
     for (const black of ['#111111','#000000','#000','black']) {
       const shadow = draw(kind, black, 80);
       assert.equal(shadow.color, '#ffffff');
-      assert.ok(shadow.blur > 4 && shadow.drop > 0);
+      // Preserve both white layers from 1.0.60.
+      const blur = 80 * (kind === 'road' ? .135 : .19);
+      assert.deepEqual(draws, [
+        {color:'#ffffff', blur, drop:blur * .22},
+        {color:'#ffffff', blur:blur * .42, drop:0},
+      ]);
+    }
+    for (const color of ['#e74c3c','#3498db','#2ecc71','#f1c40f','#8000f8','#88f8f8','#f8f8f8','#f86800','#ff6ec7']) {
+      const cast = draw(kind, color, 80);
+      assert.equal(draws.length, 3);
+      assert.ok(draws.every(layer => layer.color === 'rgba(0, 0, 0, .98)'));
+      assert.ok(cast.drop > 0 && draws[1].drop === 0 && draws[2].drop === 0);
+      assert.ok(cast.blur > draws[1].blur && draws[1].blur > draws[2].blur);
     }
     const small = draw(kind, '#3498db', 32);
     const large = draw(kind, '#3498db', 100);
@@ -172,4 +184,7 @@ test('piece shadows follow player colors, zoom and display density, including ro
   image.src = '/custom/tokens_black.png';
   assert.equal(draw('ship','#111111',60).color,'#ffffff');
   assert.equal(draws.length, 1, 'preserve custom sprite transparency');
+  image.src = '/custom/tokens_blue.png';
+  draw('settlement','#3498db',60);
+  assert.equal(draws.length, 1, 'custom colored pieces are also drawn once');
 });
