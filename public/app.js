@@ -43,7 +43,7 @@
 
 
   // Local asset cache (PNGs/WAVs): versioned service worker with safe cache rollover.
-  const ASSET_CACHE_SW_BUILD = 'release-v1.1.6';
+  const ASSET_CACHE_SW_BUILD = 'release-v1.1.7';
   function registerAssetCacheServiceWorker() {
     try {
       if (!('serviceWorker' in navigator)) return;
@@ -583,13 +583,14 @@
     const norm = normalizeTextureAssetRelPath(rel);
     if (!norm) return '';
     const active = activeTexturePackMeta();
-    if (active && active.builtin) return builtinTexturePackUrl(active.id, norm) || defaultTexturePackUrl(norm);
-    if (active && active.id && active.id !== DEFAULT_TEXTURE_PACK_ID && Array.isArray(active.assets) && active.assets.includes(norm)) {
+    if (active && !active.builtin && active.id && active.id !== DEFAULT_TEXTURE_PACK_ID && Array.isArray(active.assets) && active.assets.includes(norm)) {
       const sessionMap = texturePackSessionUrls[active.id];
       if (sessionMap && sessionMap[norm]) return sessionMap[norm];
       return userTextureCacheUrl(active.id, norm);
     }
-    return defaultTexturePackUrl(norm);
+    const url = (active?.builtin && builtinTexturePackUrl(active.id, norm)) || defaultTexturePackUrl(norm);
+    // Both built-in token sheets are served with a year-long immutable browser cache.
+    return norm.startsWith('Tokens/') ? url + '?v=' + ASSET_CACHE_SW_BUILD : url;
   }
 
   function terrainIcon(name) {
@@ -10824,6 +10825,7 @@ function refreshLobbyJoinLinkUi() {
     appendRulesGuideList(building, [
       'Settlements must be at least two edges away from every other settlement or city.',
       'A new settlement must connect to one of your roads or ships unless it is being placed during setup.',
+      'You can build up to another player’s settlement or city, but you cannot build through it. Routes already on the far side stay in place and can extend from there.',
       'Roads must use legal land/coastal edges and connect to your route or building network.',
       ...(guide.isSeafarers ? [
         'The outside of every Seafarers map counts as open sea. Where land meets the map edge, you can build a road or a ship.',

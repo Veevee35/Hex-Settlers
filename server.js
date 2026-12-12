@@ -98,6 +98,7 @@ const { ensureReplay, recordReplayStep } = require('./server/replay');
 const { extendPlayerTurn } = require('./server/trade-time');
 const { normalizeBankTradeAction, validateBankTradeAvailability } = require('./server/bank-trade');
 const { validatePlayerTradeSides } = require('./server/player-trade');
+const { edgeConnectsToPlayer, shipEdgeConnectsToPlayer } = require('./server/route-rules');
 const { consumeRoadBuildingPlacement, hasRoadBuildingPlacement } = require('./server/road-building');
 const { sanitizeLogEntriesForViewer } = require('./server/private-log');
 const { pirateCanOccupyTile, placeRandomPirate, rulesHideOuterSeaBorder } = require('./server/pirate-rules');
@@ -3784,19 +3785,6 @@ function hasSettlementOrCityAt(state, nodeId, playerId) {
   return b && b.owner === playerId;
 }
 
-function edgeConnectsToPlayer(state, edgeId, playerId) {
-  const e = state.geom.edges[edgeId];
-  if (e.roadOwner === playerId) return true;
-  const aEdges = state.geom.nodeEdges[e.a];
-  const bEdges = state.geom.nodeEdges[e.b];
-  for (const eid of aEdges) if (state.geom.edges[eid].roadOwner === playerId) return true;
-  for (const eid of bEdges) if (state.geom.edges[eid].roadOwner === playerId) return true;
-  // buildings
-  if (hasSettlementOrCityAt(state, e.a, playerId)) return true;
-  if (hasSettlementOrCityAt(state, e.b, playerId)) return true;
-  return false;
-}
-
 function settlementDistanceOk(state, nodeId) {
   const node = state.geom.nodes[nodeId];
   if (node.building) return false;
@@ -4685,7 +4673,7 @@ function prepareTutorialRoute(game, playerId, kind) {
   const tiles = game.geom?.tiles || [];
   const nodes = game.geom?.nodes || [];
   const edges = game.geom?.edges || [];
-  const owner = nodeId => nodes[nodeId]?.building?.owner === playerId;
+  const owner = nodeId => hasSettlementOrCityAt(game, nodeId, playerId);
   const touchesLand = nodeId => (game.geom.nodeAdjTiles?.[nodeId] || []).some(id => tiles[id]?.type !== 'sea');
   const seaEdges = nodeId => (game.geom.nodeEdges?.[nodeId] || []).filter(id => {
     const e = edges[id];
@@ -4724,6 +4712,7 @@ function prepareTutorialRoute(game, playerId, kind) {
   }
   for (let qi = 0; qi < queue.length; qi++) {
     const { nid, path } = queue[qi];
+    if (nodes[nid].building && !owner(nid)) continue;
     if (path.length && canSettle(nid) && countPiecesOnBoard(game,playerId).roads + path.length <= PIECE_LIMITS.roads) {
       for (const id of path) edges[id].roadOwner = playerId;
       recomputeLongestRoad(game);
@@ -5203,33 +5192,6 @@ function shipIsMovable(game, edgeId, playerId) {
   }
 
   return openSeaEndpoint(e.a) || openSeaEndpoint(e.b);
-}
-
-function shipEdgeConnectsToPlayer(game, edgeId, playerId, ignoreEdgeId = null) {
-  const e = game.geom.edges?.[edgeId];
-  if (!e) return false;
-
-  // Connection: must connect to your coastal building or another of your ships.
-  const aNode = game.geom.nodes[e.a];
-  const bNode = game.geom.nodes[e.b];
-  const aBuild = aNode?.building;
-  const bBuild = bNode?.building;
-
-  if (aBuild && aBuild.owner === playerId) return true;
-  if (bBuild && bBuild.owner === playerId) return true;
-
-  const aEdges = game.geom.nodeEdges?.[e.a] || [];
-  const bEdges = game.geom.nodeEdges?.[e.b] || [];
-
-  for (const eid of aEdges) {
-    if (eid === ignoreEdgeId) continue;
-    if (game.geom.edges[eid].shipOwner === playerId) return true;
-  }
-  for (const eid of bEdges) {
-    if (eid === ignoreEdgeId) continue;
-    if (game.geom.edges[eid].shipOwner === playerId) return true;
-  }
-  return false;
 }
 
 function shipMoveSourceError(game, playerId, fromEdgeId) {
@@ -5795,23 +5757,7 @@ if (ttdFarSideBonus) {
     // Main-phase ships cost + connect to your network. Road Building pays the cost when active.
     if (!freeRoute && !canAfford(p.resources, BUILD_COSTS.ship)) return { ok: false, error: 'Not enough resources.' };
 
-    // Connection: must connect to your coastal building or another of your ships.
-    const aNode = game.geom.nodes[e.a];
-    const bNode = game.geom.nodes[e.b];
-    const aBuild = aNode?.building;
-    const bBuild = bNode?.building;
-    let connected = false;
-    if (aBuild && aBuild.owner === playerId) connected = true;
-    if (bBuild && bBuild.owner === playerId) connected = true;
-
-    if (!connected) {
-      const aEdges = game.geom.nodeEdges?.[e.a] || [];
-      const bEdges = game.geom.nodeEdges?.[e.b] || [];
-      for (const eid of aEdges) if (game.geom.edges[eid].shipOwner === playerId) { connected = true; break; }
-      if (!connected) for (const eid of bEdges) if (game.geom.edges[eid].shipOwner === playerId) { connected = true; break; }
-    }
-
-    if (!connected) return { ok: false, error: 'Ship must connect to your ships or a settlement/city.' };
+    if (!shipEdgeConnectsToPlayer(game, edgeId, playerId)) return { ok: false, error: 'Ship must connect to your ships or a settlement/city.' };
 
     if (!freeRoute) payCostStats(game, playerId, p.resources, BUILD_COSTS.ship, 'build');
     e.shipOwner = playerId;
@@ -13332,19 +13278,7 @@ function handleAI(room) {
         if (hasHiddenFog && !hasKnown) continue;
       }
 
-      // Connection: coastal building or another ship.
-      let connected = false;
-      const aBuild = game.geom.nodes?.[e.a]?.building;
-      const bBuild = game.geom.nodes?.[e.b]?.building;
-      if (aBuild && aBuild.owner === pid) connected = true;
-      if (bBuild && bBuild.owner === pid) connected = true;
-      if (!connected) {
-        const aEdges = game.geom.nodeEdges?.[e.a] || [];
-        const bEdges = game.geom.nodeEdges?.[e.b] || [];
-        for (const eid of aEdges) if (game.geom.edges?.[eid]?.shipOwner === pid) { connected = true; break; }
-        if (!connected) for (const eid of bEdges) if (game.geom.edges?.[eid]?.shipOwner === pid) { connected = true; break; }
-      }
-      if (!connected) continue;
+      if (!shipEdgeConnectsToPlayer(game, i, pid)) continue;
 
       let score = (preferExplore && edgeWouldExploreFog(i)) ? fogUrgency : 0;
       for (const nid of [e.a, e.b]) {

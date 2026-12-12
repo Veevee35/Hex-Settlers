@@ -238,74 +238,74 @@
     "sha256": "a90716c2a2c1ffa3cf6aabc29d7723f6b4421f93bd931e061deeb1a20481cfb7"
   },
   "public/art/v1/Tokens/tokens_black.webp": {
-    "source": "Painted miniature atlas, cells 1–4",
-    "bytes": 85550,
-    "method": "OpenAI image generation, team enamel color mapping, 2×2 WebP atlas",
+    "source": "Painted miniature atlas with plain wooden road",
+    "bytes": 262028,
+    "method": "OpenAI image generation, player color mapping, lossless 2×2 WebP atlas",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "89ce5309b22b8646c42c80faa9e36ae8e60cf9f59ad4c4d863b8bc19ac266447"
+    "sha256": "453a1c1226452f8847a71197630974cbd8e90696d35e5363f2231c32ab80cc00"
   },
   "public/art/v1/Tokens/tokens_blue.webp": {
-    "source": "Painted miniature atlas, cells 1–4",
-    "bytes": 102164,
-    "method": "OpenAI image generation, team enamel color mapping, 2×2 WebP atlas",
+    "source": "Painted miniature atlas with plain wooden road",
+    "bytes": 311504,
+    "method": "OpenAI image generation, player color mapping, lossless 2×2 WebP atlas",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "16cdf4338bd2fb7a2b759b9341c29cd485919109e674a1095e8929e74c53bcb7"
+    "sha256": "e6349f38c7f17b854a2229be81ca4d8212e949dec420c930874168b583259b84"
   },
   "public/art/v1/Tokens/tokens_green.webp": {
-    "source": "Painted miniature atlas, cells 1–4",
-    "bytes": 103072,
-    "method": "OpenAI image generation, team enamel color mapping, 2×2 WebP atlas",
+    "source": "Painted miniature atlas with plain wooden road",
+    "bytes": 312356,
+    "method": "OpenAI image generation, player color mapping, lossless 2×2 WebP atlas",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "9fdeec8c5677ad5c6e7f6f40e930d80cbf7a606740bb3a9aa9bd564266df028a"
+    "sha256": "0e0894760af16ea44378f96ba54f5adc5387943a0a7b062fe50759c40f3ec712"
   },
   "public/art/v1/Tokens/tokens_orange.webp": {
-    "source": "Painted miniature atlas, cells 1–4",
-    "bytes": 103902,
-    "method": "OpenAI image generation, team enamel color mapping, 2×2 WebP atlas",
+    "source": "Painted miniature atlas with plain wooden road",
+    "bytes": 301594,
+    "method": "OpenAI image generation, player color mapping, lossless 2×2 WebP atlas",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "ca7454d1361352567f9417df2851ebd81cb4b1d835255060c8c3b14a144f6c38"
+    "sha256": "559e33dfaf011aeacec74749256ade4511ba304878196f82688debff40156b6b"
   },
   "public/art/v1/Tokens/tokens_pink.webp": {
-    "source": "Painted miniature atlas, cells 1–4",
-    "bytes": 101320,
-    "method": "OpenAI image generation, team enamel color mapping, 2×2 WebP atlas",
+    "source": "Painted miniature atlas with plain wooden road",
+    "bytes": 298326,
+    "method": "OpenAI image generation, player color mapping, lossless 2×2 WebP atlas",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "03a2486829429db8b81441b0256aede1480f61ac2aacb7364510551a7596af3a"
+    "sha256": "d6b4b9cf19f6bf6108b1db0289193ca98958a08a11172bef5819f219de6ec10b"
   },
   "public/art/v1/Tokens/tokens_purple.webp": {
-    "source": "Painted miniature atlas, cells 1–4",
-    "bytes": 96964,
-    "method": "OpenAI image generation, team enamel color mapping, 2×2 WebP atlas",
+    "source": "Painted miniature atlas with plain wooden road",
+    "bytes": 296962,
+    "method": "OpenAI image generation, player color mapping, lossless 2×2 WebP atlas",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "e17c1a402a32c0e894f49704c743cac66445a6fa2e3573a01754ddae40b10c54"
+    "sha256": "b74b32b99af60653be2a39e325ed715d7eefac58992cdb96668d3403d08cac86"
   },
   "public/art/v1/Tokens/tokens_red.webp": {
-    "source": "Painted miniature atlas, cells 1–4",
-    "bytes": 99920,
-    "method": "OpenAI image generation, team enamel color mapping, 2×2 WebP atlas",
+    "source": "Painted miniature atlas with plain wooden road",
+    "bytes": 299516,
+    "method": "OpenAI image generation, player color mapping, lossless 2×2 WebP atlas",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "1491144fb35743e7f52e08206561ada14916ed536335772fd601d8dbc6ec8d43"
+    "sha256": "b8cebafe964af3d293bb49daf46101b411b6f90999f993d024c79835d99ec282"
   },
   "public/art/v1/Tokens/tokens_teal.webp": {
-    "source": "Painted miniature atlas, cells 1–4",
-    "bytes": 108078,
-    "method": "OpenAI image generation, team enamel color mapping, 2×2 WebP atlas",
+    "source": "Painted miniature atlas with plain wooden road",
+    "bytes": 322444,
+    "method": "OpenAI image generation, player color mapping, lossless 2×2 WebP atlas",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "e17a951a81764cbffe85a4de0919f150efabccc9e119b262c19d93542b60194f"
+    "sha256": "436036433e3969bd09b80693621e27ee569f0075a51a399a4e34b4fd89e4bea0"
   },
   "public/art/v1/Tokens/tokens_white.webp": {
-    "source": "Painted miniature atlas, cells 1–4",
-    "bytes": 103224,
-    "method": "OpenAI image generation, team enamel color mapping, 2×2 WebP atlas",
+    "source": "Painted miniature atlas with plain wooden road",
+    "bytes": 277540,
+    "method": "OpenAI image generation, player color mapping, lossless 2×2 WebP atlas",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "4a349f44397e059b73d83575a5dbd8183dbbedfa72c6217224189c5a2872b4b0"
+    "sha256": "91b280061808e251a9308b64db354378fcf85d6344c69a8d4b06efeec6f88192"
   },
   "public/art/v1/Tokens/tokens_yellow.webp": {
-    "source": "Painted miniature atlas, cells 1–4",
-    "bytes": 107078,
-    "method": "OpenAI image generation, team enamel color mapping, 2×2 WebP atlas",
+    "source": "Painted miniature atlas with plain wooden road",
+    "bytes": 311162,
+    "method": "OpenAI image generation, player color mapping, lossless 2×2 WebP atlas",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "5456bbfe261dd00993ed3f10a4a42c07e8a0647a724c8c379fa27ca3147b568f"
+    "sha256": "79cb791fb51282f0f0c34416271ea7f82b35f2f11d5fa55dbc032e28e389f35d"
   },
   "public/art/v1/harbor.webp": {
     "source": "Generated harbor painting",
@@ -512,73 +512,73 @@
   },
   "public/texture-packs/simplified/Tokens/tokens_black.png": {
     "source": "public/art/v1/Tokens/tokens_black.webp",
-    "bytes": 460546,
+    "bytes": 420693,
     "method": "PNG export of project artwork",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "811bc2d0a9ce996abd52200ff3a589e852ec3e04363c3ae4a99ead3ec736d4c8"
+    "sha256": "920f2b6dc1f172398f16c046d907a7fbf20fbc086e2b049af917303c3a740968"
   },
   "public/texture-packs/simplified/Tokens/tokens_blue.png": {
     "source": "public/art/v1/Tokens/tokens_blue.webp",
-    "bytes": 580912,
+    "bytes": 528152,
     "method": "PNG export of project artwork",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "7b6237b568f654825f62293f65a3dc41ab4fc921caa3976d6123248cb88f3b99"
+    "sha256": "020616afe6b3276f292a530d83e5854d6b341c016c23e340ea2cb3895b992d6e"
   },
   "public/texture-packs/simplified/Tokens/tokens_green.png": {
     "source": "public/art/v1/Tokens/tokens_green.webp",
-    "bytes": 576887,
+    "bytes": 524057,
     "method": "PNG export of project artwork",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "c28d7cb9ecc76986f8967cff0e598d113b73f87164fa78ffdb6c7feae1bb6e32"
+    "sha256": "74ab63677f74a89e0293b828421886f68f9c68849d1458013d6c82811bf4076c"
   },
   "public/texture-packs/simplified/Tokens/tokens_orange.png": {
     "source": "public/art/v1/Tokens/tokens_orange.webp",
-    "bytes": 571691,
+    "bytes": 517227,
     "method": "PNG export of project artwork",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "9712cff3ec3935c8aa554d5154e8cbe36b794120b7d765589bcd51d61d592c81"
+    "sha256": "2da07a2d3aaa1696e2a907b62ba13a6e290f5b1a20e3c57e200a31700a92eaf7"
   },
   "public/texture-packs/simplified/Tokens/tokens_pink.png": {
     "source": "public/art/v1/Tokens/tokens_pink.webp",
-    "bytes": 564632,
+    "bytes": 512399,
     "method": "PNG export of project artwork",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "8653caaccbc66dec4cab4c474ebf1f61a51789efdf22c9931757c73e31813308"
+    "sha256": "7aa6f16aad0535ba0a72a960c7699e9ad08f3fc2b6e0a23dd6347afe7419bad9"
   },
   "public/texture-packs/simplified/Tokens/tokens_purple.png": {
     "source": "public/art/v1/Tokens/tokens_purple.webp",
-    "bytes": 566881,
+    "bytes": 515248,
     "method": "PNG export of project artwork",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "9bc979392142575a4800f90d796a689285ad20dace7042c65200df61254fe924"
+    "sha256": "584046a01468205fc98757ff2f0ca848c16b73ae8d66f6e8ff43875d2ce4469a"
   },
   "public/texture-packs/simplified/Tokens/tokens_red.png": {
     "source": "public/art/v1/Tokens/tokens_red.webp",
-    "bytes": 564746,
+    "bytes": 509851,
     "method": "PNG export of project artwork",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "527c38cb7c74aab7435326afb4e378c67348a3d5ba0a37f1fe656b6f38d1a63e"
+    "sha256": "69eda8ed4a1d135c7cfe5f76d38ff334293a3e59c4ddd3c5161d66d71e189a66"
   },
   "public/texture-packs/simplified/Tokens/tokens_teal.png": {
     "source": "public/art/v1/Tokens/tokens_teal.webp",
-    "bytes": 598225,
+    "bytes": 541585,
     "method": "PNG export of project artwork",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "c98bc7c0e48f30ec7399097314d222ecbc5b1132783872e320fee0b7ff4f859c"
+    "sha256": "e1ee9f052b7680196adb7a99bad509359bda7e0ddd7ebc9d75854665e582af35"
   },
   "public/texture-packs/simplified/Tokens/tokens_white.png": {
     "source": "public/art/v1/Tokens/tokens_white.webp",
-    "bytes": 512285,
+    "bytes": 466324,
     "method": "PNG export of project artwork",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "4169c55d8bfa271dbffdb4a3c0d6761fe0f73ed365b9840194e2d53c91cd506a"
+    "sha256": "becef489da6304d584ae66571fc6dbfdc6b2ba849e62b47b34a5b50337b789d9"
   },
   "public/texture-packs/simplified/Tokens/tokens_yellow.png": {
     "source": "public/art/v1/Tokens/tokens_yellow.webp",
-    "bytes": 585373,
+    "bytes": 529720,
     "method": "PNG export of project artwork",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "7dda64c2c57f633486ec4f249ea84634efd8f2d5c63fd9fd2ff70193ee104567"
+    "sha256": "33bd1a5ccee912e6e1b10f6b27db1c587e3740da41d26cc7d4eb0ba68a431f48"
   },
   "public/texture pack/gold-resource.png": {
     "source": "public/art/v1/gold-resource.webp",
@@ -778,72 +778,72 @@
   },
   "public/texture pack/Tokens/tokens_black.png": {
     "source": "public/art/v1/Tokens/tokens_black.webp",
-    "bytes": 460546,
+    "bytes": 420693,
     "method": "PNG export of project artwork",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "811bc2d0a9ce996abd52200ff3a589e852ec3e04363c3ae4a99ead3ec736d4c8"
+    "sha256": "920f2b6dc1f172398f16c046d907a7fbf20fbc086e2b049af917303c3a740968"
   },
   "public/texture pack/Tokens/tokens_blue.png": {
     "source": "public/art/v1/Tokens/tokens_blue.webp",
-    "bytes": 580912,
+    "bytes": 528152,
     "method": "PNG export of project artwork",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "7b6237b568f654825f62293f65a3dc41ab4fc921caa3976d6123248cb88f3b99"
+    "sha256": "020616afe6b3276f292a530d83e5854d6b341c016c23e340ea2cb3895b992d6e"
   },
   "public/texture pack/Tokens/tokens_green.png": {
     "source": "public/art/v1/Tokens/tokens_green.webp",
-    "bytes": 576887,
+    "bytes": 524057,
     "method": "PNG export of project artwork",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "c28d7cb9ecc76986f8967cff0e598d113b73f87164fa78ffdb6c7feae1bb6e32"
+    "sha256": "74ab63677f74a89e0293b828421886f68f9c68849d1458013d6c82811bf4076c"
   },
   "public/texture pack/Tokens/tokens_orange.png": {
     "source": "public/art/v1/Tokens/tokens_orange.webp",
-    "bytes": 571691,
+    "bytes": 517227,
     "method": "PNG export of project artwork",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "9712cff3ec3935c8aa554d5154e8cbe36b794120b7d765589bcd51d61d592c81"
+    "sha256": "2da07a2d3aaa1696e2a907b62ba13a6e290f5b1a20e3c57e200a31700a92eaf7"
   },
   "public/texture pack/Tokens/tokens_pink.png": {
     "source": "public/art/v1/Tokens/tokens_pink.webp",
-    "bytes": 564632,
+    "bytes": 512399,
     "method": "PNG export of project artwork",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "8653caaccbc66dec4cab4c474ebf1f61a51789efdf22c9931757c73e31813308"
+    "sha256": "7aa6f16aad0535ba0a72a960c7699e9ad08f3fc2b6e0a23dd6347afe7419bad9"
   },
   "public/texture pack/Tokens/tokens_purple.png": {
     "source": "public/art/v1/Tokens/tokens_purple.webp",
-    "bytes": 566881,
+    "bytes": 515248,
     "method": "PNG export of project artwork",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "9bc979392142575a4800f90d796a689285ad20dace7042c65200df61254fe924"
+    "sha256": "584046a01468205fc98757ff2f0ca848c16b73ae8d66f6e8ff43875d2ce4469a"
   },
   "public/texture pack/Tokens/tokens_red.png": {
     "source": "public/art/v1/Tokens/tokens_red.webp",
-    "bytes": 564746,
+    "bytes": 509851,
     "method": "PNG export of project artwork",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "527c38cb7c74aab7435326afb4e378c67348a3d5ba0a37f1fe656b6f38d1a63e"
+    "sha256": "69eda8ed4a1d135c7cfe5f76d38ff334293a3e59c4ddd3c5161d66d71e189a66"
   },
   "public/texture pack/Tokens/tokens_teal.png": {
     "source": "public/art/v1/Tokens/tokens_teal.webp",
-    "bytes": 598225,
+    "bytes": 541585,
     "method": "PNG export of project artwork",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "c98bc7c0e48f30ec7399097314d222ecbc5b1132783872e320fee0b7ff4f859c"
+    "sha256": "e1ee9f052b7680196adb7a99bad509359bda7e0ddd7ebc9d75854665e582af35"
   },
   "public/texture pack/Tokens/tokens_white.png": {
     "source": "public/art/v1/Tokens/tokens_white.webp",
-    "bytes": 512285,
+    "bytes": 466324,
     "method": "PNG export of project artwork",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "4169c55d8bfa271dbffdb4a3c0d6761fe0f73ed365b9840194e2d53c91cd506a"
+    "sha256": "becef489da6304d584ae66571fc6dbfdc6b2ba849e62b47b34a5b50337b789d9"
   },
   "public/texture pack/Tokens/tokens_yellow.png": {
     "source": "public/art/v1/Tokens/tokens_yellow.webp",
-    "bytes": 585373,
+    "bytes": 529720,
     "method": "PNG export of project artwork",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
-    "sha256": "7dda64c2c57f633486ec4f249ea84634efd8f2d5c63fd9fd2ff70193ee104567"
+    "sha256": "33bd1a5ccee912e6e1b10f6b27db1c587e3740da41d26cc7d4eb0ba68a431f48"
   }
 }

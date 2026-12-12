@@ -5,9 +5,9 @@ const fs=require('node:fs'),path=require('node:path');
 const {verifyReport}=require('../scripts/validate_100_full_games');
 const {ALL_MAPS}=require('../scripts/train_neural_ai_all_maps');
 
-// SHA-256 of ordered public JS results at 5bb7267 before extraction.
+// Ordered board results including the opponent-building connection rule (1.1.7).
 test('100 seeded boards retain scores, titles, affordability, spacing and connectivity',()=>{
-  assert.equal(require('../scripts/board-fixtures').boardDigest(),'f20210365277d1b51f82043b5f39ebe27b9b0e14a597fcc055e7bdd18d27cbf0');
+  assert.equal(require('../scripts/board-fixtures').boardDigest(),'2d29441ef94dab054c17b248515c1d155f0e533737ccf8d083d7c97348774828');
 });
 test('1000 production and 1000 bank cases retain inventories, blocked losses and gold',()=>{
   assert.equal(require('../scripts/cuda-exact/exact_parity').inventoryDigest(),'bbf814acf8977cb023d59b8e363568508115af856993f57eeaf80c15e24ea24d');

@@ -23,12 +23,13 @@ function reference() {
     block(source,'function buildGeometry(radius = 2)', 'function buildGeometryFromAxials(axials)'),
     block(source,'function resTotal(p)', 'function randomDiscardMap(p, required)'),
     block(source,'function canAfford(res, cost)', 'function payCost(res, cost)'),
-    block(source,'function hasSettlementOrCityAt(state, nodeId, playerId)', 'function isNodeOnBoard(state, nodeId)'),
+    block(source,'function settlementDistanceOk(state, nodeId)', 'function isNodeOnBoard(state, nodeId)'),
   ];
   const sandbox = {
     HEX_DIRS:[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]],
     axialKey:(q,r)=>`${q},${r}`,
     RESOURCE_KINDS,
+    edgeConnectsToPlayer: require('../server/route-rules').edgeConnectsToPlayer,
     pushLog(){}, playerName(_g,id){return id;},
     playerById:(game,id)=>game.players.find(p=>p.id===id) || null,
   };
