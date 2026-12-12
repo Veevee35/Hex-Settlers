@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const vm = require('node:vm');
 
 const ROOT = path.join(__dirname, '..');
 const indexHtml = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
@@ -86,11 +87,28 @@ test('all Seafarers scenarios expose the exploration victory-point toggle', () =
   assert.match(appJs, /Exploration victory points are disabled for this game/);
 });
 
-test('Cartographer placement highlights treat outer land edges as open ocean', () => {
-  assert.match(appJs, /function rulesTreatOuterBoundaryAsSeaForShipsClient\(\)/);
-  assert.match(appJs, /rawAdj\.length === 1 && rulesTreatOuterBoundaryAsSeaForShipsClient\(\)/);
+test('Seafarers highlights allow roads and ships on exposed land but exclude inland and hidden ship edges', () => {
+  const start = appJs.indexOf('  function shouldHideOuterSeaBorderTileClient(');
+  const end = appJs.indexOf('  function nodeIsHiddenByOuterSeaTrimClient(', start);
+  assert.ok(start >= 0 && end > start);
+  const state = {
+    rules: { mapMode: 'seafarers', seafarersScenario: 'four_islands' },
+    geom: {
+      tiles: ['forest', 'hills', 'sea'].map((type, id) => ({ type, id })),
+      edgeAdjTiles: [[0], [0, 1], [0, 2], [2]],
+      tileNeighbors: [[], [], [0, 1]],
+    },
+  };
+  const client = vm.createContext({ state });
+  vm.runInContext(appJs.slice(start, end), client);
+  assert.equal(client.edgeTouchesLandAfterOuterSeaTrimClient(0), true);
+  assert.equal(client.edgeTouchesSeaAfterOuterSeaTrimClient(0), true);
+  assert.equal(client.edgeTouchesSeaAfterOuterSeaTrimClient(1), false);
+  assert.equal(client.edgeTouchesSeaAfterOuterSeaTrimClient(2), true);
+  assert.equal(client.edgeTouchesSeaAfterOuterSeaTrimClient(3), false);
+  state.rules = { mapMode: 'classic' };
+  assert.equal(client.edgeTouchesSeaAfterOuterSeaTrimClient(0), false);
 });
-
 
 test('Fog Island rules describe the enabled exploration settlement bonus', () => {
   assert.match(appJs, /newly revealed land mass after setup awards 2 bonus victory points/);

@@ -439,6 +439,51 @@ test('every map and scenario preview keeps ports valid and completed Seafarers m
   assert.equal(started.state.rules.seafarersScenario, 'fog_island');
 });
 
+test('a settlement on the Seafarers map perimeter can choose and build a ship on exposed land', { timeout: 20_000 }, async (t) => {
+  const port = await unusedPort();
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hex-settlers-perimeter-'));
+  const server = await startServer(port, dataDir);
+  const peers = new Map();
+  t.after(async () => {
+    for (const peer of peers.values()) peer.close();
+    await server.stop();
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  });
+
+  let code;
+  for (const username of ['shore_host', 'shore_guest']) {
+    const peer = await Peer.connect(port);
+    peer.send({ type: 'auth_register', username, password: 'edge placement', displayName: username });
+    await peer.waitFor(m => m.type === 'auth_ok');
+    peer.send(code ? { type: 'join_room', code } : { type: 'create_room' });
+    const joined = await peer.waitFor(m => m.type === 'joined');
+    peers.set(joined.playerId, peer);
+    code = joined.room.code;
+  }
+
+  const [host] = peers.values();
+  host.send({ type: 'set_rules', rules: { mapMode: 'seafarers', seafarersScenario: 'test_builder' } });
+  const { state: preview } = await host.waitFor(m => m.type === 'state' && m.state.previewKey === 'seafarers:test_builder');
+  const edge = preview.geom.edges.find(e => preview.geom.edgeAdjTiles[e.id].length === 1);
+  const [tileId] = preview.geom.edgeAdjTiles[edge.id];
+  host.send({ type: 'edit_preview_tile', tileId, tileType: 'forest', number: 5 });
+  await host.waitFor(m => m.type === 'state' && m.state.previewKey === preview.previewKey && m.state.geom.tiles[tileId].type === 'forest');
+
+  for (const peer of peers.values()) peer.send({ type: 'set_ready', ready: true });
+  await host.waitFor(m => m.type === 'room' && m.room.players.length === 2 && m.room.players.every(p => p.ready));
+  host.send({ type: 'start_game' });
+  const { state: game } = await host.waitFor(m => m.type === 'state' && m.state.phase === 'setup1-settlement');
+  const active = peers.get(game.currentPlayerId);
+  active.send({ type: 'game_action', action: { kind: 'place_settlement', nodeId: edge.a } });
+  await active.waitFor(m => m.type === 'state' && m.state.phase === 'setup1-road');
+
+  active.send({ type: 'query_build_options', targetKind: 'edge', targetId: edge.id });
+  const { options } = await active.waitFor(m => m.type === 'build_options' && m.targetId === edge.id);
+  assert.deepEqual(options.map(o => o.kind), ['place_road', 'place_ship']);
+  active.send({ type: 'game_action', action: { kind: 'place_ship', edgeId: edge.id } });
+  await active.waitFor(m => m.type === 'state' && m.state.geom.edges[edge.id].shipOwner === game.currentPlayerId);
+});
+
 test('Test Builder supports custom port painting on both Seafarers board sizes', { timeout: 20_000 }, async (t) => {
   const port = await unusedPort();
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hex-settlers-builder-'));

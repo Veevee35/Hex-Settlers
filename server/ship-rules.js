@@ -1,20 +1,8 @@
 'use strict';
 
-const OUTER_BOUNDARY_SHIP_SCENARIOS = new Set([
-  'cartographer_4_manual',
-  'cartographer_4_random',
-  'cartographer_4',
-  'cartographer_56_manual',
-  'cartographer_56_random',
-  'cartographer_56',
-]);
-
 function rulesTreatOuterBoundaryAsSea(rules) {
-  if (String(rules?.mapMode || 'classic').toLowerCase() !== 'seafarers') return false;
-  const scenario = String(rules?.seafarersScenario || '').toLowerCase().replace(/-/g, '_');
-  return OUTER_BOUNDARY_SHIP_SCENARIOS.has(scenario);
+  return String(rules?.mapMode || 'classic').toLowerCase() === 'seafarers';
 }
-
 
 function shipMoveOpportunityKey(state, playerId = state?.currentPlayerId) {
   const turnNumber = Math.max(0, Math.floor(Number(state?.turnNumber || 0)));
@@ -63,13 +51,11 @@ function edgeTouchesSeaForShip(state, edgeId, visibleAdjacentTileIds = null) {
   // A trimmed outer sea tile still makes its remaining land edge a coastline.
   if (rawAdjacentTileIds.some((tileId) => !adjacentTileIds.includes(tileId) && tileIsSea(tileId))) return true;
 
-  // Cartographer boards may place land directly on the geometry boundary. The missing
-  // second tile represents open ocean, so that perimeter edge is a valid ship edge.
+  // A missing neighbor beyond the perimeter of any Seafarers map is open ocean.
   return rawAdjacentTileIds.length === 1 && rulesTreatOuterBoundaryAsSea(state?.rules);
 }
 
 module.exports = {
-  OUTER_BOUNDARY_SHIP_SCENARIOS,
   clearShipPlacementMarker,
   edgeTouchesSeaForShip,
   markShipPlacedThisOpportunity,

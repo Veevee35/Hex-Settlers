@@ -21,8 +21,18 @@ function stateFor(scenario, tileTypes, edgeAdjTiles) {
   };
 }
 
-test('Cartographer and Scattered Tiles treat the outside of every board boundary as sea', () => {
+test('all Seafarers maps treat exposed perimeter edges as sea', () => {
   for (const scenario of [
+    'four_islands',
+    'through_the_desert',
+    'fog_island',
+    'heading_for_new_shores',
+    'six_islands',
+    'through_the_desert_56',
+    'fog_island_56',
+    'test_builder',
+    'test_builder_56',
+    'test_builder_78',
     'cartographer_4_manual',
     'cartographer_4_random',
     'cartographer_56_manual',
@@ -34,13 +44,15 @@ test('Cartographer and Scattered Tiles treat the outside of every board boundary
   }
 });
 
-test('ordinary land-only edges remain invalid ship edges', () => {
+test('inland, hidden and Classic land edges remain invalid ship edges', () => {
   const internalLandEdge = stateFor('cartographer_4_random', ['hills', 'forest'], [[0, 1]]);
   assert.equal(edgeTouchesSeaForShip(internalLandEdge, 0, [0, 1]), false);
 
-  const ordinaryBoundary = stateFor('four_islands', ['hills'], [[0]]);
-  assert.equal(rulesTreatOuterBoundaryAsSea(ordinaryBoundary.rules), false);
-  assert.equal(edgeTouchesSeaForShip(ordinaryBoundary, 0, [0]), false);
+  const boundary = stateFor('four_islands', ['hills'], [[0]]);
+  assert.equal(edgeTouchesSeaForShip(boundary, 0, []), false);
+  boundary.rules = { mapMode: 'classic' };
+  assert.equal(rulesTreatOuterBoundaryAsSea(boundary.rules), false);
+  assert.equal(edgeTouchesSeaForShip(boundary, 0, [0]), false);
 });
 
 test('explicit and trimmed sea adjacency remain valid for every Seafarers scenario', () => {

@@ -43,7 +43,7 @@
 
 
   // Local asset cache (PNGs/WAVs): versioned service worker with safe cache rollover.
-  const ASSET_CACHE_SW_BUILD = 'release-v1.1.5';
+  const ASSET_CACHE_SW_BUILD = 'release-v1.1.6';
   function registerAssetCacheServiceWorker() {
     try {
       if (!('serviceWorker' in navigator)) return;
@@ -10826,6 +10826,7 @@ function refreshLobbyJoinLinkUi() {
       'A new settlement must connect to one of your roads or ships unless it is being placed during setup.',
       'Roads must use legal land/coastal edges and connect to your route or building network.',
       ...(guide.isSeafarers ? [
+        'The outside of every Seafarers map counts as open sea. Where land meets the map edge, you can build a road or a ship.',
         'Ships must use sea/coastal edges and connect to your ship or building network. The pirate blocks placement on adjacent edges.',
         'Once per turn, before or after rolling, you may move one open end ship to another legal connected edge. A ship enclosed inside a route cannot be moved, and the pirate blocks movement into or out of adjacent edges.',
       ] : []),
@@ -17580,11 +17581,7 @@ function handleProductionGoldPrompt() {
   }
 
   function rulesTreatOuterBoundaryAsSeaForShipsClient() {
-    const rules = state?.rules || {};
-    if (String(rules.mapMode || 'classic').toLowerCase() !== 'seafarers') return false;
-    const scenario = String(rules.seafarersScenario || '').toLowerCase().replace(/-/g, '_');
-    return scenario === 'cartographer_4_manual' || scenario === 'cartographer_4_random' || scenario === 'cartographer_4' ||
-      scenario === 'cartographer_56_manual' || scenario === 'cartographer_56_random' || scenario === 'cartographer_56';
+    return String(state?.rules?.mapMode || 'classic').toLowerCase() === 'seafarers';
   }
 
   function edgeTouchesSeaAfterOuterSeaTrimClient(edgeId) {
