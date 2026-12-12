@@ -17,7 +17,7 @@
   const imageRel = [
     'gold-resource.png',
     ...['Invention','Knight','Monopoly','RoadBuilding','VictoryPoint'].map(x => `Dev Cards/${x}.png`),
-    ...[2,3,4,5,6,8,9,10,11,12].map(n => `Numbers/${n}.png`),
+    ...[2,3,4,5,6,8,9,10,11,12,'fog'].map(n => `Numbers/${n}.png`),
     ...['brick','generic','grain','lumber','ore','wool'].map(x => `Ports/${x}.png`),
     ...['Desert','Field','Forest','GoldFields','Hills','Mountains','Pasture','Seas','Unexplored'].map(x => `Resource Hexes/${x}.png`),
     'Robber Pirate/thief_pirate.png','Robber Pirate/thief_robber.png',
@@ -34,7 +34,6 @@
   const textureBase = packId === 'simplified' ? '/texture-packs/simplified/' : '/art/v1/';
   const urls = [
     '/favicon.png',
-    '/art/v1/Numbers/fog.webp',
     ...imageRel.map(rel => textureBase + (packId === 'default' ? rel.replace(/\.png$/, '.webp') : rel).split('/').map(encodeURIComponent).join('/')),
     ...audioNames.map(name => `/assets/sfx/${name}.wav`),
   ];

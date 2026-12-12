@@ -17,6 +17,7 @@ const TEXTURE_PACK_ASSET_REL = Object.freeze([
   'Numbers/6.png',
   'Numbers/8.png',
   'Numbers/9.png',
+  'Numbers/fog.png',
   'Ports/brick.png',
   'Ports/generic.png',
   'Ports/grain.png',

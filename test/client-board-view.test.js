@@ -121,6 +121,34 @@ test('painted ships stay upright without wake lines and wood beams follow the ro
   assert.deepEqual(calls[4].slice(4),[30,10,Math.PI/2]);
 });
 
+test('number images draw once over the tile without a painted disc behind transparent pixels', () => {
+  const start = appJs.indexOf('      // A hidden tile gets exactly one counter');
+  const end = appJs.indexOf('\n    }', start);
+  assert.ok(start > 0 && end > start);
+  const paint = new vm.Script(appJs.slice(start, end));
+  const calls = [];
+  const ctx = {
+    save() {}, restore() {}, beginPath() {},
+    arc() { calls.push('disc'); }, fill() { calls.push('fill'); }, stroke() { calls.push('rim'); },
+    drawImage(...args) { calls.push(args); }, fillText(text) { calls.push(text); },
+  };
+  const images = {};
+  const board = { ctx, images, t: { number: 10 }, fogHidden: false, view: { scale: 150 },
+    c: { x: 100, y: 120 }, img: {}, numberCenterY: (_, y) => y, usesPaintedArt: image => !!image.builtin };
+  for (const src of ['blob:custom', '/__texturepacks/custom/Numbers/10.png', '/art/v1/Numbers/10.webp']) {
+    const builtin = src.startsWith('/art/');
+    const image = images.num_10 = { src, builtin };
+    calls.length = 0;
+    paint.runInNewContext({ ...board });
+    const size = builtin ? 106.5 : 100;
+    assert.deepEqual(calls, [[image, 100 - size / 2, 120 - size / 2, size, size]]);
+  }
+  calls.length = 0;
+  delete images.num_10;
+  paint.runInNewContext({ ...board });
+  assert.deepEqual(calls, ['disc', 'fill', 'rim', '10']);
+});
+
 test('painted sea, fog and land keep their upright artwork at every axial position', () => {
   const start = appJs.indexOf('      if (usesPaintedArt(img)) {');
   const end = appJs.indexOf('      } else {', start);

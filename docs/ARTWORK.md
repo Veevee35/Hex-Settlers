@@ -12,15 +12,15 @@ server/texture-packs.js defines the case-sensitive PNG allowlist for gold-resour
 
 ## Selected pack downloads · 1.1.5
 
-The browser creates a ZIP with the texture pack folder and the same relative PNG names accepted by Upload Pack. Both built-ins include 43 files. A partial custom pack exports just its saved PNGs so the other slots keep inheriting defaults. The download stops if a file recorded as saved is missing or invalid. Browser cache cleanup preserves custom packs.
+The browser creates a ZIP with the texture pack folder and the same relative PNG names accepted by Upload Pack. Both built-ins include 44 files. A partial custom pack exports just its saved PNGs so the other slots keep inheriting defaults. The download stops if a file recorded as saved is missing or invalid. Browser cache cleanup preserves custom packs.
 
-After changing built-in artwork, run `node scripts/build-simplified.cjs` with Sharp installed. This refreshes both PNG directories and their manifest entries. The five development cards in each directory keep their original PNGs. The harbor backdrop and fog question mark are shared interface artwork outside the pack format.
+After changing built-in artwork, run `node scripts/build-simplified.cjs` with Sharp installed. This refreshes both PNG directories and their manifest entries. The five development cards in each directory keep their original PNGs. The harbor backdrop is shared interface artwork. For a custom fog counter, include a transparent 240 × 240 PNG at `Numbers/fog.png`. Leave the center of `Resource Hexes/Unexplored.png` clear for the counter. Packs that omit the file inherit the default question mark.
 
 ## Simplified pack · 1.1.4
 
 The [Simplified board](evidence/simplified-ships.png) uses flat, point-up hexes with transparent corners. Wheat uses #f9e56c, gold uses #f39611 and desert uses #d4ad7e. Six tiles carry resource icons near the lower center. The renderer raises the production number by 15% of the hex radius on these faces. Fog receives the shared question mark at the center.
 
-The 43 PNGs in public/texture-packs/simplified are ready to serve. To regenerate the nine tiles and 29 shared artwork files, run `node scripts/build-simplified.cjs` with Sharp available to Node (tested with 0.35.5). This offline tool updates the art manifest and leaves the five development cards intact. The game has no Sharp runtime dependency. The [browser report](evidence/simplified-browser.json) covers the live tutorial. Board-only captures use local placement fixtures.
+The 44 PNGs in public/texture-packs/simplified are ready to serve. To regenerate the nine tiles and 30 shared artwork files, run `node scripts/build-simplified.cjs` with Sharp available to Node (tested with 0.35.5). This offline tool updates the art manifest and leaves the five development cards intact. The game has no Sharp runtime dependency. The [browser report](evidence/simplified-browser.json) covers the live tutorial. Board-only captures use local placement fixtures.
 
 ## Dark shadows · 1.0.61
 
@@ -36,7 +36,7 @@ The [close-up](evidence/shadow-contrast.png) and [full board](evidence/shadow-ta
 
 ## Fog counters and coastlines · 1.0.59
 
-The [local fog board](evidence/fog-counters.png) shows a question mark over each hidden tile. Numbers/fog.webp uses the same 240-pixel disk as the numbered counters. All packs share this marker. Flat previews and loading states use a canvas fallback. The board no longer adds a continuous shoreline outline over the painted hex edges.
+The [local fog board](evidence/fog-counters.png) shows a question mark over each hidden tile. Numbers/fog.webp uses the same 240-pixel disk as the numbered counters. The built-in packs share this marker. Custom packs can replace it. Flat previews and loading states use a canvas fallback. The board no longer adds a continuous shoreline outline over the painted hex edges.
 
 ## Resources and ports · 1.0.58
 

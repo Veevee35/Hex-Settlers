@@ -8,6 +8,7 @@ const { test } = require('node:test');
 const {once}=require('node:events');
 const WebSocket = require('ws');
 const { materializeReplayFrame } = require('../server/replay');
+const { TEXTURE_PACK_ASSET_REL } = require('../server/texture-packs');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 
@@ -849,6 +850,10 @@ test('players can upload, download, and select shared texture packs without gian
   assert.equal(begun.payload.alreadyAvailable, false);
   const uploaded = await request(`${base}/assets/${assetRoute}`, 'PUT', hostCookie, png, 'image/png');
   assert.equal(uploaded.response.status, 200);
+  const fogRel = 'Numbers/fog.png';
+  const fogPng = fs.readFileSync(path.join(PROJECT_ROOT, 'public', 'texture pack', fogRel));
+  const fogUpload = await request(`${base}/assets/${fogRel}`, 'PUT', hostCookie, fogPng, 'image/png');
+  assert.equal(fogUpload.response.status, 200);
 
   const sharedRoomUpdate = guest.waitFor((message) => message.type === 'room'
     && message.room.players.some((player) => player.id === hostId && player.texturePackId === packId));
@@ -858,7 +863,10 @@ test('players can upload, download, and select shared texture packs without gian
 
   const manifest = await request(base, 'GET', guestCookie, undefined, '');
   assert.equal(manifest.response.status, 200);
-  assert.deepEqual(manifest.payload.pack.assets, [assetRel]);
+  assert.deepEqual(manifest.payload.pack.assets, [assetRel, fogRel]);
+  const fogDownload = await request(`${base}/assets/${fogRel}`, 'GET', guestCookie, undefined, '');
+  assert.equal(fogDownload.response.status, 200);
+  assert.deepEqual(Buffer.from(await fogDownload.response.arrayBuffer()), fogPng);
   const downloaded = await request(`${base}/assets/${assetRoute}`, 'GET', guestCookie, undefined, '');
   assert.equal(downloaded.response.status, 200);
   assert.deepEqual(Buffer.from(await downloaded.response.arrayBuffer()), png);
@@ -868,13 +876,13 @@ test('players can upload, download, and select shared texture packs without gian
   const persistedRoom = activeRooms.rooms.find((room) => room.code === joined.room.code);
   const persistedPack = persistedRoom.sharedTexturePacks[packId];
   assert.equal(Array.isArray(persistedPack.assets), true);
-  assert.deepEqual(persistedPack.assets, [assetRel]);
+  assert.deepEqual(persistedPack.assets, [assetRel, fogRel]);
   assert.doesNotMatch(JSON.stringify(persistedPack), /data:image\/png;base64/i);
   assert.equal(fs.existsSync(path.join(dataDir, 'texture-packs', persistedPack.storageKey, ...assetRel.split('/'))), true);
 
   guest.send({ type: 'get_texture_pack', packId });
   const websocketManifest = await guest.waitFor((message) => message.type === 'texture_pack_manifest' && message.pack.id === packId);
-  assert.deepEqual(websocketManifest.pack.assets, [assetRel]);
+  assert.deepEqual(websocketManifest.pack.assets, [assetRel, fogRel]);
   assert.equal(websocketManifest.pack.assets[assetRel], undefined);
 
   const guestSelection = host.waitFor((message) => message.type === 'room'
@@ -890,7 +898,8 @@ test('players can upload, download, and select shared texture packs without gian
   const simplifiedManifest = await request(`/api/texture-packs/${joined.room.code}/simplified`, 'GET', guestCookie, undefined, '');
   assert.equal(simplifiedManifest.response.status, 200);
   assert.equal(simplifiedManifest.payload.pack.builtin, true);
-  assert.equal(simplifiedManifest.payload.pack.assets.length, 43);
+  assert.deepEqual(simplifiedManifest.payload.pack.assets, [...TEXTURE_PACK_ASSET_REL]);
+  assert.ok(simplifiedManifest.payload.pack.assets.includes('Numbers/fog.png'));
 });
 
 test('compiled TypeScript bootstrap serves the current game entry point', { timeout: 15_000 }, async (t) => {

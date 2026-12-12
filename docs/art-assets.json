@@ -391,6 +391,13 @@
     "rights": "Original project drawing. No external artwork.",
     "sha256": "82a8b26c1be05dcdd4fed178b1845ac179683b64080914d4e4bf51af09612a59"
   },
+  "public/texture-packs/simplified/Numbers/fog.png": {
+    "source": "public/art/v1/Numbers/fog.webp",
+    "bytes": 36806,
+    "method": "PNG export of project artwork",
+    "rights": "Original project drawing. No external artwork.",
+    "sha256": "f2ecc6932ce29a2c6af25deb477fd6544b2c84f30cf2a4271bccf4bef3afee93"
+  },
   "public/texture-packs/simplified/Ports/brick.png": {
     "source": "public/art/v1/Ports/brick.webp",
     "bytes": 116668,
@@ -656,6 +663,13 @@
     "method": "PNG export of project artwork",
     "rights": "Original project drawing. No external artwork.",
     "sha256": "82a8b26c1be05dcdd4fed178b1845ac179683b64080914d4e4bf51af09612a59"
+  },
+  "public/texture pack/Numbers/fog.png": {
+    "source": "public/art/v1/Numbers/fog.webp",
+    "bytes": 36806,
+    "method": "PNG export of project artwork",
+    "rights": "Original project drawing. No external artwork.",
+    "sha256": "f2ecc6932ce29a2c6af25deb477fd6544b2c84f30cf2a4271bccf4bef3afee93"
   },
   "public/texture pack/Ports/brick.png": {
     "source": "public/art/v1/Ports/brick.webp",

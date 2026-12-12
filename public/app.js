@@ -43,7 +43,7 @@
 
 
   // Local asset cache (PNGs/WAVs): versioned service worker with safe cache rollover.
-  const ASSET_CACHE_SW_BUILD = 'release-v1.1.7';
+  const ASSET_CACHE_SW_BUILD = 'release-v1.1.9';
   function registerAssetCacheServiceWorker() {
     try {
       if (!('serviceWorker' in navigator)) return;
@@ -437,7 +437,7 @@
   const SIMPLIFIED_TEXTURE_PACK_ID = 'simplified';
   const TEXTURE_PACK_META_KEY = 'hexsettlers_texture_pack_meta_v1';
   const TEXTURE_PACK_BROWSER_CACHE = 'hexsettlers-asset-cache-texturepack-v1';
-  const DEFAULT_TEXTURE_ASSET_REL = ["gold-resource.png", "Dev Cards/Invention.png", "Dev Cards/Knight.png", "Dev Cards/Monopoly.png", "Dev Cards/RoadBuilding.png", "Dev Cards/VictoryPoint.png", "Numbers/10.png", "Numbers/11.png", "Numbers/12.png", "Numbers/2.png", "Numbers/3.png", "Numbers/4.png", "Numbers/5.png", "Numbers/6.png", "Numbers/8.png", "Numbers/9.png", "Ports/brick.png", "Ports/generic.png", "Ports/grain.png", "Ports/lumber.png", "Ports/ore.png", "Ports/wool.png", "Resource Hexes/Desert.png", "Resource Hexes/Field.png", "Resource Hexes/Forest.png", "Resource Hexes/GoldFields.png", "Resource Hexes/Hills.png", "Resource Hexes/Mountains.png", "Resource Hexes/Pasture.png", "Resource Hexes/Seas.png", "Resource Hexes/Unexplored.png", "Robber Pirate/thief_pirate.png", "Robber Pirate/thief_robber.png", "Tokens/tokens_black.png", "Tokens/tokens_blue.png", "Tokens/tokens_green.png", "Tokens/tokens_orange.png", "Tokens/tokens_pink.png", "Tokens/tokens_purple.png", "Tokens/tokens_red.png", "Tokens/tokens_teal.png", "Tokens/tokens_white.png", "Tokens/tokens_yellow.png"];
+  const DEFAULT_TEXTURE_ASSET_REL = ["gold-resource.png", "Dev Cards/Invention.png", "Dev Cards/Knight.png", "Dev Cards/Monopoly.png", "Dev Cards/RoadBuilding.png", "Dev Cards/VictoryPoint.png", "Numbers/10.png", "Numbers/11.png", "Numbers/12.png", "Numbers/2.png", "Numbers/3.png", "Numbers/4.png", "Numbers/5.png", "Numbers/6.png", "Numbers/8.png", "Numbers/9.png", "Numbers/fog.png", "Ports/brick.png", "Ports/generic.png", "Ports/grain.png", "Ports/lumber.png", "Ports/ore.png", "Ports/wool.png", "Resource Hexes/Desert.png", "Resource Hexes/Field.png", "Resource Hexes/Forest.png", "Resource Hexes/GoldFields.png", "Resource Hexes/Hills.png", "Resource Hexes/Mountains.png", "Resource Hexes/Pasture.png", "Resource Hexes/Seas.png", "Resource Hexes/Unexplored.png", "Robber Pirate/thief_pirate.png", "Robber Pirate/thief_robber.png", "Tokens/tokens_black.png", "Tokens/tokens_blue.png", "Tokens/tokens_green.png", "Tokens/tokens_orange.png", "Tokens/tokens_pink.png", "Tokens/tokens_purple.png", "Tokens/tokens_red.png", "Tokens/tokens_teal.png", "Tokens/tokens_white.png", "Tokens/tokens_yellow.png"];
   const DEFAULT_TEXTURE_ASSET_SET = new Set(DEFAULT_TEXTURE_ASSET_REL);
   const DEFAULT_TEXTURE_PACK_LABEL = 'Default';
   const BUILTIN_TEXTURE_PACKS = Object.freeze([
@@ -1257,7 +1257,13 @@
     try { reloadStructureSprites(); } catch (_) {}
     try {
       if (typeof loadImages === 'function') {
-        Promise.resolve(loadImages()).then(() => { try { render(); } catch (_) {} });
+        loadImages().then(updated => {
+          if (!updated) return;
+          render();
+          for (const canvas of document.querySelectorAll('canvas.challengeMapPreview')) {
+            miniMapLatestPaint.get(canvas)?.();
+          }
+        });
       } else {
         try { render(); } catch (_) {}
       }
@@ -6818,7 +6824,7 @@ function syncPostgameToState() {
 
 
   const NUM_TOKEN_IMG = {
-    fog: '/art/v1/Numbers/fog.webp',
+    fog: 'texture%20pack/Numbers/fog.png',
     2: 'texture%20pack/Numbers/2.png',
     3: 'texture%20pack/Numbers/3.png',
     4: 'texture%20pack/Numbers/4.png',
@@ -8069,8 +8075,11 @@ function refreshLobbyJoinLinkUi() {
   // Keep the countdown clock ticking even when no state messages arrive.
   if (!IS_ADMIN_PORTAL) ensureTimerUiInterval();
 
-  // Load images
+  // Load images as a set. An earlier selection may finish after the active pack.
+  let imageLoadVersion = 0;
   async function loadImages() {
+    const version = ++imageLoadVersion;
+    const loaded = {};
     const load = async (k, src) => {
       const fallback = String(src || '');
       const primary = resolveLegacyTextureUrl(fallback) || fallback;
@@ -8078,21 +8087,21 @@ function refreshLobbyJoinLinkUi() {
       // standalone path for admin and environments without the boot loader.
       if (typeof window.hexSettlersBootLoadImage === 'function') {
         const shared = window.hexSettlersBootLoadImage;
-        images[k] = (await shared(primary || fallback)) ||
+        loaded[k] = (await shared(primary || fallback)) ||
           (primary !== fallback ? await shared(fallback) : null);
         return;
       }
       await new Promise(resolve => {
         const img = new Image();
         let triedFallback = false;
-        img.onload = () => { images[k] = img; resolve(); };
+        img.onload = () => { loaded[k] = img; resolve(); };
         img.onerror = () => {
           if (!triedFallback && fallback && primary !== fallback) {
             triedFallback = true;
             img.src = fallback;
             return;
           }
-          images[k] = null;
+          loaded[k] = null;
           resolve();
         };
         img.src = primary || fallback;
@@ -8106,6 +8115,8 @@ function refreshLobbyJoinLinkUi() {
       ...Object.entries(THIEF_IMG).map(([k, v]) => [`thief_${k}`, v]),
     ];
     await Promise.all(entries.map(([k, src]) => load(k, src)));
+    if (version !== imageLoadVersion) return false;
+    Object.assign(images, loaded);
     return true;
   }
   if (!IS_ADMIN_PORTAL) loadImages().then(() => {
@@ -17856,42 +17867,31 @@ function handleProductionGoldPrompt() {
       } else if (t.number) {
         const numImg = images[`num_${t.number}`] || null;
         const numberY = numberCenterY(img, c.y, view.scale);
-        // Keep the center number readable at any zoom: never smaller than 1/3 of the hex height.
-        const hexH = 2 * view.scale;
-        const sz = Math.round(hexH / 3);
-        if (usesPaintedArt(numImg)) {
-          ctx.drawImage(numImg, c.x - diameter/2, numberY - diameter/2, diameter, diameter);
-        } else if (numImg) {
+        // Preserve transparent areas of custom number art. Only draw a disc if the image is missing.
+        const sz = Math.round(2 * view.scale / 3);
+        if (numImg) {
+          const size = usesPaintedArt(numImg) ? diameter : sz;
+          ctx.drawImage(numImg, c.x - size / 2, numberY - size / 2, size, size);
+        } else {
           ctx.save();
-          ctx.fillStyle = '#faeac3';
-          ctx.strokeStyle = '#754623';
-          ctx.lineWidth = Math.max(1,sz*.044);
+          ctx.globalAlpha = 0.92;
+          ctx.fillStyle = 'rgba(255,255,255,.85)';
+          ctx.strokeStyle = 'rgba(0,0,0,.25)';
+          ctx.lineWidth = 2;
+          const r = Math.max(16, Math.round(sz / 2));
           ctx.beginPath();
-          ctx.arc(c.x,numberY,sz*.52,0,Math.PI*2);
+          ctx.arc(c.x, numberY, r, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
-          ctx.drawImage(numImg, c.x - sz / 2, numberY - sz / 2, sz, sz);
-          ctx.restore();
-        } else {
-        ctx.save();
-        ctx.globalAlpha = 0.92;
-        ctx.fillStyle = 'rgba(255,255,255,.85)';
-        ctx.strokeStyle = 'rgba(0,0,0,.25)';
-        ctx.lineWidth = 2;
-        const r = Math.max(16, Math.round(sz / 2));
-        ctx.beginPath();
-        ctx.arc(c.x, numberY, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
 
-        const hot = (t.number === 6 || t.number === 8);
-        ctx.fillStyle = hot ? '#b00020' : '#111827';
-        const fs = Math.max(14, Math.round(r * 0.9));
-        ctx.font = `700 ${fs}px ui-monospace, monospace`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(String(t.number), c.x, numberY);
-        ctx.restore();
+          const hot = (t.number === 6 || t.number === 8);
+          ctx.fillStyle = hot ? '#b00020' : '#111827';
+          const fs = Math.max(14, Math.round(r * 0.9));
+          ctx.font = `700 ${fs}px ui-monospace, monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(t.number), c.x, numberY);
+          ctx.restore();
         }
       }
     }

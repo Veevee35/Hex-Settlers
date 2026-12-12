@@ -32,13 +32,14 @@ function browser(saved = new Map()) {
 }
 
 for (const [id, folder] of [['default', 'texture pack'], ['simplified', 'texture-packs/simplified']]) {
-  test(id + ' exports the current 43 PNGs in the upload format', async () => {
+  test(id + ' exports every texture including the fog counter in the upload format', async () => {
     const ctx = browser();
     const pack = ctx.getBuiltinTexturePackMeta(id);
     const {blob, filename} = await ctx.exportTexturePack(pack);
     assert.equal(filename, 'Hex-Settlers-' + pack.name + '.zip');
     assert.equal(blob.type, 'application/zip');
     const assets = await ctx.extractTexturePackAssetsFromZip(blob);
+    assert.ok(assets['Numbers/fog.png']);
     assert.deepEqual(Object.keys(assets).sort(), [...TEXTURE_PACK_ASSET_REL].sort());
     for (const rel of TEXTURE_PACK_ASSET_REL) {
       const expected = fs.readFileSync(path.join(root, folder, rel));
@@ -46,6 +47,46 @@ for (const [id, folder] of [['default', 'texture pack'], ['simplified', 'texture
     }
   });
 }
+
+test('board and preview fog tokens follow the selected pack and fall back for older packs', async () => {
+  const ctx = browser();
+  vm.runInContext(section('  function resolveTextureAssetUrl(', '  function terrainIcon(') +
+    section('  function resolveLegacyTextureUrl(', '  function setTextureImageElementSrc(') +
+    section('  const NUM_TOKEN_IMG =', '  const PORT_IMG =') +
+    'function activeTexturePackMeta() { return active; }' +
+    'function fogUrl() { return resolveLegacyTextureUrl(NUM_TOKEN_IMG.fog); }', ctx);
+  ctx.active = ctx.getBuiltinTexturePackMeta('default');
+  assert.equal(ctx.fogUrl(), '/art/v1/Numbers/fog.webp');
+  ctx.active = ctx.getBuiltinTexturePackMeta('simplified');
+  assert.equal(ctx.fogUrl(), '/texture-packs/simplified/Numbers/fog.png');
+  ctx.active = { id: 'city', assets: ['Numbers/6.png'] };
+  assert.equal(ctx.fogUrl(), '/art/v1/Numbers/fog.webp');
+  ctx.active.assets.push('Numbers/fog.png');
+  assert.equal(ctx.fogUrl(), '/__texturepacks/city/Numbers/fog.png');
+  vm.runInContext("texturePackSessionUrls.city = { 'Numbers/fog.png': 'blob:city-fog' };", ctx);
+  assert.equal(ctx.fogUrl(), 'blob:city-fog');
+});
+
+test('a slow previous pack cannot replace the selected fog counter', async () => {
+  const ctx = browser();
+  const pending = new Map();
+  Object.assign(ctx, {
+    images: {}, TILE_IMG: {}, DEV_IMG: {}, PORT_IMG: {}, THIEF_IMG: {},
+    NUM_TOKEN_IMG: { fog: 'texture%20pack/Numbers/fog.png' },
+    resolveLegacyTextureUrl: () => ctx.selection,
+    window: { hexSettlersBootLoadImage: url => new Promise(resolve => pending.set(url, resolve)) },
+  });
+  vm.runInContext(section('  // Load images', '  if (!IS_ADMIN_PORTAL) loadImages()'), ctx);
+  ctx.selection = '/art/v1/Numbers/fog.webp';
+  const first = ctx.loadImages();
+  ctx.selection = 'blob:custom-fog';
+  const second = ctx.loadImages();
+  pending.get(ctx.selection)({ src: ctx.selection });
+  await second;
+  pending.get('/art/v1/Numbers/fog.webp')({ src: '/art/v1/Numbers/fog.webp' });
+  await first;
+  assert.equal(ctx.images.num_fog.src, 'blob:custom-fog');
+});
 
 test('partial custom packs preserve only saved slots and never silently replace a missing file', async () => {
   const saved = new Map();
