@@ -129,3 +129,47 @@ test('painted sea, fog and land keep their upright artwork at every axial positi
     }
   }
 });
+
+test('piece shadows follow player colors, zoom and display density, including rotated roads', () => {
+  const extract = (start, end) => appJs.slice(appJs.indexOf(start), appJs.indexOf(end,appJs.indexOf(start)));
+  const draws = [];
+  const image = {src: '/art/v1/Tokens/tokens_black.webp'};
+  let ratio = 1;
+  const ctx = {
+    save(){}, restore(){}, translate(){}, rotate(){},
+    getTransform(){ return {a: ratio}; },
+    drawImage(){ draws.push({color:this.shadowColor, blur:this.shadowBlur, drop:this.shadowOffsetY}); }
+  };
+  const runtime = vm.createContext({ctx, STRUCT:{ready:true}, structTileSizeForImage:()=>320,
+    pickStructImg:()=>image, STRUCT_CELL:{settlement:{c:0,r:0}}});
+  vm.runInContext(
+    extract('  const BLACK_PIECE_INDEX =', '  const STRUCT_IMG_SRC =') +
+    extract('  function playerColorIndex(', '  function tokenBgPosPct(') +
+    extract('  function usesPaintedArt(', '  function drawHarborFrame(') +
+    extract('  function setPieceShadow(', '  function drawFogCounter(') +
+    extract('  function drawStructureSprite(', '  function drawEdgeStructureSprite('), runtime);
+  function draw(kind, color, size) {
+    draws.length = 0;
+    runtime.drawStructureSprite(kind, runtime.playerColorIndex(color), 20, 30, size, size, kind==='road'?Math.PI/2:0);
+    return draws[0];
+  }
+  for (const kind of ['road','ship','settlement','city']) {
+    for (const black of ['#111111','#000000','#000','black']) {
+      const shadow = draw(kind, black, 80);
+      assert.equal(shadow.color, '#ffffff');
+      assert.ok(shadow.blur > 4 && shadow.drop > 0);
+    }
+    const small = draw(kind, '#3498db', 32);
+    const large = draw(kind, '#3498db', 100);
+    assert.equal(large.color, 'rgba(0, 0, 0, .98)');
+    assert.ok(large.blur > small.blur && large.drop > small.drop);
+    ratio = 2;
+    const dense = draw(kind, '#3498db', 100);
+    assert.equal(dense.blur, 2 * large.blur);
+    assert.equal(dense.drop, 2 * large.drop);
+    ratio = 1;
+  }
+  image.src = '/custom/tokens_black.png';
+  assert.equal(draw('ship','#111111',60).color,'#ffffff');
+  assert.equal(draws.length, 1, 'preserve custom sprite transparency');
+});

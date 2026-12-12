@@ -43,7 +43,7 @@
 
 
   // Local asset cache (PNGs/WAVs): versioned service worker with safe cache rollover.
-  const ASSET_CACHE_SW_BUILD = 'release-v1.0.59';
+  const ASSET_CACHE_SW_BUILD = 'release-v1.0.60';
   function registerAssetCacheServiceWorker() {
     try {
       if (!('serviceWorker' in navigator)) return;
@@ -4407,6 +4407,7 @@ function syncPostgameToState() {
     loaded: 0,
   };
 
+  const BLACK_PIECE_INDEX = 8;
   const STRUCT_IMG_SRC = ['texture%20pack/Tokens/tokens_red.png', 'texture%20pack/Tokens/tokens_blue.png', 'texture%20pack/Tokens/tokens_green.png', 'texture%20pack/Tokens/tokens_yellow.png', 'texture%20pack/Tokens/tokens_purple.png', 'texture%20pack/Tokens/tokens_teal.png', 'texture%20pack/Tokens/tokens_white.png', 'texture%20pack/Tokens/tokens_orange.png', 'texture%20pack/Tokens/tokens_black.png', 'texture%20pack/Tokens/tokens_pink.png'];
 
   const STRUCT_CELL = {
@@ -4456,7 +4457,7 @@ function syncPostgameToState() {
     if (c === '#88f8f8') return 5; // teal
     if (c === '#f8f8f8' || c === '#ffffff') return 6; // white
     if (c === '#f86800') return 7; // orange
-    if (c === '#111111' || c === '#000000') return 8; // black
+    if (['#111111', '#000000', '#000', 'black'].includes(c)) return BLACK_PIECE_INDEX;
     if (c === '#ff6ec7') return 9; // pink
     return 0;
   }
@@ -11459,6 +11460,17 @@ function refreshLobbyJoinLinkUi() {
     context.restore();
   }
 
+  // Canvas shadows use backing pixels, even when the board is scaled for HiDPI.
+  // Set the shadow before applying each piece's rotation or placement animation.
+  function setPieceShadow(context, size, colorIndex, narrow = false) {
+    const ratio = context.getTransform().a;
+    const black = colorIndex === BLACK_PIECE_INDEX;
+    const blur = Math.min(22, Math.max(4, size * (narrow ? .135 : .19)));
+    context.shadowColor = black ? '#ffffff' : 'rgba(0, 0, 0, .98)';
+    context.shadowBlur = blur * ratio;
+    context.shadowOffsetY = blur * (black ? .22 : .42) * ratio;
+  }
+
   function drawFogCounter(context, image, x, y, radius) {
     if (image) {
       context.drawImage(image, x - radius, y - radius, 2 * radius, 2 * radius);
@@ -11599,7 +11611,12 @@ function refreshLobbyJoinLinkUi() {
       if (useArtwork && !faceDown && (tile.robber || tile.pirate)) {
         const src = THIEF_IMG[tile.robber ? 'robber' : 'pirate'];
         const image = miniMapArtwork(resolveLegacyTextureUrl(src) || src, redraw, src);
-        if (image) drawVisibleImageCentered(context, image, cx, cy - scale * .2, scale * .68);
+        if (image) {
+          context.save();
+          setPieceShadow(context, scale * .68);
+          drawVisibleImageCentered(context, image, cx, cy - scale * .2, scale * .68);
+          context.restore();
+        }
       }
     }
 
@@ -17914,6 +17931,7 @@ function handleProductionGoldPrompt() {
           const mx = (as.x + bs.x) / 2;
           const my = (as.y + bs.y) / 2;
           ctx.save();
+          setPieceShadow(ctx, view.scale * .55 * placementScale, colIdx, true);
           ctx.translate(mx, my);
           ctx.scale(placementScale, placementScale);
           ctx.strokeStyle = p?.color || '#ffffff';
@@ -17940,6 +17958,7 @@ function handleProductionGoldPrompt() {
           const mx = (as.x + bs.x) / 2;
           const my = (as.y + bs.y) / 2;
           ctx.save();
+          setPieceShadow(ctx, view.scale * .55 * placementScale, colIdx, true);
           ctx.translate(mx, my);
           ctx.scale(placementScale, placementScale);
           ctx.strokeStyle = p?.color || '#ffffff';
@@ -18092,6 +18111,7 @@ function handleProductionGoldPrompt() {
 
         ctx.save();
         ctx.globalAlpha = 0.98;
+        setPieceShadow(ctx, iconSz);
         if (rImg) {
           ctx.drawImage(rImg, rx - iconSz / 2, ry - iconSz / 2, iconSz, iconSz);
         } else {
@@ -18128,6 +18148,7 @@ function handleProductionGoldPrompt() {
 
         ctx.save();
         ctx.globalAlpha = 0.98;
+        setPieceShadow(ctx, iconSz);
         if (pImg) {
           ctx.drawImage(pImg, px - iconSz / 2, py - iconSz / 2, iconSz, iconSz);
         } else {
@@ -18280,16 +18301,20 @@ function handleProductionGoldPrompt() {
     const sy = cell.r * t;
 
     ctx.save();
-    ctx.shadowColor='rgba(3,20,25,.72)';
-    ctx.shadowOffsetY=Math.max(1, Math.min(3, w*.05));
-    ctx.shadowBlur=Math.min(4, w*.09);
+    setPieceShadow(ctx, w, colorIdx, kind === 'road');
     if (rotRad) {
       ctx.translate(x, y);
       ctx.rotate(rotRad);
-      ctx.drawImage(img, sx, sy, t, t, -w / 2, -h / 2, w, h);
-    } else {
-      ctx.drawImage(img, sx, sy, t, t, x - w / 2, y - h / 2, w, h);
+      x = y = 0;
     }
+    if (colorIdx === BLACK_PIECE_INDEX && usesPaintedArt(img)) {
+      // Keep the broad white shadow visible on dark water with a tighter
+      // second layer at the silhouette. Draw translucent custom art only once.
+      ctx.drawImage(img, sx, sy, t, t, x - w / 2, y - h / 2, w, h);
+      ctx.shadowOffsetY = 0;
+      ctx.shadowBlur *= .42;
+    }
+    ctx.drawImage(img, sx, sy, t, t, x - w / 2, y - h / 2, w, h);
     ctx.restore();
     // Draw accessibility marks once, over the complete board.
     return true;
@@ -18348,6 +18373,7 @@ function handleProductionGoldPrompt() {
 
     // Fallback simple shape
     ctx.save();
+    setPieceShadow(ctx, sz, colIdx);
     ctx.fillStyle = color;
     ctx.strokeStyle = 'rgba(0,0,0,.35)';
     ctx.lineWidth = 2;
@@ -18374,6 +18400,7 @@ function handleProductionGoldPrompt() {
 
     // Fallback simple shape
     ctx.save();
+    setPieceShadow(ctx, sz, colIdx);
     ctx.fillStyle = color;
     ctx.strokeStyle = 'rgba(0,0,0,.35)';
     ctx.lineWidth = 2;
