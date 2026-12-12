@@ -172,7 +172,6 @@ body.uncreated-lobby:not(.in-game) #app .preLobbyAppFooter {display:block;}
 /* Casual/unranked entry screens are the same centered card system. */
 body.uncreated-lobby:not(.in-game):not(.ranked-lobby) .layout {
   align-items:center;justify-content:center;
-  background:radial-gradient(ellipse 690px 440px at 50% 17%,rgba(196,151,58,.095),transparent 70%);
   padding:18px 14px calc(66px + var(--safe-bottom))!important;
 }
 body.uncreated-lobby:not(.in-game):not(.ranked-lobby) .layout > .panel {
@@ -716,7 +715,9 @@ body.uncreated-lobby #lobbyCard>.lobbyCardHeading {padding-bottom:8px;border-bot
   --gap:12px; --ease:160ms ease-out; --raised:0 20px 60px #00151c80;
   --brick:#dc7544; --lumber:#4e996b; --wool:#b0cf69; --grain:#f3c65e; --ore:#a3b7cf;
 }
-body .portalScreen .portalBackdrop, body .gameBootLoader {
+body .portalScreen .portalBackdrop,
+body .gameBootLoader,
+body.uncreated-lobby:not(.in-game):not(.ranked-lobby) #app > .layout {
   background:linear-gradient(180deg,#04151912 20%,#001a24a6 100%),url('/art/v1/harbor.webp') center/cover no-repeat #113d45;
 }
 body .portalScreen .portalBackdrop::after { content:none; }

@@ -41,6 +41,21 @@ let browser;
   await page.click('#landingLoginBtn');await page.waitForTimeout(1400);
   console.log((await page.locator('body').innerText()).slice(0,620),errors);
   await capture('menu');
+  if (prefix!=='before') {
+    await page.click('#unrankedModeBtn');
+    const background = element => getComputedStyle(element).backgroundImage;
+    const harbor = await page.locator('#journeyScreen .portalBackdrop').evaluate(background);
+    await page.click('#journeyPrivateBtn');
+    await page.click('#journeyHostPrivateBtn');
+    await page.click('#leaveLobbyTopBtn');
+    await page.locator('#modal').getByRole('button',{name:'Leave Room',exact:true}).click();
+    await page.locator('#uncreatedLobbyIntro').waitFor({state:'visible'});
+    const lobby = await page.locator('#app .layout').evaluate(background);
+    if (!harbor.includes('harbor.webp') || lobby!==harbor) throw Error('Missing harbor background immediately after leaving a lobby');
+    await capture('lobby-exit',[[1917,956],[390,844]]);
+    await page.click('#uncreatedLobbyBackBtn');
+    await page.click('#journeyBackBtn');
+  }
   await page.click('#casualModeBtn');await page.getByText('Start optional tutorial').click();
   await page.click('#tutorialGuidePrimary');await page.waitForTimeout(1200);
   console.log((await page.locator('body').innerText()).slice(0,400));

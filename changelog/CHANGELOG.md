@@ -1,6 +1,6 @@
 # Hex Settlers changes
 
-See [1.0.62](releases/1.0.62.md) for ships without blue dashes, [1.0.61](releases/1.0.61.md) for stronger dark shadows, [1.0.60](releases/1.0.60.md) for improved piece visibility, [1.0.59](releases/1.0.59.md) for fog counters and coastline changes, [1.0.58](releases/1.0.58.md) for upright water and fog, new resources and ports, [1.0.57](releases/1.0.57.md) for the painted board, [1.0.56](releases/1.0.56.md) for the remaster and [the historical index](RELEASE_INDEX.md) for prior releases.
+See [1.1.3](releases/1.1.3.md) for the lobby background fix, [1.0.62](releases/1.0.62.md) for ships without blue dashes, [1.0.61](releases/1.0.61.md) for stronger dark shadows, [1.0.60](releases/1.0.60.md) for improved piece visibility, [1.0.59](releases/1.0.59.md) for fog counters and coastline changes, [1.0.58](releases/1.0.58.md) for upright water and fog, new resources and ports, [1.0.57](releases/1.0.57.md) for the painted board, [1.0.56](releases/1.0.56.md) for the remaster and [the historical index](RELEASE_INDEX.md) for prior releases.
 
 - 2026-07-15 [Hex Settlers room-recovery build](original-notes/d9728e932-BUILD_NOTES_ROOM_RECOVERY.txt)
 - 2026-11-05 [Hex Settlers — Invite Lobby + Account Menu update](original-notes/f0545b769-BUILD_NOTES.md)
