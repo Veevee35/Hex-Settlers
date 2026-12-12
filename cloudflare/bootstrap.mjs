@@ -1,6 +1,7 @@
 // Download the CURRENT private R2 state before starting the original Node game.
 // Fail closed if the account backup is absent, to prevent accidental fresh accounts.
 import { mkdir, writeFile } from 'node:fs/promises';
+import accounts from '../server/account-snapshot.js';
 import path from 'node:path';
 const endpoint = String(process.env.CLOUDFLARE_STATE_ENDPOINT || '');
 const dir = process.env.DATA_DIR || '/data';
@@ -13,7 +14,8 @@ for (const name of stateNames) {
   if (result.status === 404) continue;
   if (!result.ok) throw new Error(`Cannot hydrate ${name} from R2 (HTTP ${result.status}); refusing to boot`);
   const data = await result.text();
-  JSON.parse(data); // Never silently start with a corrupt database.
+  if (name === 'users.json') accounts.parseAccounts(data, {requireExisting:process.env.REQUIRE_EXISTING_USERS === '1'});
+  else JSON.parse(data); // Never silently start with a corrupt database.
   await writeFile(path.join(dir, name), data, { mode: 0o600 });
   if (name === 'users.json') userBackup = true;
   console.log('[state] restored', name, Buffer.byteLength(data), 'bytes');

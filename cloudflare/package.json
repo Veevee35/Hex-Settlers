@@ -2,9 +2,9 @@
   "name": "hex-settlers-cloudflare-runtime",
   "private": true,
   "dependencies": {
-    "@cloudflare/containers": "latest"
+    "@cloudflare/containers": "0.3.7"
   },
   "devDependencies": {
-    "wrangler": "latest"
+    "wrangler": "4.171.0"
   }
 }

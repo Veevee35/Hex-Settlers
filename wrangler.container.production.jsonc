@@ -10,7 +10,13 @@
   "assets": {
     "directory": "public",
     "binding": "ASSETS",
-    "run_worker_first": true
+    "run_worker_first": [
+      "/*",
+      "!/assets/*",
+      "!/icons/*",
+      "!/texture-packs/*",
+      "!/art/*"
+    ]
   },
   "containers": [
     {
@@ -45,6 +51,7 @@
     "PUBLIC_BASE_URL": "https://hexsettlers.org",
     "DISCORD_CLIENT_ID": "1477895334406656101",
     "HEX_EMAIL_FROM": "no-reply@hexsettlers.org",
-    "ALLOW_EMPTY_DATABASE": "0"
+    "ALLOW_EMPTY_DATABASE": "0",
+    "REQUIRE_EXISTING_USERS": "1"
   }
 }

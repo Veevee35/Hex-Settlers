@@ -1,0 +1,34 @@
+{
+  "probe": {
+    "uptimeSeconds": 4.952696,
+    "cpuMs": 514,
+    "peakRssKiB": 83452,
+    "localWrites": 15
+  },
+  "rooms": 6,
+  "players": 12,
+  "reconnected": 12,
+  "errors": 0,
+  "duration": 4239.9711,
+  "bytes": 14134764,
+  "snapshotBytes": 669441,
+  "requestsPerSecond": 79.24582316138901,
+  "shipTargetsMs": {
+    "count": 90,
+    "p50": 0.8758000000002539,
+    "p95": 2.0324000000000524,
+    "max": 4.251199999999926
+  },
+  "shipMoveBothClientsMs": {
+    "count": 6,
+    "p50": 12.730099999999766,
+    "p95": 17.171100000000024,
+    "max": 17.171100000000024
+  },
+  "getStateMs": {
+    "count": 240,
+    "p50": 1.6031000000002678,
+    "p95": 3.2817999999997483,
+    "max": 4.668400000000474
+  }
+}

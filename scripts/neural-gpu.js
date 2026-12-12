@@ -36,4 +36,15 @@ async function refine(modelPath, samplesPath) {
   const raw = await runPython(['--model', modelPath, '--samples', samplesPath, '--epochs', String(epochs), '--mini-batch', String(miniBatch)], 300000);
   return JSON.parse(raw.split(/\r?\n/).filter(Boolean).at(-1));
 }
-module.exports = { ensureCuda, refine };
+// Auto is opt-in. Explicit CUDA jobs must never silently change optimizers.
+async function selectAccelerator(name = 'cpu', probe = ensureCuda) {
+  if (name === 'cpu') return null;
+  if (!['auto','cuda'].includes(name)) throw Error('Expected cpu, auto or cuda');
+  try { return await probe(); }
+  catch (error) {
+    if (name === 'cuda') throw error;
+    console.warn('[trainer] CUDA unavailable. Continuing on CPU.');
+    return null;
+  }
+}
+module.exports = { ensureCuda, refine, selectAccelerator };

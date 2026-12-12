@@ -2,14 +2,13 @@
 'use strict';
 /**
  * Execute the authoritative JS server.js distributeResources() body, then the
- * independently ported native CPU/CUDA production transition on matching
+ * independently ported CUDA production transition on matching
  * randomized game states. Exact deterministic outcomes must match for all
  * bank, hand, gains, robber-blocked production and queued gold fields.
  *
  * CUDA is never reported as rules-exact beyond the tested operation. No whole
  * match or model is trained by this parity utility.
  *
- * node scripts/cuda-exact/exact_parity.js --backend cpu
  * node scripts/cuda-exact/exact_parity.js --backend cuda
  */
 const fs = require('node:fs');
@@ -29,14 +28,13 @@ function snippet(source, start, next) {
   assert.ok(a >= 0 && b > a, `Cannot isolate server block ${start}`);
   return source.slice(a, b);
 }
-function referenceProduction(nativeRules = null) {
+function referenceProduction() {
   const src = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
   const defs = snippet(src, 'function bankMaxForGame(game)', 'function randomGoldChoicesFromBank(') + '\n' +
     snippet(src, 'function distributeResources(game, roll)', 'function grantStartingResourcesForSecondSettlement(game, nodeId, ownerId)');
   const summary = require('../../server/resource-summary');
   const rules = require('../../server/game-rules');
   const sandbox = {
-    NATIVE_RULES: nativeRules,
     RESOURCE_KINDS: KINDS.slice(0, 5),
     bankMaxForRules: rules.bankMaxForRules,
     resourceKindForTileType: summary.resourceKindForTileType,
@@ -175,7 +173,7 @@ function checkParity(original, actual, production, applyTrade) {
     assert.deepEqual(actual.goldTiles[p],JSON.parse(JSON.stringify(item?.tileIds || [])),`gold tile order mismatch ${id}`);
   }
 }
-function referenceBankTrade(nativeRules = null) {
+function referenceBankTrade() {
   const src=fs.readFileSync(path.join(ROOT,'server.js'),'utf8');
   const begin=src.indexOf('// Apply the validated basket atomically.');
   const end=src.indexOf('\n    }',begin);
@@ -194,7 +192,6 @@ function referenceBankTrade(nativeRules = null) {
     bank.ensureBank(game);
     const available=validateBankTradeAvailability(normalized.plan,p.resources,game.bank,KINDS.slice(0,5));
     if (!available.ok)return false;
-    if (nativeRules) return nativeRules.applyBankTrade(game.bank, p.resources, normalized.plan, game.rules.baseResourcesPerType);
     const func=new Function('game','p','plan','playerId','RESOURCE_KINDS','bankReceive','bankGive','grantStats',mutation);
     func(game,p,normalized.plan,p.id,KINDS.slice(0,5),bank.bankReceive,bank.bankGive,(unusedGame,unusedId,res,kind,n)=>{res[kind]=(res[kind]||0)+n;});
     return true;
@@ -209,15 +206,11 @@ function referenceBankFunctions() {
   return sandbox;
 }
 function parity(opts = {}) {
-  const backend = opts.backend || 'cpu';
+  const backend = opts.backend || 'cuda';
   const count=Number(opts.count || 120);
   if (!Number.isSafeInteger(count) || count < 1 || count > 10000) throw new Error('invalid count');
-  if (!['cuda','cpu'].includes(backend)) throw new Error('Backend must be cpu or cuda');
-  let executable = opts.executable || path.join(__dirname,backend === 'cuda' ? (process.platform === 'win32' ? 'hex_exact_cuda.exe' : 'hex_exact_cuda') : (process.platform === 'win32' ? 'hex_exact_cpu.exe' : 'hex_exact_cpu'));
-  if (!fs.existsSync(executable) && backend === 'cpu' && process.platform !== 'win32') {
-    const cc = cp.spawnSync('g++',['-O2','-std=c++17','-o',executable,path.join(__dirname,'hex_exact_cpu.cpp')], {encoding:'utf8',timeout:120000});
-    if(cc.status!==0) throw new Error(`CPU compiler failed: ${cc.stderr || cc.error?.message}`);
-  }
+  if (backend !== 'cuda') throw new Error('The optional parity kernel requires CUDA');
+  const executable=opts.executable || path.join(__dirname,process.platform==='win32'?'hex_exact_cuda.exe':'hex_exact_cuda');
   if (!fs.existsSync(executable)) throw new Error(`Missing ${backend} kernel: ${executable}. Build the ${backend} executable first.`);
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'hex-exact-parity-'));
   try {
@@ -242,42 +235,26 @@ if(require.main===module) {
   try {
     const args=process.argv.slice(2);
     const key=name=>{const i=args.indexOf(name);return i>=0?args[i+1]:null;};
-    const result=parity({backend:key('--backend')||'cpu',count:key('--count')||120,executable:key('--executable')||undefined});
+    const result=parity({backend:key('--backend')||'cuda',count:key('--count')||120,executable:key('--executable')||undefined});
     console.log(`[exact-parity] PASS ${result.cases} randomized ${result.backend} comparisons against server.js production and bank_trade`);
     console.log(`[exact-parity] Coverage: ${result.verified}. No whole-game parity claim.`);
   } catch(e) {console.error(`[exact-parity] FAIL: ${e.stack || e}`);process.exitCode=1;}
 }
-function liveProductionParity(count = 1000) {
-  const js = referenceProduction();
-  const native = referenceProduction(require('../../server/native-rules'));
-  const rng = new Rng(20261112);
-  for (let i = 0; i < count; i++) {
-    const expected = createGame(rng, i);
-    expected.turnNumber = i % 250;
-    expected._resourceStats = Object.fromEntries(expected.players.map(player => [player.id, {}]));
-    const actual = structuredClone(expected);
-    const expectedGains = js(expected, expected.roll);
-    const actualGains = native(actual, actual.roll);
-    assert.equal(actual._nativeProductionCalls, 1, `native production case ${i}`);
-    delete actual._nativeProductionCalls;
-    assert.deepEqual(JSON.parse(JSON.stringify(actualGains)), JSON.parse(JSON.stringify(expectedGains)), `gains case ${i}`);
-    assert.deepEqual(JSON.parse(JSON.stringify(actual)), JSON.parse(JSON.stringify(expected)), `production case ${i}`);
-  }
-  return count;
-}
-function liveBankTradeParity(count = 1000) {
-  const js = referenceBankTrade();
-  const native = referenceBankTrade(require('../../server/native-rules'));
-  const rng = new Rng(20261113);
-  for (let i = 0; i < count; i++) {
-    const expected = createGame(rng, i);
-    if (i % 2 === 0) {
-      expected.tradeBasket = { give: { brick: 2, wool: 4 }, take: { ore: 1, grain: 1 } };
+
+function inventoryDigest() {
+  const production=referenceProduction(),trade=referenceBankTrade();
+  const hash=require('node:crypto').createHash('sha256');
+  for(const seed of [20261112,20261113]) {
+    const rng=new Rng(seed);
+    for(let i=0;i<1000;i++) {
+      const g=createGame(rng,i);
+      g.turnNumber=i%250;
+      g._resourceStats=Object.fromEntries(g.players.map(p=>[p.id,{}]));
+      if(seed===20261113 && i%2===0)g.tradeBasket={give:{brick:2,wool:4},take:{ore:1,grain:1}};
+      const result=seed===20261112?production(g,g.roll):trade(g);
+      hash.update(JSON.stringify([result,g]));
     }
-    const actual = structuredClone(expected);
-    assert.equal(native(actual), js(expected), `bank trade result ${i}`);
-    assert.deepEqual(actual, expected, `bank trade inventories ${i}`);
   }
-  return count;
+  return hash.digest('hex');
 }
-module.exports={liveBankTradeParity,liveProductionParity,parity,encodeGame,createGame,referenceProduction};
+module.exports={inventoryDigest,parity,encodeGame,createGame,referenceProduction};

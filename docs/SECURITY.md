@@ -1,0 +1,16 @@
+# Release security review
+
+This is a source, dependency and regression review. No live testing, account access or external penetration test was performed. Keep auth, recovery and save data private. Use a fresh disposable account per test and redact logs before sharing.
+
+|Boundary|Controls and evidence|Residual work|
+|---|---|---|
+|Public, Activity and admin hosts|Worker host and origin checks, upstream secret, trusted connecting IP, Activity framing and private portal rules. See admin-subdomain-routing, v48-origin-shield, v67-security-hardening and discord-activity-routing tests.|Confirm effective deployed CSP, redirects, cookies and host policies on staging. Media bypasses Worker headers.|
+|Login, linking, recovery|Preserve TOTP, Turnstile, throttling, token hashing, OAuth state and provider checks. See captcha-login-security, account-link-v1047, http-auth, oauth-login and server.integration.|No live email, provider callback or MFA enrollment rehearsal. Verify cookie isolation and session revocation under production proxy settings.|
+|Action authority|Server parses a bounded allowlist, validates room and actor, then checks the applicable turn and legality rules. Protocol, security, trade, ship and integration tests exercise malformed and illegal requests.|No general action nonce or proof of idempotency for every action. Keep replay, reconnect and duplicate end-of-match handling under review.|
+|Hidden state|Per-viewer copies hide deck, hands, secrets, fog and private events. Spectators use a distinct viewer identity. AI lookahead avoids private hands. See private-log and remaster tests.|Review new nested state before broadcast. Projection has a mix of allowlisting and exclusions. No universal noninterference proof.|
+|Maps, packs and markup|Retained asset path allowlist, PNG checks, request ceilings, map constraints and internal R2 key validation. See texture-packs, custom78, protocol, test-cloudflare-state.|Large uploads still allocate memory. Review decompression limits, all rich text sinks and abuse budgets before broad public traffic.|
+|Ratings, history and daily attempts|Account saves are ordered. The daily reservation is scoped by map capacity. Failure and retry cases are in remaster.test.js. Frozen copies retain unknown data.|There is no atomic commit across account, active rooms and history keys. Test hard kills during settlement on staging.|
+|Persistence and secrets|Production bootstrap rejects absent, empty, malformed and duplicate-ID account snapshots. The ZIP excludes local state and credential files. Audit reports are in evidence.|Protect the source backup as sensitive. Token and credential data belong in the vault. Review external mail provider logging and avoid raw exception bodies.|
+|Desktop|Isolated renderer, sandbox, no Node integration and HTTPS guard for external links.|The build toolchain still has moderate advisories. Verify navigation and packaging on all three platforms before publishing.|
+
+Consult the [dependency audit](audit/DEPENDENCY_AUDIT.md) and [backup procedure](infrastructure/MIGRATION_GUIDE.md). No claim of exhaustive coverage against malicious inputs, denial of service, injection, session theft or all future vulnerabilities is warranted.

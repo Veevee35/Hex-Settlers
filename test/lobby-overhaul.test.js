@@ -8,7 +8,7 @@ const test = require('node:test');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'public', 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'public', 'app.js'), 'utf8');
-const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8') + '\n' + fs.readFileSync(path.join(__dirname,'../server/scenarios.js'), 'utf8');
 const protocol = fs.readFileSync(path.join(root, 'src', 'shared', 'protocol.ts'), 'utf8');
 
 test('landing page owns login and account creation requires email verification', () => {

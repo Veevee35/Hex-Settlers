@@ -11,7 +11,7 @@ const { test } = require('node:test');
 const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
-const serverSource = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+const serverSource = fs.readFileSync(path.join(root, 'server.js'), 'utf8') + '\n' + fs.readFileSync(path.join(__dirname,'../server/scenarios.js'), 'utf8');
 const clientSource = fs.readFileSync(path.join(root, 'public', 'app.js'), 'utf8');
 
 // Execute the actual number distributor (not a parallel copy) with test shuffle.
@@ -46,7 +46,7 @@ test('Cartographer/Scattered Tiles number distribution never puts a 6 or 8 on go
 test('Back is available to every active player after the first completed turn', () => {
   assert.match(serverSource, /const outOfTurnOk =\s*\(kind === 'propose_turn_undo'\) \|\|\s*\(kind === 'respond_turn_undo'\)/);
   assert.match(serverSource, /'choose_discovery', 'propose_turn_undo', 'respond_turn_undo'/);
-  assert.match(serverSource, /state\.canUndoPreviousTurn = !!game\._previousTurnSnapshot/);
+  assert.match(fs.readFileSync(path.join(root,'server/viewer-state.js'),'utf8'), /state\.canUndoPreviousTurn = !!game\._previousTurnSnapshot/);
   assert.match(clientSource, /ui\.backTurnBtn\.disabled = !myPlayerId \|\| !state\?\.canUndoPreviousTurn/);
   assert.match(clientSource, /const undoVoteAction = action\.kind === 'propose_turn_undo' \|\| action\.kind === 'respond_turn_undo'/);
   assert.match(serverSource, /if \(!game\._previousTurnSnapshot\) return \{ ok: false/);

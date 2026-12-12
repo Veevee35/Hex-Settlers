@@ -110,6 +110,6 @@ test('startup gate downloads real images and audio and waits for the game render
   assert.equal(elements.gameBootProgressValue.textContent,'100%');
   assert.equal(fakeWindow.hexSettlersBootLoadImage, undefined, 'boot cache is retired so texture changes load fresh images');
   assert.equal(elements.gameBootLoader.removed,undefined, 'fade out before removal');
-  assert.ok(urls.some(url=>url.includes('Resource%20Hexes/Seas.png')));
-  assert.ok(urls.some(url=>url.includes('Tokens/tokens_red.png')));
+  assert.ok(urls.some(url=>url.includes('Resource%20Hexes/Seas.webp')));
+  assert.ok(urls.some(url=>url.includes('Tokens/tokens_red.webp')));
 });

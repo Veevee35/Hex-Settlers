@@ -1,0 +1,310 @@
+{
+  "public/art/v1/gold-resource.webp": {
+    "source": "public/texture pack/gold-resource.png",
+    "bytes": 132086,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "8878d42c77c2b16ffb1c6fbfc69e5f25896082d17d9d6dc694136020bb3e9f69"
+  },
+  "public/art/v1/Dev Cards/Invention.webp": {
+    "source": "public/texture pack/Dev Cards/Invention.png",
+    "bytes": 88414,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "3dae314697415d2025920a8287685a579e5a66b71ed4c6be264cf903edac46a1"
+  },
+  "public/art/v1/Dev Cards/Knight.webp": {
+    "source": "public/texture pack/Dev Cards/Knight.png",
+    "bytes": 98502,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "8d5998166305bf405e967950b4df8424e82ed4df88a4b17502c0a9b64b236df0"
+  },
+  "public/art/v1/Dev Cards/Monopoly.webp": {
+    "source": "public/texture pack/Dev Cards/Monopoly.png",
+    "bytes": 94930,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "c4d0202b8470de2232da29ec8d600e6c1acc268afc35f2c87158b0bcb78f6333"
+  },
+  "public/art/v1/Dev Cards/RoadBuilding.webp": {
+    "source": "public/texture pack/Dev Cards/RoadBuilding.png",
+    "bytes": 87058,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "1e15e2972e45e20222c185121193f0ea19070796a221a6e3be6c0318b2eed533"
+  },
+  "public/art/v1/Dev Cards/VictoryPoint.webp": {
+    "source": "public/texture pack/Dev Cards/VictoryPoint.png",
+    "bytes": 91836,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "1abadd203eea8d090d34b09623cfa507baa64ad4f9f35fef35d6f5e4ad2f01bc"
+  },
+  "public/art/v1/Numbers/10.webp": {
+    "source": "public/texture pack/Numbers/10.png",
+    "bytes": 7760,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "423e4954947d01bdd435b9a21cb346146f3e449389a94827026d37d5e29c1d7a"
+  },
+  "public/art/v1/Numbers/11.webp": {
+    "source": "public/texture pack/Numbers/11.png",
+    "bytes": 7178,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "85449e58b3a8ba1139152cf68b0f0309ebbc0b4817ad4c3a369ceb655ddf4fe4"
+  },
+  "public/art/v1/Numbers/12.webp": {
+    "source": "public/texture pack/Numbers/12.png",
+    "bytes": 7012,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "8154fc1a5d2ba7789ee6000454e7ad008be0fc5fb61708efd016389c933bd443"
+  },
+  "public/art/v1/Numbers/2.webp": {
+    "source": "public/texture pack/Numbers/2.png",
+    "bytes": 6532,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "cd3efdb6eeaa96bd6e9b190c63508b81ab585cd051508971e468f53d8fd3e249"
+  },
+  "public/art/v1/Numbers/3.webp": {
+    "source": "public/texture pack/Numbers/3.png",
+    "bytes": 6954,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "d2f25d005cdccd863f320b9f00727a2e677ae793fbd20a09a19c7904919fb198"
+  },
+  "public/art/v1/Numbers/4.webp": {
+    "source": "public/texture pack/Numbers/4.png",
+    "bytes": 7134,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "9f44e10849c76e922ce0825f779179be70eabb5271903c6bf32edfceb4593108"
+  },
+  "public/art/v1/Numbers/5.webp": {
+    "source": "public/texture pack/Numbers/5.png",
+    "bytes": 7552,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "bff6e8f6f49150c88d1761b610266b699a12ddc9819db94b048ca67c98ed8932"
+  },
+  "public/art/v1/Numbers/6.webp": {
+    "source": "public/texture pack/Numbers/6.png",
+    "bytes": 7662,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "d03d947c80b9aeb354860039e4e846421de7acbf46ff347cb7b22a643188d02c"
+  },
+  "public/art/v1/Numbers/8.webp": {
+    "source": "public/texture pack/Numbers/8.png",
+    "bytes": 7872,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "5296ac317b597332d97b8965d9f977732f07d39e6f6e9472a6a65aa2e586e4f5"
+  },
+  "public/art/v1/Numbers/9.webp": {
+    "source": "public/texture pack/Numbers/9.png",
+    "bytes": 7714,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "5faad81e206e3f5d767d6f72952c87e297329b75a8dd9d41ab9b2fcc2debc869"
+  },
+  "public/art/v1/Ports/brick.webp": {
+    "source": "public/texture pack/Ports/brick.png",
+    "bytes": 5732,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "d24eaa63e136699f4f2858817443b5d0977598be7936d9f55e8154252178cbd9"
+  },
+  "public/art/v1/Ports/generic.webp": {
+    "source": "public/texture pack/Ports/generic.png",
+    "bytes": 7252,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "a071300dcffe75860fbe31d5e538b9a362d1eefb2afc741795d793a35152a758"
+  },
+  "public/art/v1/Ports/grain.webp": {
+    "source": "public/texture pack/Ports/grain.png",
+    "bytes": 7930,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "a3657cb839aabc012b68f62773422888d67eaf0880bc6e042a2184ea727e2bde"
+  },
+  "public/art/v1/Ports/lumber.webp": {
+    "source": "public/texture pack/Ports/lumber.png",
+    "bytes": 6184,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "013ddc16aa8454b0ae48c8a376ba666525eb546af9260d78d8ebfc233ddd0d33"
+  },
+  "public/art/v1/Ports/ore.webp": {
+    "source": "public/texture pack/Ports/ore.png",
+    "bytes": 5506,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "6b60bee33cca44e35fcc511a437ee1649fad20bcc0a6ecabad348053922e6b42"
+  },
+  "public/art/v1/Ports/wool.webp": {
+    "source": "public/texture pack/Ports/wool.png",
+    "bytes": 7430,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "1eb76dcb6e8af7186028804c651f00c3026c37336cbbadd0434c2ad0fbc41078"
+  },
+  "public/art/v1/Resource Hexes/Desert.webp": {
+    "source": "Generated terrain atlas, cell 6",
+    "bytes": 52622,
+    "method": "OpenAI image generation, cropped and encoded to WebP",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "9ff41a95addfe563f88b7009e1a78b464a00a2206e8786d7ba54555a7f191467"
+  },
+  "public/art/v1/Resource Hexes/Field.webp": {
+    "source": "Generated terrain atlas, cell 4",
+    "bytes": 96226,
+    "method": "OpenAI image generation, cropped and encoded to WebP",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "a0e04dc179a39eb1730db7c2b4194567e6855713c41c47379736c66ed42b2229"
+  },
+  "public/art/v1/Resource Hexes/Forest.webp": {
+    "source": "Generated terrain atlas, cell 1",
+    "bytes": 84290,
+    "method": "OpenAI image generation, cropped and encoded to WebP",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "521228c6e60db7d07c78af9e7b9b12396d092577596c4a69b0cbe3b6b9a99a95"
+  },
+  "public/art/v1/Resource Hexes/GoldFields.webp": {
+    "source": "Generated terrain atlas, cell 7",
+    "bytes": 90452,
+    "method": "OpenAI image generation, cropped and encoded to WebP",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "16793ffb0bd87de84f9b5b5484d7d92dee581f4676917d122169a78c5c78f267"
+  },
+  "public/art/v1/Resource Hexes/Hills.webp": {
+    "source": "Generated terrain atlas, cell 2",
+    "bytes": 86366,
+    "method": "OpenAI image generation, cropped and encoded to WebP",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "ce3854b8c3ec76415132f93de55f9866d9a7fe6e2f09c227ea732bf11e54df65"
+  },
+  "public/art/v1/Resource Hexes/Mountains.webp": {
+    "source": "Generated terrain atlas, cell 5",
+    "bytes": 85648,
+    "method": "OpenAI image generation, cropped and encoded to WebP",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "e42f31b60e4910c2763a2ffdb9e60d2484d2273fb4d3cfc375eb35db26ea4064"
+  },
+  "public/art/v1/Resource Hexes/Pasture.webp": {
+    "source": "Generated terrain atlas, cell 3",
+    "bytes": 83180,
+    "method": "OpenAI image generation, cropped and encoded to WebP",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "3aa12d2ae3863c7c93687df63c9cffbea6ac03b7eca4c796de80ebfeff2443d8"
+  },
+  "public/art/v1/Resource Hexes/Seas.webp": {
+    "source": "Generated terrain atlas, cell 8",
+    "bytes": 46288,
+    "method": "OpenAI image generation, cropped and encoded to WebP",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "9eecf01d8a327f5b1c5d084ffd19f261775e110ff6392fb006a7cf7dd0734f5b"
+  },
+  "public/art/v1/Resource Hexes/Unexplored.webp": {
+    "source": "Generated terrain atlas, cell 9",
+    "bytes": 30658,
+    "method": "OpenAI image generation, cropped and encoded to WebP",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "740d97e78525d2db87a25a93cbcbf4f07160b85d5055d7459ef94ce508b6eb0e"
+  },
+  "public/art/v1/Robber Pirate/thief_pirate.webp": {
+    "source": "public/texture pack/Robber Pirate/thief_pirate.png",
+    "bytes": 446038,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "45b4000c3435b07eb4f5d2d81566490fb16a818427264d07b23bb266aea189bf"
+  },
+  "public/art/v1/Robber Pirate/thief_robber.webp": {
+    "source": "public/texture pack/Robber Pirate/thief_robber.png",
+    "bytes": 235044,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "a30d4c369c2e63e6f894b0bfeb780cc9bd02df08b91d30984e0a13892dcb610c"
+  },
+  "public/art/v1/Tokens/tokens_black.webp": {
+    "source": "public/texture pack/Tokens/tokens_black.png",
+    "bytes": 414376,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "ca6093f89c0c5e5e8082ef143af6aad2d7d2074dd193aa75f200218b5e0656ce"
+  },
+  "public/art/v1/Tokens/tokens_blue.webp": {
+    "source": "public/texture pack/Tokens/tokens_blue.png",
+    "bytes": 241342,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "71ea5e31d27e298c157f0c02b216fe5d6a76e8f11342a2633a7c19f4d1721ba3"
+  },
+  "public/art/v1/Tokens/tokens_green.webp": {
+    "source": "public/texture pack/Tokens/tokens_green.png",
+    "bytes": 236110,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "cdf436fe66ef6bd07420d1ac035e3528d5009d07096db1ec10efcc3094716588"
+  },
+  "public/art/v1/Tokens/tokens_orange.webp": {
+    "source": "public/texture pack/Tokens/tokens_orange.png",
+    "bytes": 195482,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "1bf5f80a02aa06ea90d2edb1e1a6935b2efb08af88d6e8469ea586b6c5aef44b"
+  },
+  "public/art/v1/Tokens/tokens_pink.webp": {
+    "source": "public/texture pack/Tokens/tokens_pink.png",
+    "bytes": 532818,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "3d5d0496071bf77d16c87c8892b19bbb35384bef3ab5163c51d81bcb2b75ecc3"
+  },
+  "public/art/v1/Tokens/tokens_purple.webp": {
+    "source": "public/texture pack/Tokens/tokens_purple.png",
+    "bytes": 235974,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "1b2f46c5639459368e799e9944d2fb87a94923f7592adfc13b93d013eacafa23"
+  },
+  "public/art/v1/Tokens/tokens_red.webp": {
+    "source": "public/texture pack/Tokens/tokens_red.png",
+    "bytes": 202504,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "cacab04321bcfb6cbedb5945c5c2c26e49ab2cc041d2daf4403e3f674349149b"
+  },
+  "public/art/v1/Tokens/tokens_teal.webp": {
+    "source": "public/texture pack/Tokens/tokens_teal.png",
+    "bytes": 251112,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "cd79eb63b4716625ee9d709be1a450f46e8f83eb4b9b1cadf064001d3c7dc7fe"
+  },
+  "public/art/v1/Tokens/tokens_white.webp": {
+    "source": "public/texture pack/Tokens/tokens_white.png",
+    "bytes": 183888,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "a11ebf9c27790452b03d5912b6c7f0375204778bda12d81131b4d0cdc8d09832"
+  },
+  "public/art/v1/Tokens/tokens_yellow.webp": {
+    "source": "public/texture pack/Tokens/tokens_yellow.png",
+    "bytes": 208526,
+    "method": "Re-encoded from project PNG to WebP",
+    "rights": "Derived from supplied project asset. Original rights retained. No separate license supplied.",
+    "sha256": "9f042933c29f5a10149d9e853fa88251bc5ed4b363f7a0ee0ed9a483fa14e7c5"
+  },
+  "public/art/v1/harbor.webp": {
+    "source": "Generated harbor painting",
+    "bytes": 484966,
+    "method": "OpenAI image generation, cropped and encoded to WebP",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "966b2832a4f8d40dd4dc063737d3a9c2fc350cd53c5308c5ce3e88c775661aab"
+  }
+}

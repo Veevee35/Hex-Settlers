@@ -1,0 +1,522 @@
+[
+  [
+    {
+      "players": 0,
+      "mode": "before",
+      "sessions": 0,
+      "actions": 0,
+      "games": 0,
+      "fees": {
+        "plan": 5,
+        "workers": 0,
+        "logs": 0,
+        "objects": 0,
+        "sqlite": 0,
+        "memory": 0,
+        "disk": 0,
+        "compute": 0,
+        "egress": 0,
+        "r2": 0
+      },
+      "monthlyUSD": 5,
+      "exceedsBasicCPU": false
+    },
+    {
+      "players": 0,
+      "mode": "remaster",
+      "sessions": 0,
+      "actions": 0,
+      "games": 0,
+      "fees": {
+        "plan": 5,
+        "workers": 0,
+        "logs": 0,
+        "objects": 0,
+        "sqlite": 0,
+        "memory": 0,
+        "disk": 0,
+        "compute": 0,
+        "egress": 0,
+        "r2": 0
+      },
+      "monthlyUSD": 5,
+      "exceedsBasicCPU": false
+    },
+    {
+      "players": 0,
+      "mode": "rooms",
+      "sessions": 0,
+      "actions": 0,
+      "games": 0,
+      "fees": {
+        "plan": 0,
+        "workers": 0,
+        "logs": 0,
+        "objects": 0,
+        "sqlite": 0,
+        "memory": 0,
+        "disk": 0,
+        "compute": 0,
+        "egress": 0,
+        "r2": 0
+      },
+      "monthlyUSD": 0,
+      "exceedsBasicCPU": false
+    }
+  ],
+  [
+    {
+      "players": 10,
+      "mode": "before",
+      "sessions": 1800,
+      "actions": 216000,
+      "games": 450,
+      "fees": {
+        "plan": 5,
+        "workers": 0,
+        "logs": 0,
+        "objects": 0,
+        "sqlite": 0,
+        "memory": 1.4040000000000001,
+        "disk": 0.132048,
+        "compute": 0,
+        "egress": 0,
+        "r2": 0
+      },
+      "monthlyUSD": 6.54,
+      "exceedsBasicCPU": false
+    },
+    {
+      "players": 10,
+      "mode": "remaster",
+      "sessions": 1800,
+      "actions": 216000,
+      "games": 450,
+      "fees": {
+        "plan": 5,
+        "workers": 0,
+        "logs": 0,
+        "objects": 0,
+        "sqlite": 0,
+        "memory": 1.3995000000000002,
+        "disk": 0.13154400000000002,
+        "compute": 0,
+        "egress": 0,
+        "r2": 0
+      },
+      "monthlyUSD": 6.53,
+      "exceedsBasicCPU": false
+    },
+    {
+      "players": 10,
+      "mode": "rooms",
+      "sessions": 1800,
+      "actions": 216000,
+      "games": 450,
+      "fees": {
+        "plan": 0,
+        "workers": 0,
+        "logs": 0,
+        "objects": 0,
+        "sqlite": 0,
+        "memory": 0,
+        "disk": 0,
+        "compute": 0,
+        "egress": 0,
+        "r2": 0
+      },
+      "monthlyUSD": 0,
+      "exceedsBasicCPU": false
+    }
+  ],
+  [
+    {
+      "players": 50,
+      "mode": "before",
+      "sessions": 9000,
+      "actions": 1080000,
+      "games": 2250,
+      "fees": {
+        "plan": 5,
+        "workers": 0,
+        "logs": 0,
+        "objects": 0,
+        "sqlite": 0,
+        "memory": 1.4040000000000001,
+        "disk": 0.132048,
+        "compute": 0,
+        "egress": 16.456250000000008,
+        "r2": 4.5
+      },
+      "monthlyUSD": 27.49,
+      "exceedsBasicCPU": false
+    },
+    {
+      "players": 50,
+      "mode": "remaster",
+      "sessions": 9000,
+      "actions": 1080000,
+      "games": 2250,
+      "fees": {
+        "plan": 5,
+        "workers": 0,
+        "logs": 0,
+        "objects": 0,
+        "sqlite": 0,
+        "memory": 1.3995000000000002,
+        "disk": 0.13154400000000002,
+        "compute": 0,
+        "egress": 16.456250000000008,
+        "r2": 4.5
+      },
+      "monthlyUSD": 27.49,
+      "exceedsBasicCPU": false
+    },
+    {
+      "players": 50,
+      "mode": "rooms",
+      "sessions": 9000,
+      "actions": 1080000,
+      "games": 2250,
+      "fees": {
+        "plan": 0,
+        "workers": 0,
+        "logs": 0,
+        "objects": 0,
+        "sqlite": 0,
+        "memory": 0,
+        "disk": 0,
+        "compute": 0,
+        "egress": 0,
+        "r2": 0
+      },
+      "monthlyUSD": 0,
+      "exceedsBasicCPU": false
+    }
+  ],
+  [
+    {
+      "players": 100,
+      "mode": "before",
+      "sessions": 18000,
+      "actions": 2160000,
+      "games": 4500,
+      "fees": {
+        "plan": 5,
+        "workers": 0,
+        "logs": 0,
+        "objects": 0,
+        "sqlite": 0,
+        "memory": 1.4040000000000001,
+        "disk": 0.132048,
+        "compute": 0.02664,
+        "egress": 95.03750000000001,
+        "r2": 4.5
+      },
+      "monthlyUSD": 106.1,
+      "exceedsBasicCPU": false
+    },
+    {
+      "players": 100,
+      "mode": "remaster",
+      "sessions": 18000,
+      "actions": 2160000,
+      "games": 4500,
+      "fees": {
+        "plan": 5,
+        "workers": 0,
+        "logs": 0,
+        "objects": 0,
+        "sqlite": 0,
+        "memory": 1.3995000000000002,
+        "disk": 0.13154400000000002,
+        "compute": 0.025920000000000002,
+        "egress": 95.03750000000001,
+        "r2": 4.5
+      },
+      "monthlyUSD": 106.09,
+      "exceedsBasicCPU": false
+    },
+    {
+      "players": 100,
+      "mode": "rooms",
+      "sessions": 18000,
+      "actions": 2160000,
+      "games": 4500,
+      "fees": {
+        "plan": 5,
+        "workers": 0,
+        "logs": 0,
+        "objects": 0,
+        "sqlite": 0,
+        "memory": 0,
+        "disk": 0,
+        "compute": 0,
+        "egress": 0,
+        "r2": 0
+      },
+      "monthlyUSD": 5,
+      "exceedsBasicCPU": false
+    }
+  ],
+  [
+    {
+      "players": 250,
+      "mode": "before",
+      "sessions": 45000,
+      "actions": 5400000,
+      "games": 11250,
+      "fees": {
+        "plan": 5,
+        "workers": 0,
+        "logs": 0,
+        "objects": 0,
+        "sqlite": 0,
+        "memory": 1.4040000000000001,
+        "disk": 0.132048,
+        "compute": 0.35064,
+        "egress": 275.09375,
+        "r2": 4.5
+      },
+      "monthlyUSD": 286.48,
+      "exceedsBasicCPU": false
+    },
+    {
+      "players": 250,
+      "mode": "remaster",
+      "sessions": 45000,
+      "actions": 5400000,
+      "games": 11250,
+      "fees": {
+        "plan": 5,
+        "workers": 0,
+        "logs": 0,
+        "objects": 0,
+        "sqlite": 0,
+        "memory": 1.3995000000000002,
+        "disk": 0.13154400000000002,
+        "compute": 0.34992,
+        "egress": 275.09375,
+        "r2": 4.5
+      },
+      "monthlyUSD": 286.47,
+      "exceedsBasicCPU": false
+    },
+    {
+      "players": 250,
+      "mode": "rooms",
+      "sessions": 45000,
+      "actions": 5400000,
+      "games": 11250,
+      "fees": {
+        "plan": 5,
+        "workers": 0,
+        "logs": 0,
+        "objects": 0,
+        "sqlite": 0,
+        "memory": 0,
+        "disk": 0,
+        "compute": 0,
+        "egress": 0,
+        "r2": 0
+      },
+      "monthlyUSD": 5,
+      "exceedsBasicCPU": false
+    }
+  ],
+  [
+    {
+      "players": 500,
+      "mode": "before",
+      "sessions": 90000,
+      "actions": 10800000,
+      "games": 22500,
+      "fees": {
+        "plan": 5,
+        "workers": 0,
+        "logs": 0,
+        "objects": 0,
+        "sqlite": 0,
+        "memory": 1.4040000000000001,
+        "disk": 0.132048,
+        "compute": 0.8906400000000001,
+        "egress": 575.1875,
+        "r2": 4.5
+      },
+      "monthlyUSD": 587.11,
+      "exceedsBasicCPU": false
+    },
+    {
+      "players": 500,
+      "mode": "remaster",
+      "sessions": 90000,
+      "actions": 10800000,
+      "games": 22500,
+      "fees": {
+        "plan": 5,
+        "workers": 0,
+        "logs": 0,
+        "objects": 0,
+        "sqlite": 0,
+        "memory": 1.3995000000000002,
+        "disk": 0.13154400000000002,
+        "compute": 0.88992,
+        "egress": 575.1875,
+        "r2": 4.5
+      },
+      "monthlyUSD": 587.11,
+      "exceedsBasicCPU": false
+    },
+    {
+      "players": 500,
+      "mode": "rooms",
+      "sessions": 90000,
+      "actions": 10800000,
+      "games": 22500,
+      "fees": {
+        "plan": 5,
+        "workers": 0,
+        "logs": 0,
+        "objects": 0.001875,
+        "sqlite": 0,
+        "memory": 0,
+        "disk": 0,
+        "compute": 0,
+        "egress": 0,
+        "r2": 0
+      },
+      "monthlyUSD": 5,
+      "exceedsBasicCPU": false
+    }
+  ],
+  [
+    {
+      "players": 1000,
+      "mode": "before",
+      "sessions": 180000,
+      "actions": 21600000,
+      "games": 45000,
+      "fees": {
+        "plan": 5,
+        "workers": 0.51,
+        "logs": 0,
+        "objects": 0.147,
+        "sqlite": 0,
+        "memory": 1.4040000000000001,
+        "disk": 0.132048,
+        "compute": 1.9706400000000002,
+        "egress": 1175.375,
+        "r2": 4.5
+      },
+      "monthlyUSD": 1189.04,
+      "exceedsBasicCPU": false
+    },
+    {
+      "players": 1000,
+      "mode": "remaster",
+      "sessions": 180000,
+      "actions": 21600000,
+      "games": 45000,
+      "fees": {
+        "plan": 5,
+        "workers": 0,
+        "logs": 0,
+        "objects": 0.147,
+        "sqlite": 0,
+        "memory": 1.3995000000000002,
+        "disk": 0.13154400000000002,
+        "compute": 1.9699200000000001,
+        "egress": 1175.375,
+        "r2": 4.5
+      },
+      "monthlyUSD": 1188.52,
+      "exceedsBasicCPU": false
+    },
+    {
+      "players": 1000,
+      "mode": "rooms",
+      "sessions": 180000,
+      "actions": 21600000,
+      "games": 45000,
+      "fees": {
+        "plan": 5,
+        "workers": 0,
+        "logs": 0,
+        "objects": 0.15375,
+        "sqlite": 0,
+        "memory": 0,
+        "disk": 0,
+        "compute": 0,
+        "egress": 0,
+        "r2": 0
+      },
+      "monthlyUSD": 5.15,
+      "exceedsBasicCPU": false
+    }
+  ],
+  [
+    {
+      "players": 5000,
+      "mode": "before",
+      "sessions": 900000,
+      "actions": 108000000,
+      "games": 225000,
+      "fees": {
+        "plan": 5,
+        "workers": 16.29,
+        "logs": 2.7851999999999997,
+        "objects": 1.335,
+        "sqlite": 0,
+        "memory": 1.4040000000000001,
+        "disk": 0.132048,
+        "compute": 10.61064,
+        "egress": 5976.875000000001,
+        "r2": 9.225
+      },
+      "monthlyUSD": 6023.66,
+      "exceedsBasicCPU": true
+    },
+    {
+      "players": 5000,
+      "mode": "remaster",
+      "sessions": 900000,
+      "actions": 108000000,
+      "games": 225000,
+      "fees": {
+        "plan": 5,
+        "workers": 1.05,
+        "logs": 0,
+        "objects": 1.335,
+        "sqlite": 0,
+        "memory": 1.3995000000000002,
+        "disk": 0.13154400000000002,
+        "compute": 10.60992,
+        "egress": 5976.875000000001,
+        "r2": 9.225
+      },
+      "monthlyUSD": 6005.63,
+      "exceedsBasicCPU": true
+    },
+    {
+      "players": 5000,
+      "mode": "rooms",
+      "sessions": 900000,
+      "actions": 108000000,
+      "games": 225000,
+      "fees": {
+        "plan": 5,
+        "workers": 1.05,
+        "logs": 0,
+        "objects": 4.946875,
+        "sqlite": 167.79999999999998,
+        "memory": 0,
+        "disk": 0,
+        "compute": 0,
+        "egress": 0,
+        "r2": 0.22499999999999998
+      },
+      "monthlyUSD": 179.02,
+      "exceedsBasicCPU": false
+    }
+  ]
+]

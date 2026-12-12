@@ -6,7 +6,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const projectRoot = path.resolve(__dirname, '..');
-const appJs = fs.readFileSync(path.join(projectRoot, 'public', 'app.js'), 'utf8');
+const appJs = fs.readFileSync(path.join(projectRoot, 'public', 'app.js'), 'utf8') + '\n' + fs.readFileSync(path.join(__dirname,'../public/postgame.js'), 'utf8');
 const stylesCss = fs.readFileSync(path.join(projectRoot, 'public', 'styles.css'), 'utf8');
 
 test('all postgame summary tabs use the shared player-card visual system', () => {

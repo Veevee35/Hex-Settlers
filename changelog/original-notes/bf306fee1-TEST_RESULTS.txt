@@ -1,0 +1,13 @@
+Hex Settlers v24 / Game Panels layout correction
+
+PASS: node --check public/app.js
+PASS: node --check public/sw.js
+PASS: 235 dependency-independent Node tests, 0 failures.
+PASS: Chromium mobile/desktop layout checks at 390x844, 360x640, 844x390, 1024x768, 1366x768.
+PASS: Desktop top/bottom bars stop at sidebar edge; expand when hidden.
+PASS: Desktop timer drag moves and saves position.
+PASS: Hidden sidebar pause overlay covers the vacated background.
+PASS: Mobile resource strip remains visible when Game Panels is hidden.
+PASS: Mobile action bar stays inside the viewport.
+
+NOT RUN: Full live-server suite (source ZIP lacks ws dependency; install with npm ci).

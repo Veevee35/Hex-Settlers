@@ -1,0 +1,102 @@
+{
+  "probe": {
+    "uptimeSeconds": 122.6938755,
+    "cpuMs": 2092,
+    "rssBytes": 114802688,
+    "heapBytes": 34123096,
+    "peakRssKiB": 122796,
+    "localWrites": 36
+  },
+  "rooms": 12,
+  "players": 24,
+  "reconnected": 24,
+  "samples": [
+    {
+      "uptimeSeconds": 15.7291053,
+      "cpuMs": 578,
+      "rssBytes": 75501568,
+      "heapBytes": 16795680,
+      "peakRssKiB": 91992,
+      "localWrites": 27
+    },
+    {
+      "uptimeSeconds": 30.7283959,
+      "cpuMs": 827,
+      "rssBytes": 84471808,
+      "heapBytes": 17623256,
+      "peakRssKiB": 91992,
+      "localWrites": 29
+    },
+    {
+      "uptimeSeconds": 45.7286547,
+      "cpuMs": 1014,
+      "rssBytes": 99160064,
+      "heapBytes": 28906840,
+      "peakRssKiB": 98888,
+      "localWrites": 30
+    },
+    {
+      "uptimeSeconds": 60.7289838,
+      "cpuMs": 1187,
+      "rssBytes": 98557952,
+      "heapBytes": 24827664,
+      "peakRssKiB": 98888,
+      "localWrites": 31
+    },
+    {
+      "uptimeSeconds": 75.7293647,
+      "cpuMs": 1406,
+      "rssBytes": 103768064,
+      "heapBytes": 32031656,
+      "peakRssKiB": 103988,
+      "localWrites": 32
+    },
+    {
+      "uptimeSeconds": 90.7299707,
+      "cpuMs": 1609,
+      "rssBytes": 112275456,
+      "heapBytes": 25136768,
+      "peakRssKiB": 110412,
+      "localWrites": 32
+    },
+    {
+      "uptimeSeconds": 105.7293972,
+      "cpuMs": 1796,
+      "rssBytes": 112758784,
+      "heapBytes": 22368960,
+      "peakRssKiB": 121432,
+      "localWrites": 33
+    },
+    {
+      "uptimeSeconds": 120.7301399,
+      "cpuMs": 2046,
+      "rssBytes": 114356224,
+      "heapBytes": 35765120,
+      "peakRssKiB": 121888,
+      "localWrites": 35
+    }
+  ],
+  "errors": 0,
+  "duration": 121966.3468,
+  "bytes": 172262394,
+  "snapshotBytes": 2841747,
+  "requestsPerSecond": 25.187275675621038,
+  "shipTargetsMs": {
+    "count": 180,
+    "p50": 1.0199000000002343,
+    "p95": 2.590900000000147,
+    "max": 5.038499999999658
+  },
+  "shipMoveBothClientsMs": {
+    "count": 12,
+    "p50": 18.41260000000011,
+    "p95": 30.83219999999983,
+    "max": 30.83219999999983
+  },
+  "getStateMs": {
+    "count": 2880,
+    "p50": 1.5037000000011176,
+    "p95": 2.8074000000051456,
+    "max": 4.743999999991502
+  }
+}

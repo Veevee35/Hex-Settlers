@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const client = fs.readFileSync(path.join(root, 'public', 'app.js'), 'utf8');
-const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8').replace(/\r\n/g,'\n');
 
 function section(source, start, end) {
   const from = source.indexOf(start);

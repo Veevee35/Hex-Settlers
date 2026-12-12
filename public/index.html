@@ -11,9 +11,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Hex Settlers">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=release-v1.0.55" />
-  <link rel="stylesheet" href="unified-theme.css?v=wide-viewport" />
-  <link rel="stylesheet" href="beta.css?v=wide-viewport">
+  <link rel="stylesheet" href="styles.css?v=release-v1.0.56" />
+  <link rel="stylesheet" href="unified-theme.css?v=release-v1.0.56" />
+  <link rel="stylesheet" href="beta.css?v=release-v1.0.56">
   <link rel="stylesheet" href="/discord-activity.css">
 </head>
 <body>
@@ -101,7 +101,7 @@
         </a>
       </div>
     </div>
-    <div class="appVersion" aria-label="Game version">V1.0.55</div>
+    <div class="appVersion" aria-label="Game version">V1.0.56</div>
     <nav class="portalLegalLinks" aria-label="Legal information">
       <button type="button" class="portalLegalLink" data-legal-page="terms">Terms of Service</button>
       <span class="portalLegalSeparator" aria-hidden="true">·</span>
@@ -121,7 +121,7 @@
         <button id="casualModeBtn" class="modeChoice"><strong>Casual Play</strong><span>Play with friends or AI, up to 6 players. No stats or ratings are tracked.</span></button>
       </div>
     </div>
-    <div class="appVersion" aria-label="Game version">V1.0.55</div>
+    <div class="appVersion" aria-label="Game version">V1.0.56</div>
     <nav class="portalLegalLinks" aria-label="Legal information">
       <button type="button" class="portalLegalLink" data-legal-page="terms">Terms of Service</button>
       <span class="portalLegalSeparator" aria-hidden="true">·</span>
@@ -208,7 +208,7 @@
     </div>
     <button id="journeyTutorialBtn" type="button" class="btn journeyTutorialReplay">Replay the walkthrough</button>
   </div>
-    <div class="appVersion" aria-label="Game version">V1.0.55</div>
+    <div class="appVersion" aria-label="Game version">V1.0.56</div>
     <nav class="portalLegalLinks" aria-label="Legal information">
       <button type="button" class="portalLegalLink" data-legal-page="terms">Terms of Service</button>
       <span class="portalLegalSeparator" aria-hidden="true">·</span>
@@ -221,7 +221,7 @@
     </div>
 </section>
 <section id="roomNotFoundScreen" class="portalScreen hidden"><div class="portalBackdrop"></div><div class="portalCard journeyCard notFoundCard"><img class="portalLogo compactPortalLogo" src="/favicon.png" alt="Hex Settlers"><p class="portalEyebrow">Choose your adventure</p><h1>Lobby Not Found</h1><p class="portalLead">This lobby may have closed, expired, or become unavailable to your account.</p><button id="roomNotFoundBackBtn" type="button" class="btn primary portalPrimary">← Go Back</button></div>
-    <div class="appVersion" aria-label="Game version">V1.0.55</div>
+    <div class="appVersion" aria-label="Game version">V1.0.56</div>
     <nav class="portalLegalLinks" aria-label="Legal information">
       <button type="button" class="portalLegalLink" data-legal-page="terms">Terms of Service</button>
       <span class="portalLegalSeparator" aria-hidden="true">·</span>
@@ -234,7 +234,7 @@
     </div>
 </section>
 <aside id="tutorialGuide" class="tutorialGuide hidden" aria-label="Live game walkthrough" aria-live="polite" data-i18n-skip="">
-  <div class="tutorialGuideHeader" aria-label="Drag to move tutorial guide"><span class="tutorialGuideEyebrow">⠿ START YOUR ADVENTURE · DRAG TO MOVE</span><span id="tutorialGuideProgress">0 / 13 lessons</span></div>
+  <div class="tutorialGuideHeader" aria-label="Drag to move tutorial guide"><span class="tutorialGuideEyebrow">⠿ START YOUR ADVENTURE · DRAG TO MOVE</span><span id="tutorialGuideProgress">0 / 13 lessons</span><button id="foldGuide" class="btn" type="button" aria-expanded="true" aria-controls="tutorialGuideBody" aria-label="Collapse tutorial">−</button></div>
   <h2 id="tutorialGuideTitle">Learn by playing</h2>
   <p id="tutorialGuideBody">A guided real game teaches building, trading, seafaring, sevens and HUD settings.</p>
   <p id="tutorialGuideHint">The two-player practice is private and never affects match statistics.</p>
@@ -270,7 +270,7 @@
       <button id="oauthUsernameSave" class="btn primary portalPrimary" type="submit">Save Username &amp; Continue</button>
       <button id="oauthUsernameSignOut" class="portalTextBtn" type="button">Sign out instead</button>
     </form>
-    <div class="appVersion" aria-label="Game version">V1.0.55</div>
+    <div class="appVersion" aria-label="Game version">V1.0.56</div>
     <nav class="portalLegalLinks" aria-label="Legal information">
       <button type="button" class="portalLegalLink" data-legal-page="terms">Terms of Service</button>
       <span class="portalLegalSeparator" aria-hidden="true">·</span>
@@ -307,11 +307,11 @@
     <form id="registerForm" class="portalCard registerCard">
       <button id="registerCloseBtn" class="btn overlayBackBtn" type="button">← Back to sign in</button>
       <h2 id="registerTitle">Create your account</h2><p class="portalLead">Use email and a password, or choose an available provider below to create a passwordless account.</p>
-      <label class="label">Display name</label><input id="registerName" class="input" maxlength="20" autocomplete="name" required>
-      <label class="label">Username</label><input id="registerUsername" class="input" maxlength="24" autocomplete="username" required>
-      <label class="label">Email</label><input id="registerEmail" class="input" type="email" autocomplete="email" required>
-      <label class="label">Password</label><input id="registerPassword" class="input" type="password" minlength="12" autocomplete="new-password" required>
-      <label class="label">Confirm password</label><input id="registerConfirm" class="input" type="password" minlength="12" autocomplete="new-password" required>
+      <label class="label" for="registerName">Display name</label><input id="registerName" class="input" maxlength="20" autocomplete="name" required>
+      <label class="label" for="registerUsername">Username</label><input id="registerUsername" class="input" maxlength="24" autocomplete="username" required>
+      <label class="label" for="registerEmail">Email</label><input id="registerEmail" class="input" type="email" autocomplete="email" required>
+      <label class="label" for="registerPassword">Password</label><input id="registerPassword" class="input" type="password" minlength="12" autocomplete="new-password" required>
+      <label class="label" for="registerConfirm">Confirm password</label><input id="registerConfirm" class="input" type="password" minlength="12" autocomplete="new-password" required>
       <div id="registerCaptchaWrap" class="authCaptchaWrap" aria-label="Account registration security verification">
         <label class="label">Verify you're human</label>
         <div id="registerCaptcha" class="authCaptchaWidget"></div>
@@ -330,7 +330,7 @@
       </div>
       <div id="registerMessage" class="hint"></div>
     </form>
-    <div class="appVersion" aria-label="Game version">V1.0.55</div>
+    <div class="appVersion" aria-label="Game version">V1.0.56</div>
     <nav class="portalLegalLinks" aria-label="Legal information">
       <button type="button" class="portalLegalLink" data-legal-page="terms">Terms of Service</button>
       <span class="portalLegalSeparator" aria-hidden="true">·</span>
@@ -356,7 +356,7 @@
   </div>
 
   <section id="rankedScreen" class="portalScreen hidden"><div class="portalBackdrop"></div><div class="portalCard rankedCard"><button id="rankedBackBtn" class="btn portalBackBtn" type="button">← Back to Game Types</button><img class="portalLogo compactPortalLogo" src="/favicon.png" alt="Hex Settlers"><p class="portalEyebrow">Choose your adventure</p><h1>Ranked Play</h1><p class="portalLead">Join one four-player queue and compete against similarly ranked players.</p><div id="rankSummary" class="rankSummary">Ranked rating: 1000</div><p class="portalLead">After matchmaking, everyone votes on three randomly selected scenarios.</p><button id="rankedReadyBtn" class="btn primary portalPrimary">Start Matchmaking</button><button id="rankedCancelBtn" class="btn hidden">Cancel Matchmaking</button><p id="rankedStatus" class="portalLead">Ready when you are.</p></div>
-    <div class="appVersion" aria-label="Game version">V1.0.55</div>
+    <div class="appVersion" aria-label="Game version">V1.0.56</div>
     <nav class="portalLegalLinks" aria-label="Legal information">
       <button type="button" class="portalLegalLink" data-legal-page="terms">Terms of Service</button>
       <span class="portalLegalSeparator" aria-hidden="true">·</span>
@@ -370,7 +370,7 @@
 </section>
   <div id="app" class="hidden">
     <div class="preLobbyAppFooter" aria-label="Game information">
-    <div class="appVersion" aria-label="Game version">V1.0.55</div>
+    <div class="appVersion" aria-label="Game version">V1.0.56</div>
     <nav class="portalLegalLinks" aria-label="Legal information">
       <button type="button" class="portalLegalLink" data-legal-page="terms">Terms of Service</button>
       <span class="portalLegalSeparator" aria-hidden="true">·</span>
@@ -850,7 +850,8 @@
       <div id="lobbyPanelSplitter" class="lobbyPanelSplitter" role="separator" tabindex="0" aria-label="Resize lobby settings and map preview" aria-orientation="vertical" aria-valuemin="280" aria-valuemax="900" aria-valuenow="360" title="Drag to resize lobby settings; use arrow keys to adjust"></div>
       <section id="lobbyBoardPreview" class="boardWrap">
         <button id="mobileLobbyMapClose" class="mobileLobbyMapClose" type="button" aria-label="Close lobby map">✕ Close Map</button>
-        <canvas id="board" width="1200" height="900"></canvas>
+        <canvas id="board" role="img" aria-label="Game board" aria-describedby="tableStatus" width="1200" height="900"></canvas>
+        <span id="tableStatus" class="tableStatus" role="status"></span>
         <div id="mobileGameControls" class="mobileGameControls" aria-label="Mobile game controls">
           <button id="mobileActionsToggle" class="mobileControlBtn" type="button" aria-expanded="false">☰ Actions</button>
           <button id="mobileFitBoard" class="mobileControlBtn" type="button" aria-label="Fit game board to screen">⌗ Fit Board</button>
@@ -1048,7 +1049,7 @@
     </div>
   </section>
 
-  <div id="modal" class="modal hidden">
+  <div id="modal" role="dialog" aria-labelledby="modalTitle" aria-modal="true" tabindex="-1" class="modal hidden">
     <div id="modalBackdrop" class="modalBackdrop"></div>
     <div class="modalBox">
       <div id="modalTitle" class="modalTitle">—</div>
@@ -1057,15 +1058,17 @@
     </div>
   </div>
 
-  <script src="boot-preload.js?v=release-v1.0.55"></script>
-  <script src="locale-expansion.js?v=release-v1.0.55"></script>
+  <script src="boot-preload.js?v=release-v1.0.56"></script>
+  <script src="locale-expansion.js?v=release-v1.0.56"></script>
   <script src="locale-expanded-51.js?v=release-v1.0.51"></script>
   <script src="legal-translations-51.js?v=release-v1.0.51"></script>
-  <script src="languages.js?v=release-v1.0.55"></script>
-  <script src="beta-client.js?v=release-v1.0.55"></script>
-  <script src="beta-admin.js?v=release-v1.0.55"></script>
-  <script src="app.js?v=release-v1.0.55"></script>
-  <script src="install-app.js?v=release-v1.0.55"></script>
-  <script type="module" src="/discord-activity.bundle.js?v=release-v1.0.55"></script>
+  <script src="languages.js?v=release-v1.0.56"></script>
+  <script src="beta-client.js?v=release-v1.0.56"></script>
+  <script src="beta-admin.js?v=release-v1.0.56"></script>
+  <script src="postgame.js?v=release-v1.0.56"></script>
+  <script src="table.js?v=release-v1.0.56"></script>
+  <script src="app.js?v=release-v1.0.56"></script>
+  <script src="install-app.js?v=release-v1.0.56"></script>
+  <script type="module" src="/discord-activity.bundle.js?v=release-v1.0.56"></script>
 </body>
 </html>

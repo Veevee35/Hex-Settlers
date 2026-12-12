@@ -1,0 +1,434 @@
+# Reconstructed development timeline
+
+Subjects include branch work, experiments and merges. They do not establish publication.
+
+- 2026-02-09 a6afcd8 Add files via upload
+- 2026-02-09 c01587b Update server.js
+- 2026-02-09 d365d21 New Lobby After Victory
+- 2026-02-09 19818f5 Update server.js
+- 2026-02-09 b0384f0 Fog Island
+- 2026-02-09 4eb242b Heading for new shores
+- 2026-02-10 c363492 Fog Island Fix
+- 2026-02-10 8dbe524 Heading For New Shores
+- 2026-02-10 c8dcfa9 Update server.js
+- 2026-02-10 04a9c88 QOL Improvements
+- 2026-02-10 4d933d2 QOL fix
+- 2026-02-10 3a9ba17 QOL Fix
+- 2026-02-10 0dd557f Game Rules Button In game
+- 2026-02-10 691f22f Update server.js
+- 2026-02-10 7db55bb Update server.js
+- 2026-02-10 1a21897 Update server.js
+- 2026-02-10 774628e Update server.js
+- 2026-02-10 ce3a009 end game
+- 2026-02-10 e088b3b New dev Cards
+- 2026-02-10 2b0c474 new dev cards
+- 2026-02-10 ed84522 Color Picker
+- 2026-02-10 4ee4e39 Update README.md
+- 2026-02-10 7741c4b Update README.md
+- 2026-02-10 b792b89 Update package-lock.json
+- 2026-02-10 d680f74 Update README.md
+- 2026-02-10 09e67f7 Heading for new shores gold field fix
+- 2026-02-10 6450f0a Rematch
+- 2026-02-10 e31e86e Update tokens_blue.png
+- 2026-02-10 d0f8962 Update server.js
+- 2026-02-11 c1608a3 Classic 5-6 Player
+- 2026-02-11 a2f0a00 Update server.js
+- 2026-02-11 c35f788 Update server.js
+- 2026-02-11 c78a54e AI players
+- 2026-02-11 36fe6fb Update README.md
+- 2026-02-12 adc9dbb Six Islands 5-6 Player
+- 2026-02-12 710cce8 Six Islands 5-6 Fix
+- 2026-02-12 9d09aec Update server.js
+- 2026-02-12 179f9ae Update README.md
+- 2026-02-12 1de5c85 Add Seafarers 5-6 scenario selector with Through the Desert option
+- 2026-02-12 0260a5e Merge pull request #1 from Veevee35/codex/add-scenario-update-for-seafarers
+- 2026-02-15 70d1425 Fix Seafarers 5-6 Through the Desert board layout
+- 2026-02-15 1e527ed Merge pull request #2 from Veevee35/codex/fix-5-6-player-seafarers-map-layout
+- 2026-02-15 3b3aad5 5-6 player through the desert
+- 2026-02-15 e42766d seafarers through the desert 5-6
+- 2026-02-15 3b562e1 gold fields
+- 2026-02-15 e8cb8e8 5-6 Through the desert start locations
+- 2026-02-16 7b51b7e Add Seafarers 5-6 Fog Island scenario with paired turns
+- 2026-02-16 837afcc Merge pull request #3 from Veevee35/codex/add-fog-island-scenario-for-5-6-players
+- 2026-02-16 bdc672c Fix Fog Island 5-6 map geometry and port mix
+- 2026-02-16 0063a32 Fog island 5-6
+- 2026-02-16 eccabfc fog island 5-6
+- 2026-02-16 c41720c ai 5-6 player lobby fill
+- 2026-02-16 64e632a ai difficulty
+- 2026-02-16 1640e58 no ai player stats
+- 2026-02-16 5b29057 through the desert mainland ports
+- 2026-02-16 32738a2 Update server.js
+- 2026-02-16 a3cbf06 Update server.js
+- 2026-02-16 eaf77ef Improve AI strategic placement and trade heuristics
+- 2026-02-16 dd390ae Merge pull request #5 from Veevee35/codex/enhance-ai-players-logic-for-competitiveness
+- 2026-02-16 865d9f4 Cantanatron AI
+- 2026-02-16 070b210 Merge branch 'main' of https://github.com/Veevee35/Hex-Settlers
+- 2026-02-16 35c777c Catanatron AI
+- 2026-02-16 8834642 Update app.js
+- 2026-02-16 457f749 Update server.js
+- 2026-02-16 66829bc New SFX and Knight before roll
+- 2026-02-16 e31c544 Update app.js
+- 2026-02-16 761744f Update server.js
+- 2026-02-16 b2b68d3 Update server.js
+- 2026-02-23 1a5eaf9 New UI Features
+- 2026-02-23 851d89b Fixed Paired Turn
+- 2026-02-23 0e20eab Seconds in Game Log
+- 2026-02-23 c6ab579 Tab Scaling
+- 2026-02-23 1baa642 in Tab Scaling
+- 2026-02-23 8352a5e Through the desert fix and ui scaling
+- 2026-02-23 5604a9e In game UI changes
+- 2026-02-23 dd9918d UI scale fix
+- 2026-02-23 dfaea86 reenforcing end game vote screen
+- 2026-02-23 472912b Resources tab width fix
+- 2026-02-23 0637750 Audio fixes
+- 2026-02-23 e4b1f0c Update Seas.png
+- 2026-02-23 58583aa 24 resources in 5-6 players
+- 2026-02-23 cfe0a8b player order update
+- 2026-02-23 67d2a36 cancel move ship
+- 2026-02-23 cb616ea Jery
+- 2026-02-24 e0e29c7 Railway Cleanup
+- 2026-02-24 077c08a resource counts
+- 2026-02-24 f5175b4 highlight for robber and pirate
+- 2026-02-24 b2b2331 Colorblind Toggle
+- 2026-02-24 923aa45 Colorblind update
+- 2026-02-24 7d2b6d8 colorblind fix
+- 2026-02-24 7d2582e Colorblind Fix
+- 2026-02-24 af912f8 goldfield fix
+- 2026-02-24 d1e5364 GoldFieldFix
+- 2026-02-24 480b773 Resource Change fix
+- 2026-02-24 3d5c32a robber on top
+- 2026-02-24 348a8f0 zoom fix
+- 2026-02-24 cf84390 Cached items
+- 2026-02-24 aeef2ec Limits Fixed
+- 2026-02-24 9fda26c six islands port fix
+- 2026-02-24 1a506e8 UI Changes background color change
+- 2026-02-24 1088f53 bigger boat
+- 2026-02-24 433037f Bank trade update
+- 2026-02-24 9772f6e Panel Layout Memory
+- 2026-02-24 bb5e5a6 dev card amount options
+- 2026-02-24 1dbd67c in game audio panel
+- 2026-02-25 d274a0a Cache images
+- 2026-02-25 1697af5 Cartographer and UI Changes
+- 2026-02-25 ae3638e Scattered Tiles
+- 2026-02-25 8404e32 Mobile support
+- 2026-02-25 46bdbc0 Mobile UI update
+- 2026-02-25 a243866 Trade Decline
+- 2026-02-25 c451b42 Cartographer and scattered tiled 5-6 players
+- 2026-02-25 7038727 Update CATANATRON_NOTE.txt
+- 2026-02-25 fa86bb5 Cartographer 5-6 and more fixes
+- 2026-02-25 cedc797 Leaderboard fix
+- 2026-02-26 6099fca Texture Pack trading
+- 2026-02-26 a08fee8 Gold Resources fix
+- 2026-02-26 8886b7f Simplified Texture Pack
+- 2026-02-26 883e411 Update CATANATRON_NOTE.txt
+- 2026-03-01 188567a Gold production timeout update boundary roads
+- 2026-03-01 1c2ad00 robber update
+- 2026-03-01 20eee1c Create texture-pack-template.zip
+- 2026-03-01 e010c62 Gold field Audio
+- 2026-03-01 addc7d2 Black and Pink
+- 2026-03-01 47d2ad4 colors fixed
+- 2026-03-02 3319644 tos
+- 2026-03-02 55423b4 Add Electron wrapper and automated release workflow
+- 2026-03-02 abf9537 Merge pull request #6 from Veevee35/codex/create-electron-release-deploy-for-game
+- 2026-03-02 8959b59 spectator
+- 2026-03-02 654b52a Merge branch 'main' of https://github.com/Veevee35/Hex-Settlers
+- 2026-03-02 f670b5c Spectator Fix
+- 2026-03-02 f9c58a6 Leave Game fix
+- 2026-03-02 b3a05f1 Spectator leave fix
+- 2026-03-03 2a2c48d lobby fix
+- 2026-03-03 fb8b837 in game ui update
+- 2026-03-03 0480996 ui fix
+- 2026-03-03 83c2f65 UI Fix
+- 2026-03-03 6d255a9 Turn indicator in game log
+- 2026-03-03 59e1903 Countdown sound
+- 2026-03-06 764a453 docs: clarify account login requirement before lobby actions
+- 2026-03-06 b16673b Merge pull request #7 from Veevee35/codex/run-qa-and-fix-issues-in-game-simulation
+- 2026-03-06 6804c1d Refine expert AI state evaluation for simulated decisions
+- 2026-03-06 b3616a2 Merge pull request #8 from Veevee35/codex/run-200-game-simulations-for-ai-improvement
+- 2026-03-06 74efdc8 Tune expert AI heuristics and improve sim runner controls
+- 2026-03-06 0a1852f Merge pull request #9 from Veevee35/codex/simulate-500-games-to-improve-ai
+- 2026-03-06 b771043 Add six-islands expert AI training loop and tuning hooks
+- 2026-03-06 a6234e4 Merge pull request #10 from Veevee35/codex/simulate-and-improve-ai-for-six-islands-game
+- 2026-03-06 3679ee2 Add playable-map simulation runner and seat-aware expert VP tuning
+- 2026-03-06 958bc3d Merge pull request #11 from Veevee35/codex/run-simulations-on-playable-map-options
+- 2026-03-06 e9b093c Fix AI development card play behavior
+- 2026-03-06 7988ffe Merge pull request #12 from Veevee35/codex/fix-ai-not-playing-dev-cards
+- 2026-03-06 8c4747c Add Neural Net AI difficulty with persistent learning model
+- 2026-03-06 211a74a Merge pull request #13 from Veevee35/codex/add-neural-net-ai-opponent
+- 2026-03-06 0cdda44 Merge pull request #14 from Veevee35/Neural-Network-AI
+- 2026-03-06 58c7c72 Fix neural AI sim crash and add through-the-desert trainer
+- 2026-03-06 479f145 Merge pull request #15 from Veevee35/codex/run-200-seafarers-games-for-ai-training
+- 2026-03-06 ef80e3c Run 500-game neural net desert training session
+- 2026-03-06 a09fadf Merge pull request #16 from Veevee35/codex/run-500-desert-games-with-6-players
+- 2026-03-06 4d1d572 Run neural net desert 56 training for 500 games
+- 2026-03-06 5f4dc76 Merge pull request #17 from Veevee35/codex/run-neural-network-training-with-500-games
+- 2026-03-11 347c260 Add robot icon marker for timeout auto-actions in game log
+- 2026-03-11 77a3cae Merge pull request #18 from Veevee35/codex/add-robot-head-icon-to-game-log
+- 2026-03-11 b9b168a Add game history replay with log-driven resource focus
+- 2026-03-11 b45bf2d Merge pull request #19 from Veevee35/codex/add-game-replay-feature
+- 2026-03-11 6f30aaf Add movable replay panel with play-by-play resource context
+- 2026-03-11 ed0c917 Merge pull request #20 from Veevee35/codex/add-replay-functionality-with-controls
+- 2026-07-14 22338f9 new code
+- 2026-07-14 63f7b43 Merge branch 'main' of https://github.com/Veevee35/Hex-Settlers
+- 2026-07-14 6f5a320 redo
+- 2026-07-14 1cc0c2c Document TypeScript migration and bootstrap hardening
+- 2026-07-14 9b4253e Add step-by-step history replay and spectator viewing
+- 2026-07-14 a41bc72 Remove trade timer pause support
+- 2026-07-14 3e59421 Add lobby rules handbook rendering
+- 2026-07-14 18f2d62 Randomize ports on non-adjacent shoreline edges
+- 2026-07-14 aa5fb9d Split dice roll sound effects for local and remote players
+- 2026-07-14 bc125fa Disallow pirate placement on unrevealed fog tiles
+- 2026-07-14 3cbcc10 Centralize Seafarers pirate placement finalization
+- 2026-07-14 7f6b371 Refine pirate placement to respect hidden sea borders
+- 2026-07-15 77db11c Enforce regional port coverage in Seafarers scenarios
+- 2026-07-15 0d28625 Clarify and enforce Through the Desert port placement
+- 2026-07-15 75ed981 Add 5-6 player test builder port painting
+- 2026-07-15 69bd42c Fix Seafarers new-island bonus rules for Cartographer and Scattered Tile
+- 2026-07-15 00ac88c Treat cartographer outer boundaries as sea for ship placement
+- 2026-07-15 b793bd9 Treat deserts as land-mass separators in Seafarers cartographer maps
+- 2026-07-15 d6c4bb0 Add Seafarers exploration point toggle
+- 2026-07-15 202fde5 Unify micro-action timing for gold discovery and production
+- 2026-07-15 7232d5d Harden server shutdown, WebSocket reconnects, and room cleanup
+- 2026-07-15 6877206 Add resource category filters to postgame overview
+- 2026-07-15 98f961b Refactor resource summary into gained and lost lanes
+- 2026-07-15 9350382 Refactor game flow and state management
+- 2026-07-15 d8b257d Refine postgame dice views into aligned bar charts
+- 2026-07-15 3469238 Refine postgame summary breakdown metrics
+- 2026-07-15 4b9492a Tighten postgame summary overview styling
+- 2026-07-15 c664b50 Render postgame metrics with piece art icons
+- 2026-07-15 6745308 Backfill resource stats and aggregate blocked production
+- 2026-07-15 2cf4c6d Add timeline scrubbing to history replay
+- 2026-07-15 9d0eb30 Add friendly robber rule support
+- 2026-07-15 ca862b6 Add Gold Field postgame tracking and display
+- 2026-07-15 272b989 V1 Changelog
+- 2026-07-15 306546b Lobby fix
+- 2026-07-15 bfb7ba9 lobby fix
+- 2026-07-15 f667572 lobby fix
+- 2026-07-16 9095882 redo
+- 2026-07-16 d3e258f Friendly Pirate
+- 2026-07-16 367128d Multi Bank Trade
+- 2026-07-16 ff1aba7 No Player Trade Overlap
+- 2026-07-16 fb8c0ae Friendly Robber in Game rules status marker
+- 2026-07-16 77b43a6 Buy Dev Card move to action bar
+- 2026-07-16 03705e5 Robber Highlighted more and extra turn notification
+- 2026-07-16 e158cb2 Placed Piece Enlargement
+- 2026-07-16 a304f1e Ship Lock Local extra turn
+- 2026-07-16 e34f711 fog island exploration VP
+- 2026-07-16 c4d328c Stolen From Sound Effect
+- 2026-07-16 02529ea proportional resource summary
+- 2026-07-16 4a6ce80 update
+- 2026-07-16 44cb5a0 User Managment
+- 2026-07-17 cb9b37e a
+- 2026-07-17 0b7daa6 a
+- 2026-07-26 1e11211 Improve lobby readiness, trade prompts, and turn guidance
+- 2026-07-26 720110b Add simplified texture pack and API-based room sharing
+- 2026-07-26 8caa1e0 Increase robber and pirate tile highlight visibility
+- 2026-07-26 12cf813 Optimize state broadcasting and persist history and texture packs
+- 2026-07-26 27454e8 Improve gold resource handling and neural AI features
+- 2026-07-26 d820a19 Improve neural AI training across scenarios
+- 2026-07-26 02aed61 Add winner and loser game result sounds
+- 2026-07-26 8db8a86 Update game_winner.wav
+- 2026-08-01 2c427a5 Add spectator join links and placement legality markers
+- 2026-08-03 fab677c Keep proposed trades open for response changes
+- 2026-09-04 fd2831a Improve responsive gameplay layout and board auto-fitting
+- 2026-09-04 f2020cf Fix player trade prompts and batch board rendering
+- 2026-09-04 b3643f0 Improve neural AI training with opponent denial and recovery
+- 2026-11-03 5e73a01 cloudflare
+- 2026-11-03 9974680 Cloudflare fix
+- 2026-11-03 7b4965a A few Fixes
+- 2026-11-03 3b32f75 Dice modes and texture packs
+- 2026-11-03 eead9d7 Road Builder dev card fix
+- 2026-11-03 a8b0770 Email Fix
+- 2026-11-04 d467384 email Fix
+- 2026-11-04 c3e8d9c Email
+- 2026-11-04 053bf88 Email
+- 2026-11-04 8fd0562 Lobby
+- 2026-11-04 e0d1d8e port fix
+- 2026-11-04 cf9174a Ranked play
+- 2026-11-04 0997ea8 matchmaking
+- 2026-11-04 4db5ab8 no reply
+- 2026-11-04 d51aabb lobby
+- 2026-11-04 c0c9132 port fix
+- 2026-11-05 f9be71f Player Stats and game log
+- 2026-11-05 90afe16 Game overhaul
+- 2026-11-05 dbd0bcc Back Pause Play
+- 2026-11-05 b7598be Gameplay
+- 2026-11-05 2003ed6 fixes
+- 2026-11-05 4536153 Password Gold Ranked
+- 2026-11-05 c0c87ed update
+- 2026-11-05 dccabac Show a centered extra turn announcement until acknowledged
+- 2026-11-05 f5265ce Ko Fi
+- 2026-11-05 ecf38a4 coffee
+- 2026-11-05 2d77ca8 Name change 6 and 8 email change back button
+- 2026-11-05 160e00a rematch back button server manage account orb
+- 2026-11-05 56ff7af update
+- 2026-11-05 c50f1fc Extra turn indicator mobile overahaul rating management Ranked map
+- 2026-11-06 bca76fa Ranked Play Overhaul
+- 2026-11-06 2c13413 Ranked Lobby update
+- 2026-11-06 4f2990b Ranked Lobby Terms of Service Privacy policy
+- 2026-11-06 b169299 resource card
+- 2026-11-06 99d962b server fix
+- 2026-11-06 294301d Mobile fix
+- 2026-11-06 e4c2b9c Mobile game summary
+- 2026-11-06 a0abeb1 Bug Check Update Diagnostic tool
+- 2026-11-06 fcb4085 Reference Booklet
+- 2026-11-06 ea98538 Game UI Update
+- 2026-11-06 f47cc39 UI fix
+- 2026-11-06 4a7c122 UI Fix again
+- 2026-11-06 67e2252 UI fix
+- 2026-11-06 a147ee1 UI Fix
+- 2026-11-06 eeb2e49 Account orb fix
+- 2026-11-06 2b1e7c9 UI fixes
+- 2026-11-06 d55c791 UI fix
+- 2026-11-07 3c926fd Lobby UI and creation handler
+- 2026-11-07 ecc1ea1 AI Update
+- 2026-11-07 04fcf67 50000 training games
+- 2026-11-07 7a9ee63 Lobby enumeration
+- 2026-11-07 73a4753 AI difficulty indicator
+- 2026-11-07 18cdef8 default game rules updates.
+- 2026-11-07 75abddd Cartographer Changes
+- 2026-11-07 10db701 Friends filter Portable game replays Casual Play vs AI Custom Map Resizable lobbies
+- 2026-11-07 a0738ee UI-Lobby-Replay-Fixes
+- 2026-11-07 409fa2a Mode-Switching-Matchmaking
+- 2026-11-07 a360169 Clock-Action-Wrapping
+- 2026-11-07 c029a65 Admin-History-Health
+- 2026-11-07 2e2059a Admin-Tabs-Auto-Version
+- 2026-11-07 b5cd671 chore: increment Hex Settlers build version [skip version bump]
+- 2026-11-07 53983a6 7-8-Player-Custom-Maps
+- 2026-11-07 ad9fa89 chore: increment Hex Settlers build version [skip version bump]
+- 2026-11-07 bfed351 Permanent-7-8-Maps-Fog
+- 2026-11-08 362afb0 chore: increment Hex Settlers build version [skip version bump]
+- 2026-11-07 1306975 7-8-Player-Permanent-Maps
+- 2026-11-08 0334cd5 chore: increment Hex Settlers build version [skip version bump]
+- 2026-11-07 fe31e1e Fog-Island-Correction
+- 2026-11-07 2edede7 Merge branch 'main' of https://github.com/Veevee35/Hex-Settlers
+- 2026-11-08 7705af6 chore: increment Hex Settlers build version [skip version bump]
+- 2026-11-07 77072f9 Unified-7-8-Maps-AI-Fill
+- 2026-11-08 5a54cba chore: increment Hex Settlers build version [skip version bump]
+- 2026-11-07 93afd31 Compact-Clock-14VP
+- 2026-11-08 338abe8 chore: increment Hex Settlers build version [skip version bump]
+- 2026-11-07 e16f768 Auto-7-8-Occupied-Seats
+- 2026-11-08 36e3c3a chore: increment Hex Settlers build version [skip version bump]
+- 2026-11-07 bb9d75f Simplified-Setup-Link
+- 2026-11-07 6246c8e Simplified-Setup-Link
+- 2026-11-08 23cd103 chore: increment Hex Settlers build version [skip version bump]
+- 2026-11-07 46581f2 Rules-Health-Security
+- 2026-11-08 7416815 chore: increment Hex Settlers build version [skip version bump]
+- 2026-11-08 614fd16 hexsettlers.railway.internal
+- 2026-11-08 06a209d chore: increment Hex Settlers build version [skip version bump]
+- 2026-11-08 36ea721 R2-Persistence-Hotfix-Full
+- 2026-11-08 22a8e6e Merge branch 'main' of https://github.com/Veevee35/Hex-Settlers
+- 2026-11-08 acdc2d8 chore: increment Hex Settlers build version [skip version bump]
+- 2026-11-08 8c82880 GitHub-AutoDeploy
+- 2026-11-08 0a6f287 Timer EVP Browser map control click links
+- 2026-11-08 7ca7953 language update
+- 2026-11-08 b39f8fc Journey-Lobbies-Versioning
+- 2026-11-08 e6d3744 All-Games-Lobby-Fixes
+- 2026-11-08 224b5f2 revert
+- 2026-11-08 85fef2b All-Games-Lobby-Fixes
+- 2026-11-08 4bb589e 30 seconds
+- 2026-11-08 744a369 Fix production container startup: include runtime build-version module
+- 2026-11-08 35c66fb OAuth-Google-GitHub-Cloudflare
+- 2026-11-08 3002ac0 Public-Lobby-Details-Casual-Textures
+- 2026-11-08 4c98a6a Back-Navigation-Fix
+- 2026-11-08 80423cb Back-Button-Navigation-Fix
+- 2026-11-08 e543ddb Unified-UI-Facelift
+- 2026-11-09 0dd054b Unified-UI-Facelift
+- 2026-11-09 a99938b Unified-Interface-AI-Max
+- 2026-11-09 68ca20b revert
+- 2026-11-09 ce305ca Unified-Interface-AI-Max
+- 2026-11-09 1e25ed7 Challenge-Maps
+- 2026-11-09 1e7356d Challenge-Maps
+- 2026-11-09 d95faa8 OAuth-Username-Email-Conversion
+- 2026-11-09 49b3bf0 Admin-Subdomain-Migration
+- 2026-11-09 ddc8785 Challenge-Leaderboard-Update
+- 2026-11-09 5186aa2 Challenge-Full-Width-Tabs
+- 2026-11-09 1bb0d28 Live-Engine-Tutorial
+- 2026-11-09 84e7204 Daily-Weekly-Challenges
+- 2026-11-09 aa655e8 Hex-Settlers-V60-Game-Stats-Fog-Fix
+- 2026-11-09 339ecd0 Fog-Island-Preview-Artwork
+- 2026-11-09 174f7c1 Settings-Previews-Panel-Updates
+- 2026-11-10 4ea448f Previews-Sidebar-Preloader
+- 2026-11-10 5b68104 hallenge-Preview-Stability-Settings
+- 2026-11-10 6c90e39 push
+- 2026-11-10 ca911ca Resource-Sidebar-Restoration
+- 2026-11-10 b98c606 Expanded-Desktop-Mobile-Tutorial
+- 2026-11-10 70db5bb Mobile-HUD-Controls-Restored
+- 2026-11-10 067912b Expert-AI-Training-Lab
+- 2026-11-10 7de12d8 Mobile-HUD-Controls-Restored
+- 2026-11-10 aec4bfe Beta-Readiness
+- 2026-11-10 6537de9 Organized-Beta-Readiness
+- 2026-11-10 843e3c2 Beta-Feedback-Email-Draggable-Bug-Icon
+- 2026-11-10 be198fd Beta-Email-Diagnostics-Fix
+- 2026-11-10 a741cbf Email-Domain-Corrected-org
+- 2026-11-10 0677c82 Permanent-No-Reply-Email-Sender
+- 2026-11-10 605c901 Security-Hardened-Admin-MFA
+- 2026-11-10 1ea3d85 Security-Hardened-Admin-MFA
+- 2026-11-10 f77b969 Security-Hardening
+- 2026-11-11 6448a4e Seafarers-Water-Tiles-Fix
+- 2026-11-11 8660d4d GitHub-AutoDeploy-Docker-Fix
+- 2026-11-11 f9249b1 Challenge-AI-Leaderboard
+- 2026-11-11 6b01c01 Dailies one a peice
+- 2026-11-11 b2fc35e V1.0.41-CAPTCHA-20min-Login-Lockout
+- 2026-11-11 b18205d V1.0.42-Discord-Activity
+- 2026-11-11 4c07c2d Discord-Login-OAuth-Fix
+- 2026-11-11 8232222 V1.0.44-Discord-OAuth-CAPTCHA-Repair
+- 2026-11-11 33fce0d V1.0.45-Discord-Activity-OAuth-Bundled
+- 2026-11-11 cb3adae V1.0.46-Discord-OAuth-Multi-Link-Client-Stats-PWA
+- 2026-11-12 4d3b86f V1.0.47-Discord-Client-ID-Account-Linking
+- 2026-11-12 d25af7f V1.0.48-OAuth-Provider-Logos
+- 2026-11-12 5b8b7c0 V1.0.49-New-Shores-Legal-Localization
+- 2026-11-12 699b563 V1.0.50-New-Shores-Randomized
+- 2026-11-12 702a99d V1.0.51-Scenario-New-Shores-Localization
+- 2026-11-12 fe6773d V1.0.52-Neural-Trainer-Fixed
+- 2026-11-12 c2d7353 V1.0.53-Neural-Trainer-Resilience
+- 2026-11-12 401dca9 V1.0.54-Neural-Training-Commit-Fix
+- 2026-11-12 b706996 Local-Neural-Trainer-CUDA-GUI
+- 2026-11-12 4ac8ca8 Add native self-play and CUDA refinement to neural training
+- 2026-11-12 311c234 Expand native rules with bank trades and Largest Army
+- 2026-11-12 569b9c0 Fix native production state and bank trades
+- 2026-11-12 79deffd Add C++ Longest Road title resolution
+- 2026-11-12 97809c1 C++ Update not Ready
+- 2026-11-13 186aaf9 Neural training
+- 2026-11-13 6c5569f Improve layouts for wide, short viewports
+- 2026-11-14 db60600 Update neural AI model with 200 refined games
+- 2026-11-14 99a635b Add configurable training priorities and model weight import
+- 2026-11-14 63eeb81 Improve neural training reliability and concurrency
+- 2026-11-14 0a54edb Add training run analytics and persist game reports
+- 2026-11-15 135efd0 Track live training progression and throughput
+- 2026-11-15 8185820 700000 training session
+- 2026-11-15 2aa4b49 Add neural AI benchmarking and competitive training gates
+- 2026-11-15 b00b456 Add progressive candidate screening and resilient benchmark workers
+- 2026-11-16 1286b93 Add multiplayer game flow and improve board interactions
+- 2026-11-16 3405370 AI update
+- 2026-11-16 31f7dff Improve evolutionary candidate screening and progression
+- 2026-11-16 4c1248f Preserve Game Log scroll position and show latest on reconnect
+- 2026-11-17 a3ba341 Fix history replay navigation
+- 2026-11-17 fdb0bdd Accumulate competitive training across generations
+- 2026-11-27 853b1f6 Validate gold payouts before moving cards and tolerate suspended browser heartbeats
+- 2026-11-28 5315e7c Support individual action timers and delegated lobby settings
+- 2026-11-28 0496bb1 Style per-player action timer controls in the lobby
+- 2026-11-28 b9170dd Render public lobby previews with board artwork and ports
+- 2026-11-28 57b180d Update challenge maps description
+- 2026-11-28 ca7851b Align lobby card heading controls
+- 2026-12-01 fd18fdd Track trade proposal and acceptance stats, surface unplayed VP, and keep
+- 2026-12-01 43eba5e Track successful player trades in postgame stats
+- 2026-12-01 0645c87 Add master volume control for sound effects
+- 2026-12-05 e3d30f2 Improve uptime checks and reduce unnecessary container wakeups
+- 2026-12-05 ccc8553 Track offline player presence when expiring active games
+- 2026-12-07 cd022e5 Use basic container sizing in wrangler.jsonc
+- 2026-12-07 94ab8f8 Use basic container sizing in wrangler.container.staging.jsonc
+- 2026-12-07 ebc7905 Use basic container sizing in wrangler.container.production.jsonc
+- 2026-12-07 bcac7a5 Reduce Hex-Settlers container memory to 1 GiB (#21)
+- 2026-12-07 acea369 Validate ship move targets without simulating moves
+- 2026-12-07 140dca3 Validate ship move targets without simulating moves (#22)
+- 2026-12-07 306ed09 Add lobby map pool draws and resource card breakdowns
+- 2026-12-07 0bbfef5 Add resource chart filters and draw surprise scenarios from the lobby pool
+- 2026-12-08 09a1e55 Split trade receipts by counterparty in resource overviews
+- 2026-12-08 93b1b8e Illustrate game icons in the style of the terrain tiles
+- 2026-12-08 21e04fe Remove redundant resource overview breakdowns
+- 2026-12-08 bed89ae Clarify resource filter labels
+- 2026-12-08 2a4072f Fit postgame summary and resources on desktop
+- 2026-12-08 932bbbd Improve postgame tab readability and spacing
+- 2026-12-10 73a1b94 Keep postgame metrics inside compact viewport cards
+- 2026-12-10 5bb7267 Fill available height on all postgame tabs

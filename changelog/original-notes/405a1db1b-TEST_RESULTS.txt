@@ -1,0 +1,20 @@
+Hex Settlers v20 regression results — November 6, 2026
+
+npm run check
+TypeScript build: PASS
+Node --test: 255 passing, 0 failures
+Node --check server.js: PASS
+Node --check public/app.js: PASS
+
+New client tests include the undefined spectator variable regression,
+paused vote actions, prompt ID reuse, administrator closure navigation,
+ranked ready screen behavior, and a server-handler test proving ranked
+Rematch detaches one player without joining matchmaking.
+
+Chromium client smoke (mock WebSocket): PASS
+- End Game click sends propose_endgame and opens vote dialog.
+- No uncaught browser JavaScript errors.
+- Administrator room closure displays Change Game Type and closes the modal.
+- Ranked Rematch acknowledgement shows Ranked Play with Start Matchmaking.
+
+Deployment not performed.

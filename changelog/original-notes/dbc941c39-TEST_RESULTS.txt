@@ -1,0 +1,15 @@
+Hex Settlers validation results
+
+Date: 2026-07-16
+Result: PASS
+
+- Node test suite: 120 passed, 0 failed
+- Server JavaScript syntax check: passed
+- Client JavaScript syntax check: passed
+- TypeScript bootstrap compilation: passed
+
+Changes validated:
+- Newly placed roads, ships, settlements, and cities render at 150% size for two seconds for every player.
+- Placement emphasis does not alter board coordinates, legal placement logic, or hitboxes.
+- Moving an existing ship is distinguished from placing a new ship and does not trigger the enlargement.
+- Placement emphasis applies to setup builds, normal builds, AI builds, fallback graphics, and colorblind piece markings.

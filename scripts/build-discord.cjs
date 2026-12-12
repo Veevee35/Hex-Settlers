@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const root = path.resolve(__dirname, '..');
-const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
+const read = rel => fs.readFileSync(path.join(root, rel), 'utf8').replace(/\r\n/g, '\n');
 const adapter = read('client/discord-rpc-lite.mjs');
 const entry = read('client/discord-activity.mjs');
 const expectedImport = "import { DiscordSDK, Events } from './discord-rpc-lite.mjs';";

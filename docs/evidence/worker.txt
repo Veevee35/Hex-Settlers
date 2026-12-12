@@ -1,0 +1,16 @@
+staging
+ ⛅️ wrangler 4.171.0
+▲ [WARNING] DEPRECATED: Legacy container scheduling
+✨ Read 228 files from the assets directory public
+Total Upload: 69.94 KiB / gzip: 17.64 KiB
+env.HEX_BACKEND (HexGameContainer)                                         Durable Object            
+env.STATE (hex-settlers-state-staging)                                     R2 Bucket                 
+--dry-run: exiting now.
+production
+ ⛅️ wrangler 4.171.0 (update available 4.173.1)
+▲ [WARNING] DEPRECATED: Legacy container scheduling
+✨ Read 228 files from the assets directory public
+Total Upload: 69.94 KiB / gzip: 17.64 KiB
+env.HEX_BACKEND (HexGameContainer)                           Durable Object            
+env.STATE (hex-settlers-state)                               R2 Bucket                 
+--dry-run: exiting now.

@@ -1,0 +1,15 @@
+Hex Settlers in-game Friendly Robber status
+
+Command: tsc -p tsconfig.bootstrap.json && node --test && node --check server.js && node --check public/app.js
+Result: PASS
+Tests: 116 passed, 0 failed
+Checks: TypeScript bootstrap build, complete Node test suite, server integration, server.js syntax, public/app.js syntax
+
+Change:
+- The in-game Game Rules window now displays Friendly Robber as Enabled or Disabled.
+- The displayed status is read from the live room/game rules after the match has started.
+- Lobby rules documentation and existing robber/pirate protection behavior remain unchanged.
+
+Regression coverage:
+- Confirms the in-game rules table renders the Friendly Robber status row.
+- Existing mixed bank trade, player trade, Friendly Robber/Pirate, AI, persistence, networking, map, and rules tests continue to pass.

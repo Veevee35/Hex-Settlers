@@ -66,7 +66,7 @@ function normalize(raw) {
   const gpuMode = raw.gpuMode ?? defaults.gpuMode;
   if (!['auto', 'cpu', 'cuda'].includes(gpuMode)) throw new Error('Invalid GPU mode');
   const rules = raw.rules || defaults.rules;
-  if (!['auto', 'javascript', 'cpp'].includes(rules)) throw new Error('Invalid self-play rules backend');
+  if (!['auto', 'javascript'].includes(rules)) throw new Error('Invalid self-play rules backend');
   const python = String(raw.python || 'python').trim();
   if (!python || python.length > 260 || /[\r\n]/.test(python)) throw new Error('Invalid Python executable path');
   const victoryPoints = number('victoryPoints', 0, 30, defaults.victoryPoints);
@@ -180,14 +180,6 @@ async function start(raw) {
         if (settings.gpuMode === 'cuda') throw new Error(`CUDA selected but unavailable: ${error.message}`);
       }
     }
-    const binding = path.join(ROOT, 'native', 'hex-core', 'hex_rules_v5.node');
-    const resumeRules = resumeFolder ? resumeConfig?.rules || 'javascript' : null;
-    const native = settings.rules === 'cpp' ||
-      (settings.rules === 'auto' && (resumeRules ? resumeRules === 'cpp' : fs.existsSync(binding)));
-    if (native) {
-      if (!fs.existsSync(binding)) throw new Error('Build the C++ addon using native/hex-core/Build-Node-Windows.cmd first');
-      require('../server/native-rules');
-    }
     if (!resumeFolder) {
       fs.writeFileSync(SETTINGS, JSON.stringify(settings, null, 2));
       saved = settings;
@@ -213,7 +205,7 @@ async function start(raw) {
       BENCHMARK_STYLE_ROTATIONS: String(settings.styleRotations),
       TRAINING_CANDIDATE_PRIORITIES: JSON.stringify(settings.candidatePriorities),
       MODEL_PATH: MODEL,
-      HEX_TRAINING_RULES: native ? 'cpp' : 'javascript', HEX_TRAINING_FAST: '1',
+      HEX_TRAINING_FAST: '1',
       TRAINING_SCRATCH: OUTPUT,
       KEEP_TRAINING_TEMP: '1', KEEP_TRAINING_SCRATCH: '0', TRAINING_ACCELERATOR: accelerator,
       GPU_EPOCHS: String(settings.epochs), GPU_MINIBATCH: String(settings.miniBatch),
@@ -227,7 +219,7 @@ async function start(raw) {
     job.child = child;
     active = job;
     last = job;
-    emit(job, `[dashboard] Started ${settings.sims.toLocaleString()} games; ${native ? 'native-assisted' : 'JavaScript'} rules; ${accelerator.toUpperCase()} refinement; ${settings.mapSet} maps${resumeFolder ? `; resuming ${resumeFolder}` : ''}`);
+    emit(job, `[dashboard] Started ${settings.sims.toLocaleString()} games; JavaScript rules; ${accelerator.toUpperCase()} refinement; ${settings.mapSet} maps${resumeFolder ? `; resuming ${resumeFolder}` : ''}`);
     if (settings.gpuMode === 'auto' && accelerator === 'cpu' && gpuStatus?.error) {
       emit(job, `[dashboard] CUDA unavailable; Auto selected CPU: ${gpuStatus.error}`);
     }

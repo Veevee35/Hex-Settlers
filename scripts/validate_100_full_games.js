@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// Run isolated full matches with the current native self-play backend.
+// Run isolated full matches with the authoritative self-play backend.
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -17,7 +17,7 @@ function verifyReport(report, baselineCount) {
   const trainedCounts = new Set();
   if(!report || report.mode!=='neural_net_self_play' || report.requestedGames!==TOTAL ||
      report.completedGames!==TOTAL || !Array.isArray(report.games) || report.games.length!==TOTAL)
-    throw new Error('Not a completed 100-game native-assisted training report');
+    throw new Error('Not a completed 100-game JavaScript training report');
   if(report.mapSet!=='standard')throw new Error('Validation must exclude Test Builder (MAP_SET=standard)');
   if(Number(report.startingTrainedGames)!==Number(baselineCount) ||
      Number(report.finalTrainedGames)!==Number(baselineCount)+TOTAL)
@@ -28,13 +28,8 @@ function verifyReport(report, baselineCount) {
     if(!Number.isInteger(g.sessionIndex)||g.sessionIndex<0||g.sessionIndex>=TOTAL||seen.has(g.sessionIndex))
       throw new Error(`Missing or duplicate simulation index: ${g.sessionIndex}`);
     seen.add(g.sessionIndex);
-    if (!g.gameId || gameIds.has(g.gameId) || !Number.isSafeInteger(g.nativeScoringCalls) ||
-        g.nativeScoringCalls < 1 || !Number.isSafeInteger(g.nativeRouteCalls) || g.nativeRouteCalls < 1) {
-      throw new Error(`Missing native execution or duplicate game ID for simulation ${g.sessionIndex + 1}`);
-    }
-    if (report.nativeProduction === true &&
-        (!Number.isSafeInteger(g.nativeProductionCalls) || g.nativeProductionCalls < 1)) {
-      throw new Error(`Missing native dice production in simulation ${g.sessionIndex + 1}`);
+    if (!g.gameId || gameIds.has(g.gameId) || g.rules !== 'javascript') {
+      throw new Error('Missing JavaScript receipt or duplicate game ID at '+g.sessionIndex);
     }
     gameIds.add(g.gameId);
     if (!Number.isSafeInteger(g.modelTrainedGames) || g.modelTrainedGames <= baselineCount ||
@@ -56,18 +51,13 @@ function verifyReport(report, baselineCount) {
     playerCounts:[...new Set(report.games.map(g=>g.players))].sort(),byMap,
     averageVictoryTurn:report.averageVictoryTurn,
     replacements:report.scenariosReplaced?.length||0,
-    nativeScoringCalls: report.games.reduce((total, game) => total + game.nativeScoringCalls, 0),
-    nativeRouteCalls: report.games.reduce((total, game) => total + game.nativeRouteCalls, 0),
-    nativeProductionCalls: report.games.reduce((total, game) => total + (game.nativeProductionCalls || 0), 0),
-    nativeBankTradeCalls: report.games.reduce((total, game) => total + (game.nativeBankTradeCalls || 0), 0),
-    nativeArmyCalls: report.games.reduce((total, game) => total + (game.nativeArmyCalls || 0), 0),
     accelerator: report.accelerator};
 }
 
 async function main(){
   try { require.resolve('ws'); } catch (_) { throw new Error('WebSocket dependency missing. Run "npm ci" first (requires registry connectivity).'); }
   const rootModel=path.join(ROOT,'neural_ai_model.json');
-  const dir=path.resolve(process.env.TEST_GAME_WORKSPACE||path.join(ROOT,'scripts','output','validation-native-rules-100'));
+  const dir=path.resolve(process.env.TEST_GAME_WORKSPACE||path.join(ROOT,'scripts','output','validation-js-100'));
   const model=path.join(dir,'neural_ai_model.json');
   const snapshot=path.join(dir,'baseline-model.json');
   const report=path.join(dir,'100-games-report.json');
@@ -83,16 +73,13 @@ async function main(){
     const result = verifyReport(output, baseline.trainedGames || 0);
     const previous = fs.existsSync(summary) ? JSON.parse(fs.readFileSync(summary, 'utf8')) : {};
     await atomicWriteJson(summary, {
-      kind: 'native-assisted-complete-matches',
-      nativeRules: ['victory-points', 'route-lengths', ...(output.nativeProduction ? ['dice-production'] : []),
-        ...(result.nativeBankTradeCalls ? ['bank-inventory-trades'] : []), ...(result.nativeArmyCalls ? ['largest-army'] : [])],
-      fullCppMigrationValidated: false,
+      kind: 'JavaScript-complete-matches',
       ...result,
       elapsedSeconds: elapsedSeconds ?? previous.elapsedSeconds ?? output.elapsedSeconds ?? null,
       report,
       timestamp: output.completedAt || new Date().toISOString(),
     });
-    console.log(`[100-full-games] PASS ${TOTAL} completed native-assisted matches across ${result.scenariosCovered} scenarios. Summary: ${summary}`);
+    console.log(`[100-full-games] PASS ${TOTAL} completed JavaScript matches across ${result.scenariosCovered} scenarios. Summary: ${summary}`);
   };
   if (fs.existsSync(report)) {
     await verifyAndWrite();
@@ -109,7 +96,7 @@ async function main(){
   }
   if(sha(snapshot)!==sha(model))throw new Error('Validation model diverged from its saved baseline; preserve existing checkpoint and choose another TEST_GAME_WORKSPACE');
   const pristineHash=sha(rootModel);
-  console.log(`[100-full-games] Running ${TOTAL} complete native-assisted matches (19 standard maps, 4/6/8 seats).`);
+  console.log(`[100-full-games] Running ${TOTAL} complete JavaScript matches (19 standard maps, 4/6/8 seats).`);
   console.log(`[100-full-games] Original model remains untouched: ${rootModel}`);
   console.log(`[100-full-games] Isolated checkpoint and logs: ${dir}`);
   const started = performance.now();
@@ -117,7 +104,7 @@ async function main(){
     cwd:ROOT,
     env:{...process.env, MODEL_PATH:model, TRAINING_OUTPUT:report, SIMS:String(TOTAL),
       MAP_SET:'standard',BATCH_SIZE:'25',CONCURRENCY:process.env.CONCURRENCY || '4',RESUME_TRAINING:'1',
-      HEX_TRAINING_RULES:'cpp', HEX_TRAINING_FAST:'1', VP_TO_WIN:'', TRAINING_SCRATCH:dir,
+      HEX_TRAINING_FAST:'1', VP_TO_WIN:'', TRAINING_SCRATCH:dir,
       TRAINING_ACCELERATOR:process.env.TRAINING_ACCELERATOR || 'cpu',KEEP_TRAINING_TEMP:'0', RESUME_RUN_DIR:'',
       CURRICULUM_OFFSET:'0', TRAINING_CONTROL_FILE:''},
     windowsHide:true,stdio:['ignore','pipe','pipe'],
@@ -132,8 +119,6 @@ async function main(){
   stream.end();process.removeListener('SIGINT',onInterrupt);
   if(sha(rootModel)!==pristineHash)throw new Error('CRITICAL: original model changed during isolated test');
   if(exit.code!==0)throw new Error(`Full-game validation stopped (${exit.code??exit.signal}). Resume by running this script again; see ${log}`);
-  const finished = JSON.parse(fs.readFileSync(report, 'utf8'));
-  if (finished.nativeProduction !== true) throw new Error('The new run did not exercise C++ dice production in every game');
   await verifyAndWrite((performance.now() - started) / 1000);
 }
 if(require.main===module)main().catch(e=>{console.error(`[100-full-games] FAIL: ${e.stack||e}`);process.exitCode=1;});

@@ -85,7 +85,7 @@ const {
 const { normalizeDiceAlgorithm, rollDiceWithAlgorithm } = require('./server/dice-algorithms');
 const { buildChallengeLeaderboard } = require('./server/challenge-leaderboard');
 const { challengeWeekId, challengeDayId, challengePeriodId, challengeScenario, challengeRules, generateChallengeMap, dailyChallengeAttemptKey, hasDailyChallengeAttempt } = require('./server/challenge-maps');
-const { resolveDepartedTitleChallenge, returnPlayerResourcesToBank } = require('./server/departure');
+const { returnPlayerResourcesToBank } = require('./server/departure');
 const { consumeDevelopmentCard } = require('./server/dev-cards');
 const { bestScoredTarget, richestVictim, scorePirateTile, scoreRobberTile } = require('./server/ai-tactics');
 const { strategicNeuralBonus, tradeIsWorthAccepting } = require('./server/neural-strategy');
@@ -148,8 +148,6 @@ const APP_CONFIG = runtimeConfig(process.env);
 const PORT = APP_CONFIG.port;
 const HOST = APP_CONFIG.host;
 const LOCAL_SELF_PLAY = process.env.AI_TRAINING === '1' && process.env.NODE_ENV === 'test' && HOST === '127.0.0.1';
-const NATIVE_RULES = LOCAL_SELF_PLAY && process.env.HEX_TRAINING_RULES === 'cpp'
-  ? require('./server/native-rules') : null;
 const FAST_SELF_PLAY = LOCAL_SELF_PLAY && process.env.HEX_TRAINING_FAST === '1';
 const MANAGED_SELF_PLAY = LOCAL_SELF_PLAY && process.connected && process.env.HEX_TRAINING_MANAGED === '1';
 const BENCHMARK_WORKER = MANAGED_SELF_PLAY && process.env.HEX_BENCHMARK_WORKER === '1';
@@ -217,6 +215,7 @@ try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch (_) {}
 // -------------------- User Accounts (persistent) --------------------
 // Accounts are stored on disk in users.json (DATA_DIR).
 // Passwords are salted + hashed (PBKDF2). Session tokens allow auto-login on refresh.
+const {parseAccounts}=require('./server/account-snapshot');
 const USERS_DB_PATH = path.join(DATA_DIR, 'users.json');
 const ACTIVE_ROOMS_PATH = path.join(DATA_DIR, 'active_rooms.json');
 const AUTH_TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 30; // 30 days
@@ -812,8 +811,8 @@ function loadUsersDb() {
   try {
     if (fs.existsSync(USERS_DB_PATH)) {
       const raw = fs.readFileSync(USERS_DB_PATH, 'utf-8');
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') {
+      const parsed = parseAccounts(raw);
+      {
         USERS_DB = {
           version: Number(parsed.version || 1),
           users: Array.isArray(parsed.users) ? parsed.users : [],
@@ -845,15 +844,15 @@ function loadUsersDb() {
       }
     }
   } catch (e) {
-    console.error('[users] Failed to load users.json:', e && e.message ? e.message : e);
-    USERS_DB = { version: 2, rankedRatingSeason: RANKED_RATING_SEASON, users: [] };
+    throw new Error('Refusing to start with an unreadable account database. Restore a verified snapshot.');
   }
 }
 
-function saveUsersDb() {
+function saveUsersDb(required = false) {
   const safe = { version: 2, rankedRatingSeason: RANKED_RATING_SEASON, users: USERS_DB.users || [] };
   return USERS_WRITER.write(safe).catch((e) => {
-    console.error('[users] Failed to save users.json:', e && e.message ? e.message : e);
+    console.error('[users] Failed to persist accounts');
+    if (required) throw e;
   });
 }
 
@@ -963,7 +962,7 @@ function safeUserPublic(u) {
 function validateUsername(username) {
   const u = String(username || '').trim();
   // 3-24 chars: letters/numbers/underscore/dot/hyphen
-  if (!/^[a-zA-Z0-9_.-]{3,24}$/.test(u)) return { ok: false, error: 'Username must be 3â€“24 chars (letters, numbers, _ . -).' };
+  if (!/^[a-zA-Z0-9_.-]{3,24}$/.test(u)) return { ok: false, error: 'Username must be 3–24 chars (letters, numbers, _ . -).' };
   return { ok: true, value: u };
 }
 
@@ -1337,7 +1336,7 @@ function generateCartographer4Axials() {
   return coords; // length 44
 }
 
-// Cartographer (5â€“6 Player): 65-hex interior of the 97-hex Seafarers 5â€“6 frame.
+// Cartographer (5–6 Player): 65-hex interior of the 97-hex Seafarers 5–6 frame.
 // Rows are 8,9,10,11,10,9,8 (matching the provided dot-map interior).
 function generateCartographer56Axials() {
   const coords = [];
@@ -1358,7 +1357,7 @@ function generateCartographer56Axials() {
 }
 
 function generateThroughTheDesert56Axials() {
-  // Seafarers 5â€“6 Player Through the Desert uses the large 97-hex frame (rows: 9,10,11,12,13,12,11,10,9).
+  // Seafarers 5–6 Player Through the Desert uses the large 97-hex frame (rows: 9,10,11,12,13,12,11,10,9).
   // Axials are laid out to match the provided dot-map template.
   const coords = [];
   for (let r = -4; r <= 4; r++) {
@@ -1397,7 +1396,7 @@ const TTD_START_ISLAND_KEYS = new Set([
 const TTD_FIXED_DESERT_KEYS = new Set(['1,-3','0,-2','-1,-1']);
 const TTD_PINK_KEYS = new Set(Array.from(TTD_START_ISLAND_KEYS).filter(k => !TTD_FIXED_DESERT_KEYS.has(k)));
 
-// Through the Desert (5â€“6 Player / large frame) key sets extracted from the provided dot-map templates.
+// Through the Desert (5–6 Player / large frame) key sets extracted from the provided dot-map templates.
 //
 // - START (pink): setup settlements may ONLY be placed on these tiles (purple/pink dots in the template).
 //   Players may NOT start on the red "across the desert" tiles or on the green outer islands.
@@ -1437,7 +1436,7 @@ const TTD56_RED_TILE_TO_REGION = (() => {
 
 const TTD56_RED_KEYS = new Set(Object.keys(TTD56_RED_TILE_TO_REGION));
 
-// 5 fixed desert tiles in the 5â€“6 Through the Desert template. Setup settlements may touch these
+// 5 fixed desert tiles in the 5–6 Through the Desert template. Setup settlements may touch these
 // as long as the rest of the adjacent land is the pink start region (pink/desert boundary nodes are legal).
 const TTD56_FIXED_DESERT_KEYS = new Set([
   '1,-2',
@@ -1628,7 +1627,7 @@ const HFNS_LAND_KEYS = new Set([
 ]);
 
 function generateSixIslandsAxials() {
-  // Custom 5â€“6 player Seafarers "Six Islands" dot-map geometry (88 tiles).
+  // Custom 5–6 player Seafarers "Six Islands" dot-map geometry (88 tiles).
   // Axial coordinates were derived directly from the provided dot-map layout.
   return [
     { q: -2, r: -4 },
@@ -1723,7 +1722,7 @@ function generateSixIslandsAxials() {
 }
 
 function generateFogIsland56Axials() {
-  // Custom 5â€“6 player Seafarers Fog Island frame (88 hexes) from the provided dot-map.
+  // Custom 5–6 player Seafarers Fog Island frame (88 hexes) from the provided dot-map.
   return [
     { q: -1, r: -4 },
     { q: 0, r: -4 },
@@ -1952,7 +1951,7 @@ const NEW_SHORES_56 = require('./server/maps-new-shores/heading_for_new_shores_5
 const NEW_SHORES_78 = require('./server/maps-new-shores/heading_for_new_shores_78.json');
 const NEW_SHORES_NUMBERS_56 = [2,2,3,3,3,4,4,4,4,5,5,5,5,5,6,6,6,6,6,8,8,8,8,8,9,9,9,9,9,10,10,10,10,11,11,11,12,12];
 const NEW_SHORES_NUMBERS_78 = [...Array(3).fill(2),...Array(4).fill(3),...Array(5).fill(4),...Array(6).fill(5),...Array(6).fill(6),...Array(6).fill(8),...Array(6).fill(9),...Array(5).fill(10),...Array(4).fill(11),...Array(3).fill(12)];
-// Reference inventories: 38 tokens for 5â€“6 and 48 for 7â€“8.
+// Reference inventories: 38 tokens for 5–6 and 48 for 7–8.
 function newShoresGeometry(template, numberPool) {
   const geom = buildGeometryFromAxials(template.tiles.map(t => ({q:t.q,r:t.r})));
   const byKey = new Map(template.tiles.map(t => [axialKey(t.q,t.r),t]));
@@ -3088,35 +3087,6 @@ function recordShipMove(game, playerId) {
   if (b) b.ship_move = (b.ship_move || 0) + 1;
 }
 
-function filterStatsForViewer(stats, viewerId) {
-  if (!stats || !viewerId) return null;
-  const onlyViewer = (records) => (records && Object.prototype.hasOwnProperty.call(records, viewerId))
-    ? { [viewerId]: records[viewerId] }
-    : {};
-  // These views are serialized immediately and never mutated, so shallowly copy
-  // only the branches whose per-player records must be filtered.
-  const s = { ...stats };
-  // Dice results are public game information, so retain every player's roll
-  // buckets for the live Dice Stats player filter. Keep private breakdowns scoped.
-  for (const key of ['turnTimes', 'resources', 'builds', 'trades', 'dev', 'actions']) {
-    if (stats[key]) s[key] = { ...stats[key], byPlayer: onlyViewer(stats[key].byPlayer) };
-  }
-  if (stats.thieves) {
-    const filterThief = (thief) => thief ? {
-      ...thief,
-      movesByPlayer: onlyViewer(thief.movesByPlayer),
-      stealsByPlayer: onlyViewer(thief.stealsByPlayer),
-      stolenFromByPlayer: onlyViewer(thief.stolenFromByPlayer),
-    } : thief;
-    s.thieves = {
-      ...stats.thieves,
-      robber: filterThief(stats.thieves.robber),
-      pirate: filterThief(stats.thieves.pirate),
-    };
-  }
-  return s;
-}
-
 // -------------------- Timers & Rules --------------------
 function isPairedTurnPlayerTwoStage(game) {
   if (!game) return false;
@@ -3186,7 +3156,7 @@ function phaseDurationMs(game, phase) {
     case 'main-await-roll':
       return micro;
     case 'main-actions':
-      // In paired 5â€“6 turns, Player 2 gets their own separate 30s action timer.
+      // In paired 5–6 turns, Player 2 gets their own separate 30s action timer.
       if (game.ranked && isPairedTurnPlayerTwoStage(game)) return 30_000;
       return rules.playTurnMs;
     case 'production-gold':
@@ -3444,184 +3414,8 @@ function buildDevDeck(rules) {
   return shuffle(deck);
 }
 
-function computeVP(state) {
-  if (NATIVE_RULES) {
-    const points = NATIVE_RULES.victoryPoints(state);
-    for (let i = 0; i < points.length; i++) state.players[i].vp = points[i];
-    state._nativeScoringCalls = (state._nativeScoringCalls || 0) + 1;
-    return;
-  }
-  const vp = {};
-  for (const p of state.players) vp[p.id] = 0;
-
-  // Buildings
-  for (const n of state.geom.nodes) {
-    if (n.building) vp[n.building.owner] += (n.building.type === 'city') ? 2 : 1;
-  }
-
-  // Victory point dev cards (played/revealed)
-  for (const p of state.players) vp[p.id] += (p.vpDev || 0);
-
-  // Seafarers: "new island" bonus VP (tracked per-player as a running total)
-  for (const p of state.players) vp[p.id] += (p.newIslandVP || 0);
-
-  // Through the Desert: across-the-desert bonus VP (tracked per-player).
-  for (const p of state.players) vp[p.id] += (p.ttdFarSideVP || 0);
-
-  // Largest Army (2 VP)
-  if (state.largestArmy && state.largestArmy.playerId) vp[state.largestArmy.playerId] += 2;
-
-  // Longest Road (2 VP)
-  if (state.longestRoad && state.longestRoad.playerId) vp[state.longestRoad.playerId] += 2;
-
-  for (const p of state.players) p.vp = vp[p.id] || 0;
-}
-
-// -------------------- Longest Road --------------------
-
-function computeLongestRoadForPlayer(game, playerId) {
-  if (!game || !game.geom || !game.geom.edges || !game.geom.nodes) return 0;
-  const edges = game.geom.edges;
-  const nodes = game.geom.nodes;
-
-  // Build set of route edges owned by player (roads + ships)
-  const playerEdges = [];
-  for (const e of edges) {
-    if (e.roadOwner === playerId || e.shipOwner === playerId) playerEdges.push(e.id);
-  }
-  if (playerEdges.length === 0) return 0;
-
-  // Only visit intersections touched by this player's routes.
-  const adj = [];
-  const starts = [];
-  const blocked = [];
-  for (const eid of playerEdges) {
-    const e = edges[eid];
-    for (const nodeId of [e.a, e.b]) {
-      if (!adj[nodeId]) {
-        adj[nodeId] = [];
-        starts.push(nodeId);
-        const owner = nodes[nodeId]?.building?.owner;
-        blocked[nodeId] = !!owner && owner !== playerId;
-      }
-      adj[nodeId].push(eid);
-    }
-  }
-  const used = new Uint8Array(edges.length);
-
-  function dfs(nodeId, remaining, isStart) {
-    // You may end at a blocked node, but you cannot pass through it.
-    if (!remaining || (blocked[nodeId] && !isStart)) return 0;
-
-    let best = 0;
-    for (const eid of adj[nodeId]) {
-      if (used[eid]) continue;
-      used[eid] = 1;
-      const e = edges[eid];
-      const next = (e.a === nodeId) ? e.b : e.a;
-      const len = 1 + dfs(next, remaining - 1, false);
-      used[eid] = 0;
-      if (len === remaining) return len;
-      if (len > best) best = len;
-    }
-    return best;
-  }
-
-  let maxLen = 0;
-  for (const startNode of starts) {
-    const len = dfs(startNode, playerEdges.length, true);
-    if (len === playerEdges.length) return len;
-    if (len > maxLen) maxLen = len;
-  }
-  return maxLen;
-}
-
-function recomputeLongestRoad(game, changedRouteOwner) {
-  if (!game) return;
-  if (!game.longestRoad) game.longestRoad = { playerId: null, length: 0 };
-
-  const prevOwner = game.longestRoad.playerId || null;
-  let nextOwner = null;
-  let bestLen = 0;
-  if (NATIVE_RULES) {
-    const route = NATIVE_RULES.longestRoad(game);
-    game._nativeRouteCalls = (game._nativeRouteCalls || 0) + 1;
-    game.players.forEach((player, i) => { player.longestRoadLen = route.lengths[i]; });
-    nextOwner = route.playerId;
-    bestLen = route.length;
-    if (prevOwner && playerById(game, prevOwner)?.departed) {
-      game.longestRoad = { playerId: nextOwner, length: bestLen };
-      if (nextOwner !== prevOwner) {
-        pushLog(game, `${playerName(game, nextOwner)} surpassed the departed holder and claimed Longest Road (${bestLen}).`, 'system', {
-          kind: 'longest_road', from: prevOwner, to: nextOwner, length: bestLen,
-        });
-      }
-      return;
-    }
-  } else {
-    const lengths = new Map();
-    for (const p of (game.players || [])) {
-      // Settlement placement calls this without an owner because it can split
-      // any opponent's route. A road or ship affects only its owner's route.
-      const reuseLength = changedRouteOwner && FAST_SELF_PLAY && p.id !== changedRouteOwner && Number.isInteger(p.longestRoadLen);
-      const len = reuseLength ? p.longestRoadLen : computeLongestRoadForPlayer(game, p.id);
-      lengths.set(p.id, len);
-      p.longestRoadLen = len;
-      if (!p.departed && len > bestLen) bestLen = len;
-    }
-
-    const departedResolution = resolveDepartedTitleChallenge({
-      players: game.players,
-      ownerId: game.longestRoad.playerId || null,
-      benchmark: game.longestRoad.length || 0,
-      minimum: 5,
-      scoreForPlayer: (player) => lengths.get(player.id) || 0,
-    });
-    if (departedResolution) {
-      const prevOwner = game.longestRoad.playerId;
-      game.longestRoad = { playerId: departedResolution.playerId, length: departedResolution.score };
-      if (departedResolution.surpassed) {
-        pushLog(game, `${playerName(game, departedResolution.playerId)} surpassed the departed holder and claimed Longest Road (${departedResolution.score}).`, 'system', {
-          kind: 'longest_road', from: prevOwner, to: departedResolution.playerId, length: departedResolution.score,
-        });
-      }
-      return;
-    }
-
-    const eligible = bestLen >= 5;
-    const candidates = eligible
-      ? Array.from(lengths.entries()).filter(([pid, l]) => l === bestLen && !playerById(game, pid)?.departed).map(([pid]) => pid)
-      : [];
-
-
-    if (candidates.length === 1) {
-      nextOwner = candidates[0];
-    } else if (candidates.length > 1) {
-      // Tie: existing holder keeps if they're part of the tie, otherwise unclaimed.
-      if (prevOwner && candidates.includes(prevOwner)) nextOwner = prevOwner;
-      else nextOwner = null;
-    } else {
-      nextOwner = null;
-    }
-  }
-
-  // Update holder + log transitions
-  const changed = prevOwner !== nextOwner;
-  game.longestRoad = { playerId: nextOwner, length: bestLen };
-
-  if (changed) {
-    if (prevOwner && nextOwner) {
-      pushLog(game, `${playerName(game, nextOwner)} claimed Longest Road (${bestLen}).`, 'system', { kind: 'longest_road', from: prevOwner, to: nextOwner, length: bestLen });
-    } else if (!prevOwner && nextOwner) {
-      pushLog(game, `${playerName(game, nextOwner)} claimed Longest Road (${bestLen}).`, 'system', { kind: 'longest_road', to: nextOwner, length: bestLen });
-    } else if (prevOwner && !nextOwner) {
-      pushLog(game, `Longest Road is now unclaimed.`, 'system', { kind: 'longest_road', from: prevOwner, length: bestLen });
-    }
-  } else {
-    // Keep length in sync
-    if (game.longestRoad) game.longestRoad.length = bestLen;
-  }
-}
+const {computeVP, computeLongestRoadForPlayer, recomputeLongestRoad, recomputeLargestArmy} =
+  require('./server/scoring').createScoring({playerById, playerName, pushLog});
 
 function persistUserStatsFromGame(room, game, winnerId) {
   if (!room || !game) return;
@@ -4056,1639 +3850,23 @@ function isTileOnBoard(state, tileId) {
   return !!tiles && tileId >= 0 && tileId < tiles.length;
 }
 
-function generateBoardClassicWithSea(geom) {
-  // Classic Catan land (19 tiles) surrounded by a ring of sea tiles.
-  // Assumes geom radius >= 3.
-  const base = geom.tiles || [];
-  const allTiles = base.map(t => ({ ...t, type: 'sea', number: null, robber: false, pirate: false }));
-
-  // Inner 19 tiles are those within axial distance 2.
-  const inner = allTiles.filter(t => axialDist(t.q, t.r) <= 2).map(t => t.id);
-
-  const types = [
-    ...Array(4).fill('forest'),
-    ...Array(4).fill('pasture'),
-    ...Array(4).fill('field'),
-    ...Array(3).fill('hills'),
-    ...Array(3).fill('mountains'),
-    'desert',
-  ];
-  const tokens = [2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12];
-
-  const nbs = geom.tileNeighbors || [];
-
-  function attempt() {
-    const tiles = allTiles.map(t => ({ ...t }));
-    const ttypes = shuffle(types.slice());
-    const ttokens = shuffle(tokens.slice());
-
-    // Assign land types
-    for (let i = 0; i < inner.length; i++) {
-      const id = inner[i];
-      tiles[id].type = ttypes[i];
-    }
-
-    // Assign number tokens
-    let k = 0;
-    for (const id of inner) {
-      if (tiles[id].type === 'desert') {
-        tiles[id].number = null;
-        tiles[id].robber = true;
-      } else {
-        tiles[id].number = ttokens[k++];
-        tiles[id].robber = false;
-      }
-    }
-
-    // 6/8 adjacency only among inner land tiles
-    const innerSet = new Set(inner);
-    for (const id of inner) {
-      const num = tiles[id].number;
-      if (num === 6 || num === 8) {
-        for (const nb of (nbs[id] || [])) {
-          if (!innerSet.has(nb)) continue;
-          const nn = tiles[nb].number;
-          if (nn === 6 || nn === 8) return null;
-        }
-      }
-    }
-
-    return tiles;
-  }
-
-  let tiles = null;
-  for (let i = 0; i < 300 && !tiles; i++) tiles = attempt();
-  if (!tiles) {
-    // fallback without the adjacency constraint
-    tiles = allTiles.map(t => ({ ...t }));
-    const ttypes = shuffle(types.slice());
-    const ttokens = shuffle(tokens.slice());
-    for (let i = 0; i < inner.length; i++) tiles[inner[i]].type = ttypes[i];
-    let k = 0;
-    for (const id of inner) {
-      if (tiles[id].type === 'desert') { tiles[id].number = null; tiles[id].robber = true; }
-      else tiles[id].number = ttokens[k++];
-    }
-  }
-
-  return tiles;
-}
-
-function classic56LandCoords() {
-  // 30-land layout in a 3-4-5-6-5-4-3 silhouette.
-  // Uses axial (q,r) coordinates inside a radius-4 geometry.
-  const coords = [];
-
-  // r = -3..3 with counts 3,4,5,6,5,4,3
-  const rows = [
-    { r: -3, q0: 0, q1: 2 },
-    { r: -2, q0: -1, q1: 2 },
-    { r: -1, q0: -2, q1: 2 },
-    { r:  0, q0: -3, q1: 2 },
-    { r:  1, q0: -3, q1: 1 },
-    { r:  2, q0: -3, q1: 0 },
-    { r:  3, q0: -3, q1: -1 },
-  ];
-
-  for (const row of rows) {
-    for (let q = row.q0; q <= row.q1; q++) coords.push({ q, r: row.r });
-  }
-  return coords;
-}
-
-function classic56AxialsWithSeaRing() {
-  // Build a compact geometry for Classic 5â€“6:
-  // land silhouette + exactly 1-ring of surrounding sea.
-  // (Removes the extra 9 sea tiles that appear when using a full radius-4 hex.)
-  const keySet = new Set();
-
-  function add(q, r) {
-    const k = axialKey(q, r);
-    if (keySet.has(k)) return;
-    keySet.add(k);
-  }
-
-  const land = classic56LandCoords();
-  for (const c of land) add(c.q, c.r);
-
-  // Add one sea ring around land.
-  for (const c of land) {
-    for (const [dq, dr] of HEX_DIRS) add(c.q + dq, c.r + dr);
-  }
-
-  // Convert to a stable axial list (sorted) for deterministic ids.
-  const axials = Array.from(keySet).map(k => {
-    const [q, r] = k.split(',').map(Number);
-    return { q, r };
-  });
-  axials.sort((a, b) => (a.r - b.r) || (a.q - b.q));
-  return axials;
-}
-
-function buildGeometryClassic56() {
-  return buildGeometryFromAxials(classic56AxialsWithSeaRing());
-}
-
-function generateBoardClassic56WithSea(geom) {
-  // Classic 5â€“6 player land (30 tiles) surrounded by sea.
-  // Uses a compact geometry (land + 1-ring sea) when available.
-  const base = geom.tiles || [];
-  const allTiles = base.map(t => ({ ...t, type: 'sea', number: null, robber: false, pirate: false }));
-
-  const idByKey = new Map();
-  for (const t of allTiles) idByKey.set(axialKey(t.q, t.r), t.id);
-
-  const landIds = [];
-  for (const c of classic56LandCoords()) {
-    const id = idByKey.get(axialKey(c.q, c.r));
-    if (id !== undefined) landIds.push(id);
-  }
-
-  // Guard: if geometry mismatch, fall back to classic-with-sea.
-  if (landIds.length !== 30) return generateBoardClassicWithSea(geom);
-  const baseTypes = [
-    ...Array(6).fill('forest'),
-    ...Array(6).fill('pasture'),
-    ...Array(6).fill('field'),
-    ...Array(5).fill('hills'),
-    ...Array(5).fill('mountains'),
-    ...Array(2).fill('desert'),
-    ];
-
-  // 28 number discs (2 deserts have no number)
-  const baseTokens = [
-    2,2,
-    3,3,3,
-    4,4,4,
-    5,5,5,
-    6,6,6,
-    8,8,8,
-    9,9,9,
-    10,10,10,
-    11,11,11,
-    12,12,
-  ];
-
-  const nbs = geom.tileNeighbors || [];
-  const landSet = new Set(landIds);
-
-  function attempt() {
-    const tiles = allTiles.map(t => ({ ...t, robber: false, pirate: false }));
-
-    const ttypes = shuffle(baseTypes.slice());
-
-    // Assign land types
-    for (let i = 0; i < landIds.length; i++) {
-      const id = landIds[i];
-      tiles[id].type = ttypes[i];
-    }
-    // Assign numbers (guarantee: no adjacent red tokens 6/8)
-    let robberPlaced = false;
-    for (const id of landIds) {
-      // reset land numbers
-      if (landSet.has(id)) tiles[id].number = null;
-      if (tiles[id].type === 'desert') {
-        if (!robberPlaced) { tiles[id].robber = true; robberPlaced = true; }
-      }
-    }
-
-    // Ensure robber exists
-    if (!robberPlaced) {
-      const pick = landIds[Math.floor(Math.random() * landIds.length)];
-      tiles[pick].robber = true;
-      tiles[pick].number = null;
-      tiles[pick].type = 'desert';
-      robberPlaced = true;
-    }
-
-    const nonDesert = landIds.filter(id => tiles[id].type !== 'desert');
-
-    // Separate red numbers and others
-    const redNums = shuffle([6,6,6,8,8,8]);
-    const otherPool = baseTokens.filter(n => n !== 6 && n !== 8);
-    const otherNums = shuffle(otherPool.slice());
-    // Pick red positions so that no two 6/8 are adjacent.
-    // On a hex grid, tiles with the same parity of (q + r) are never adjacent.
-    const order = shuffle(nonDesert.slice());
-    const p0 = nonDesert.filter(id => (((tiles[id].q + tiles[id].r) & 1) === 0));
-    const p1 = nonDesert.filter(id => (((tiles[id].q + tiles[id].r) & 1) !== 0));
-    let candidates = [];
-    if (p0.length >= redNums.length && p1.length >= redNums.length) {
-      candidates = (Math.random() < 0.5) ? p0 : p1;
-    } else {
-      candidates = (p0.length >= redNums.length) ? p0 : p1;
-    }
-    if (candidates.length < redNums.length) return null;
-    const redPos = shuffle(candidates.slice()).slice(0, redNums.length);
-    const redSet = new Set(redPos);
-
-    // Place red numbers
-    for (let i = 0; i < redNums.length; i++) tiles[redPos[i]].number = redNums[i];
-
-    // Place remaining numbers
-    let oi = 0;
-    for (const id of order) {
-      if (redSet.has(id)) continue;
-      tiles[id].number = otherNums[oi++];
-    }
-    if (oi !== otherNums.length) return null;
-
-    // 6/8 adjacency constraint on land only
-    for (const id of landIds) {
-      const num = tiles[id].number;
-      if (num !== 6 && num !== 8) continue;
-      for (const nb of (nbs[id] || [])) {
-        if (!landSet.has(nb)) continue;
-        const nn = tiles[nb].number;
-        if (nn === 6 || nn === 8) return null;
-      }
-    }
-    return tiles;
-  }
-
-  let tiles = null;
-  for (let i = 0; i < 8000 && !tiles; i++) tiles = attempt();
-
-  if (!tiles) {
-    // Extremely unlikely; keep trying with new shuffles.
-    for (let i = 0; i < 40000 && !tiles; i++) tiles = attempt();
-  }
-
-  return tiles;
-}
-
-function seafarersBaseAllSea(geom) {
-  const tiles = geom.tiles || [];
-  return tiles.map(t => ({ ...t, type: 'sea', number: null, robber: false, pirate: false }));
-}
-
-function hasAdjacentSixEightForPlacement(geom, localTiles) {
-  const byId = new Map(localTiles.map(t => [t.id, t]));
-  for (const t of localTiles) {
-    if (t.number !== 6 && t.number !== 8) continue;
-    const nbs = geom.tileNeighbors?.[t.id] || [];
-    for (const nid of nbs) {
-      const ot = byId.get(nid);
-      if (!ot) continue;
-      if (ot.number === 6 || ot.number === 8) return true;
-    }
-  }
-  return false;
-}
-
-function hasGoldSixOrEight(localTiles) {
-  return (localTiles || []).some((tile) => tile && tile.type === 'gold' && (tile.number === 6 || tile.number === 8));
-}
-
-function moveSixEightOffGold(localTiles) {
-  const tiles = Array.isArray(localTiles) ? localTiles : [];
-  for (const gold of tiles.filter((tile) => tile && tile.type === 'gold' && (tile.number === 6 || tile.number === 8))) {
-    const replacement = tiles.find((tile) => tile && tile.type !== 'gold' && tile.number != null && tile.number !== 6 && tile.number !== 8);
-    if (!replacement) continue;
-    const previous = replacement.number;
-    replacement.number = gold.number;
-    gold.number = previous;
-  }
-  return !hasGoldSixOrEight(tiles);
-}
-
-// Reserve 6s and 8s for ordinary resource tiles before assigning other numbers.
-// Used by both Cartographer and Scattered Tiles, including manual drafts and
-// the final fallback if the non-adjacent-red-number layout cannot be found.
-function assignCartographerLandNumbers(landTiles, numbersPool) {
-  if (!Array.isArray(landTiles) || landTiles.length !== numbersPool.length) return false;
-  const redNumbers = shuffle(numbersPool.filter((number) => number === 6 || number === 8));
-  const otherNumbers = shuffle(numbersPool.filter((number) => number !== 6 && number !== 8));
-  const ordinaryTiles = shuffle(landTiles.filter((tile) => tile && tile.type !== 'gold'));
-  if (ordinaryTiles.length < redNumbers.length) return false;
-  for (const tile of landTiles) tile.number = null;
-  for (let i = 0; i < redNumbers.length; i++) ordinaryTiles[i].number = redNumbers[i];
-  const remaining = shuffle(landTiles.filter((tile) => tile.number == null));
-  for (let i = 0; i < remaining.length; i++) remaining[i].number = otherNumbers[i];
-  return !hasGoldSixOrEight(landTiles);
-}
-
-function pickLandTileIds(allTiles, landKeys) {
-  const landTileIds = [];
-  for (const t of allTiles) {
-    const key = `${t.q},${t.r}`;
-    if (landKeys.has(key)) landTileIds.push(t.id);
-  }
-  return landTileIds;
-}
-
-function startSeafarersRobberAndPirate(allTiles, preferDesertIds = null, opts = null) {
-  // Robber: prefer a desert if the scenario has one, otherwise any land.
-  const landIds = allTiles.filter(t => t.type !== 'sea').map(t => t.id);
-  const desertIds = preferDesertIds || allTiles.filter(t => t.type === 'desert').map(t => t.id);
-  const robberPool = (desertIds && desertIds.length) ? desertIds : landIds;
-  if (!opts?.skipRobber && robberPool && robberPool.length) {
-    const rid = robberPool[Math.floor(Math.random() * robberPool.length)];
-    allTiles[rid].robber = true;
-  }
-
-  // Pirate: random sea tile.
-  placeRandomPirate(allTiles, {
-    excludeUnrevealedFog: !!opts?.excludeUnrevealedFog,
-  });
-}
-
-function generateBoardSeafarersFourIslands(geom) {
-  // Seafarers scenario: "Four Islands" (embedded within a 1-hex sea border).
-  const allTiles = seafarersBaseAllSea(geom);
-
-  const landKeys = new Set([
-    '0,-3', '2,-3', '3,-3',
-    '-1,-2', '1,-2', '2,-2', '3,-2',
-    '-2,-1', '-1,-1', '1,-1', '2,-1',
-    '0,0',
-    '-3,1', '-2,1', '1,1', '2,1',
-    '-3,2', '-2,2', '-1,2', '1,2',
-    '-3,3', '-2,3', '0,3'
-  ]);
-
-  const landTileIds = pickLandTileIds(allTiles, landKeys);
-
-  const types = shuffle([
-    ...Array(5).fill('forest'),
-    ...Array(5).fill('pasture'),
-    ...Array(5).fill('field'),
-    ...Array(4).fill('hills'),
-    ...Array(4).fill('mountains'),
-  ]);
-
-  const numbers = shuffle([
-    2,
-    3, 3,
-    4, 4, 4,
-    5, 5, 5,
-    6, 6,
-    8, 8,
-    9, 9, 9,
-    10, 10, 10,
-    11, 11, 11,
-    12,
-  ]);
-
-  let placed = null;
-  for (let attempt = 0; attempt < 120; attempt++) {
-    const tt = shuffle(types.slice());
-    const nn = shuffle(numbers.slice());
-    const local = [];
-    for (let i = 0; i < landTileIds.length; i++) {
-      const id = landTileIds[i];
-      local.push({ id, type: tt[i], number: nn[i] });
-    }
-    if (!hasAdjacentSixEightForPlacement(geom, local)) { placed = local; break; }
-  }
-  if (!placed) {
-    const tt = shuffle(types.slice());
-    const nn = shuffle(numbers.slice());
-    placed = landTileIds.map((id, i) => ({ id, type: tt[i], number: nn[i] }));
-  }
-
-  for (const upd of placed) {
-    const t = allTiles[upd.id];
-    if (!t) continue;
-    t.type = upd.type;
-    t.number = upd.number;
-  }
-
-  startSeafarersRobberAndPirate(allTiles);
-  return allTiles;
-}
-
-
-
-function generateBoardSeafarersSixIslands(geom) {
-  // 5â€“6 player Seafarers "Six Islands": layout fixed to SIX_ISLANDS_LAND_KEYS.
-  // Tile types + number discs are randomized each game, with a basic 6/8 adjacency check.
-  const allTiles = seafarersBaseAllSea(geom);
-
-  const idByKey = new Map();
-  for (const t of allTiles) idByKey.set(axialKey(t.q, t.r), t.id);
-
-  const landTileIds = [];
-  for (const key of SIX_ISLANDS_LAND_KEYS) {
-    const id = idByKey.get(key);
-    if (id !== undefined) landTileIds.push(id);
-  }
-
-  // 32 land tiles: 6 hills, 7 forests, 7 pastures, 6 fields, 6 mountains
-  const typesBase = [
-    ...Array(6).fill('hills'),
-    ...Array(7).fill('forest'),
-    ...Array(7).fill('pasture'),
-    ...Array(6).fill('field'),
-    ...Array(6).fill('mountains'),
-  ];
-
-  // 32 number discs (per provided component list)
-  const numbersBase = [
-    2, 2,
-    3, 3, 3,
-    4, 4, 4, 4,
-    5, 5, 5, 5,
-    6, 6, 6, 6,
-    8, 8, 8,
-    9, 9, 9, 9,
-    10, 10, 10, 10,
-    11, 11,
-    12, 12,
-  ];
-
-  let placed = null;
-  for (let attempt = 0; attempt < 600; attempt++) {
-    const tt = shuffle(typesBase.slice());
-    const nn = shuffle(numbersBase.slice());
-    const local = [];
-    for (let i = 0; i < landTileIds.length; i++) {
-      local.push({ id: landTileIds[i], type: tt[i], number: nn[i] });
-    }
-    if (!hasAdjacentSixEightForPlacement(geom, local)) { placed = local; break; }
-  }
-  if (!placed) {
-    const tt = shuffle(typesBase.slice());
-    const nn = shuffle(numbersBase.slice());
-    placed = landTileIds.map((id, i) => ({ id, type: tt[i], number: nn[i] }));
-  }
-
-  for (const upd of placed) {
-    const t = allTiles[upd.id];
-    if (!t) continue;
-    t.type = upd.type;
-    t.number = upd.number;
-  }
-
-  startSeafarersRobberAndPirate(allTiles);
-  return allTiles;
-}
-
-
-
-function generateBoardSeafarersThroughTheDesert(geom) {
-  // Seafarers scenario: "Through the Desert" (exact mask from the provided template PNG).
-  // Board geometry for this scenario is a custom 70-tile shape (see generateThroughTheDesertAxials).
-  const allTiles = seafarersBaseAllSea(geom);
-
-  // Land + desert locations (30 total), matching the attached template.
-  const landKeys = new Set([
-    '0,-3','1,-3','2,-3','4,-3',
-    '-1,-2','0,-2','1,-2','2,-2','4,-2',
-    '-2,-1','-1,-1','0,-1','1,-1','2,-1','4,-1',
-    '-1,0','0,0','1,0',
-    '-3,1','-2,1','-1,1','0,1','2,1','3,1',
-    '-3,2','-2,2','-1,2',
-    '-2,3','0,3','1,3',
-  ]);
-
-  // Fixed desert locations from the template (3 deserts).
-  const desertKeys = new Set([
-    '-1,-1',
-    '0,-2',
-    '1,-3',
-  ]);
-
-  const landTileIds = pickLandTileIds(allTiles, landKeys);
-
-  // 27 resource tiles + 3 deserts = 30 land tiles total.
-  // Resource types are randomized; we will additionally place 2 Gold Fields on the 10 "outer" tiles
-  // (the 3 islands + strip past the desert) per scenario rules.
-  const resourceTypesBase = [
-    ...Array(6).fill('forest'),
-    ...Array(6).fill('pasture'),
-    ...Array(5).fill('field'),
-    ...Array(5).fill('hills'),
-    ...Array(5).fill('mountains'),
-  ];
-
-  // Number discs: 27 total (deserts have no number).
-  // Special rule: the 10 "outer" tiles get their own pool containing each of:
-  // 2,3,4,5,6,8,9,10,11,12 (each exactly once). The remaining 17 resource tiles get the remainder.
-  const numbersBase = [
-    2,
-    3,3,3,
-    4,4,4,
-    5,5,5,
-    6,6,6,
-    8,8,8,
-    9,9,9,
-    10,10,10,
-    11,11,11,
-    12,12,
-  ];
-  const outerNumberPool = [2,3,4,5,6,8,9,10,11,12];
-  const remainderNumberPool = [
-    // After removing one of each in outerNumberPool from numbersBase:
-    3,3,
-    4,4,
-    5,5,
-    6,6,
-    8,8,
-    9,9,
-    10,10,
-    11,11,
-    12,
-  ];
-
-  // Identify the 10 "outer" land tiles as the land keys that are NOT part of the starting island set.
-  // (TTD_START_ISLAND_KEYS includes the pink region plus the 3 fixed deserts.)
-  const outerLandKeys = new Set(
-    Array.from(landKeys).filter(k => !TTD_START_ISLAND_KEYS.has(k))
-  );
-
-  // Convert outer land keys -> tile ids for number/gold placement.
-  const outerTileIds = [];
-  for (const t of allTiles) {
-    const key = `${t.q},${t.r}`;
-    if (outerLandKeys.has(key)) outerTileIds.push(t.id);
-  }
-
-  // Build connected components of the outer tiles so we can ensure the 2 gold tiles do not
-  // start on the same island (component). The "strip past the desert" is treated as a component too.
-  function outerComponents() {
-    const set = new Set(outerTileIds);
-    const seen = new Set();
-    const comps = [];
-    for (const id of outerTileIds) {
-      if (seen.has(id)) continue;
-      const stack = [id];
-      const comp = [];
-      seen.add(id);
-      while (stack.length) {
-        const cur = stack.pop();
-        comp.push(cur);
-        const nbs = geom.tileNeighbors?.[cur] || [];
-        for (const nb of nbs) {
-          if (!set.has(nb) || seen.has(nb)) continue;
-          seen.add(nb);
-          stack.push(nb);
-        }
-      }
-      comps.push(comp);
-    }
-    return comps;
-  }
-
-  let placed = null;
-  for (let attempt = 0; attempt < 420; attempt++) {
-    // Choose 2 distinct components for the 2 gold tiles.
-    const comps = outerComponents();
-    let goldIds = [];
-    if (comps.length >= 2) {
-      const pick = shuffle(comps.slice());
-      const a = pick[0];
-      const b = pick[1];
-      const ga = a[Math.floor(Math.random() * a.length)];
-      const gb = b[Math.floor(Math.random() * b.length)];
-      if (ga !== gb) goldIds = [ga, gb];
-    }
-    if (goldIds.length !== 2) {
-      // Fallback: any 2 distinct outer tiles.
-      const shuffledOuter = shuffle(outerTileIds.slice());
-      goldIds = shuffledOuter.slice(0, 2);
-    }
-
-    const tt = shuffle(resourceTypesBase.slice());
-
-    // Assign number pools.
-    const outerNums = shuffle(outerNumberPool.slice());
-    const remNums = shuffle(remainderNumberPool.slice());
-    const shuffledOuterIds = shuffle(outerTileIds.slice());
-
-    const local = [];
-    let ti = 0;
-    let remNi = 0;
-
-    // Helper: number for a given tile id.
-    const outerNumById = new Map();
-    for (let i = 0; i < shuffledOuterIds.length; i++) {
-      outerNumById.set(shuffledOuterIds[i], outerNums[i]);
-    }
-
-    for (let i = 0; i < landTileIds.length; i++) {
-      const id = landTileIds[i];
-      const t = allTiles[id];
-      const key = t ? `${t.q},${t.r}` : '';
-      if (desertKeys.has(key)) {
-        local.push({ id, type: 'desert', number: null });
-        continue;
-      }
-
-      // Base randomized resource type.
-      let type = tt[ti++];
-
-      // Force gold fields onto the chosen 2 outer tiles.
-      if (goldIds.includes(id)) type = 'gold';
-
-      // Numbers: outer tiles use the dedicated pool; everything else uses remainder pool.
-      const num = outerNumById.has(id) ? outerNumById.get(id) : remNums[remNi++];
-      local.push({ id, type, number: num });
-    }
-
-    if (!hasAdjacentSixEightForPlacement(geom, local)) { placed = local; break; }
-  }
-
-  if (!placed) {
-    // Fallback without adjacency constraint.
-    const comps = outerComponents();
-    let goldIds = [];
-    if (comps.length >= 2) {
-      const pick = shuffle(comps.slice());
-      const ga = pick[0][0];
-      const gb = pick[1][0];
-      if (ga !== gb) goldIds = [ga, gb];
-    }
-    if (goldIds.length !== 2) {
-      const shuffledOuter = shuffle(outerTileIds.slice());
-      goldIds = shuffledOuter.slice(0, 2);
-    }
-
-    const tt = shuffle(resourceTypesBase.slice());
-    const outerNums = shuffle(outerNumberPool.slice());
-    const remNums = shuffle(remainderNumberPool.slice());
-    const shuffledOuterIds = shuffle(outerTileIds.slice());
-    const outerNumById = new Map();
-    for (let i = 0; i < shuffledOuterIds.length; i++) outerNumById.set(shuffledOuterIds[i], outerNums[i]);
-
-    placed = [];
-    let ti = 0;
-    let remNi = 0;
-    for (let i = 0; i < landTileIds.length; i++) {
-      const id = landTileIds[i];
-      const t = allTiles[id];
-      const key = t ? `${t.q},${t.r}` : '';
-      if (desertKeys.has(key)) { placed.push({ id, type: 'desert', number: null }); continue; }
-      let type = tt[ti++];
-      if (goldIds.includes(id)) type = 'gold';
-      const num = outerNumById.has(id) ? outerNumById.get(id) : remNums[remNi++];
-      placed.push({ id, type, number: num });
-    }
-  }
-
-  const desertIds = [];
-  for (const upd of placed) {
-    const t = allTiles[upd.id];
-    if (!t) continue;
-    t.type = upd.type;
-    t.number = upd.number;
-    if (upd.type === 'desert') desertIds.push(upd.id);
-  }
-
-  startSeafarersRobberAndPirate(allTiles, desertIds);
-  return allTiles;
-}
-
-function generateBoardSeafarersThroughTheDesert56(geom) {
-  // Seafarers 5â€“6 scenario: "Through the Desert".
-  // Uses the same 70-hex geometry mask as the base Through-the-Desert board,
-  // but with the 5â€“6 component counts/layout profile from the provided reference map.
-  const allTiles = seafarersBaseAllSea(geom);
-
-  // 43 land tiles total (38 resource + 5 desert).
-  const landKeys = new Set([
-    '0,-3',
-    '1,-3',
-    '2,-3',
-    '4,-3',
-    '5,-3',
-    '6,-3',
-    '7,-3',
-    '-1,-2',
-    '0,-2',
-    '1,-2',
-    '2,-2',
-    '3,-2',
-    '4,-2',
-    '5,-2',
-    '1,-1',
-    '2,-1',
-    '3,-1',
-    '4,-1',
-    '7,-1',
-    '-2,0',
-    '-1,0',
-    '0,0',
-    '1,0',
-    '2,0',
-    '3,0',
-    '4,0',
-    '-3,1',
-    '-2,1',
-    '-1,1',
-    '0,1',
-    '1,1',
-    '2,1',
-    '3,1',
-    '6,1',
-    '-3,2',
-    '-2,2',
-    '4,2',
-    '5,2',
-    '-3,3',
-    '-1,3',
-    '0,3',
-    '2,3',
-    '4,3'
-  ]);
-
-  // 5 fixed desert tiles across the top-center strip.
-  const desertKeys = new Set([
-    '1,-2',
-    '2,-2',
-    '3,-2',
-    '4,-2',
-    '5,-2'
-  ]);
-
-  const landTileIds = pickLandTileIds(allTiles, landKeys);
-
-  // Gold fields are only allowed in the desert-crossing region (red) and on the small islands (green),
-  // never on the main island (purple).
-  const goldAllowedKeys = new Set([...TTD56_RED_KEYS, ...TTD56_ISLAND_KEYS]);
-
-  // Resource counts (38 non-desert): gold 3, and 7 each of the five base resource types.
-  const nonGoldResourceTypesBase = [
-    ...Array(7).fill('hills'),
-    ...Array(7).fill('forest'),
-    ...Array(7).fill('pasture'),
-    ...Array(7).fill('field'),
-    ...Array(7).fill('mountains'),
-  ];
-
-  // Number discs (38): 2/12 x3 each, 3/4/5/6/8/9/10/11 x4 each.
-  const numbersBase = [
-    2,2,2,
-    3,3,3,3,
-    4,4,4,4,
-    5,5,5,5,
-    6,6,6,6,
-    8,8,8,8,
-    9,9,9,9,
-    10,10,10,10,
-    11,11,11,11,
-    12,12,12,
-  ];
-
-  let placed = null;
-  for (let attempt = 0; attempt < 500; attempt++) {
-    const nonGoldTypes = shuffle(nonGoldResourceTypesBase.slice());
-    const nn = shuffle(numbersBase.slice());
-
-    // Pick exactly 3 gold positions from the allowed keys (red + islands).
-    const goldCandidateIds = [];
-    const nonDesertIds = [];
-    for (const id of landTileIds) {
-      const t = allTiles[id];
-      const key = t ? `${t.q},${t.r}` : '';
-      if (!t) continue;
-      if (desertKeys.has(key)) continue;
-      nonDesertIds.push(id);
-      if (goldAllowedKeys.has(key)) goldCandidateIds.push(id);
-    }
-    shuffle(goldCandidateIds);
-    const goldIds = new Set(goldCandidateIds.slice(0, 3));
-    if (goldIds.size < 3) {
-      // Safety fallback (should not happen with the provided template):
-      // fill remaining from any non-desert tiles.
-      const fill = shuffle(nonDesertIds.slice()).slice(0, 3 - goldIds.size);
-      for (const fid of fill) goldIds.add(fid);
-    }
-
-    const local = [];
-    let ti = 0;
-    let ni = 0;
-
-    for (let i = 0; i < landTileIds.length; i++) {
-      const id = landTileIds[i];
-      const t = allTiles[id];
-      const key = t ? `${t.q},${t.r}` : '';
-      if (desertKeys.has(key)) {
-        local.push({ id, type: 'desert', number: null });
-        continue;
-      }
-      if (goldIds.has(id)) {
-        local.push({ id, type: 'gold', number: nn[ni++] });
-      } else {
-        local.push({ id, type: nonGoldTypes[ti++], number: nn[ni++] });
-      }
-    }
-
-    if (!hasAdjacentSixEightForPlacement(geom, local)) { placed = local; break; }
-  }
-
-  if (!placed) {
-    const nonGoldTypes = shuffle(nonGoldResourceTypesBase.slice());
-    const nn = shuffle(numbersBase.slice());
-
-    const goldCandidateIds = [];
-    const nonDesertIds = [];
-    for (const id of landTileIds) {
-      const t = allTiles[id];
-      const key = t ? `${t.q},${t.r}` : '';
-      if (!t) continue;
-      if (desertKeys.has(key)) continue;
-      nonDesertIds.push(id);
-      if (goldAllowedKeys.has(key)) goldCandidateIds.push(id);
-    }
-    shuffle(goldCandidateIds);
-    const goldIds = new Set(goldCandidateIds.slice(0, 3));
-    if (goldIds.size < 3) {
-      const fill = shuffle(nonDesertIds.slice()).slice(0, 3 - goldIds.size);
-      for (const fid of fill) goldIds.add(fid);
-    }
-
-    placed = [];
-    let ti = 0;
-    let ni = 0;
-    for (let i = 0; i < landTileIds.length; i++) {
-      const id = landTileIds[i];
-      const t = allTiles[id];
-      const key = t ? `${t.q},${t.r}` : '';
-      if (desertKeys.has(key)) { placed.push({ id, type: 'desert', number: null }); continue; }
-      if (goldIds.has(id)) {
-        placed.push({ id, type: 'gold', number: nn[ni++] });
-      } else {
-        placed.push({ id, type: nonGoldTypes[ti++], number: nn[ni++] });
-      }
-    }
-  }
-
-  const desertIds = [];
-  for (const upd of placed) {
-    const t = allTiles[upd.id];
-    if (!t) continue;
-    t.type = upd.type;
-    t.number = upd.number;
-    if (upd.type === 'desert') desertIds.push(upd.id);
-  }
-
-  startSeafarersRobberAndPirate(allTiles, desertIds);
-  return allTiles;
-}
-
-
-
-function generateBoardSeafarersFogIsland(geom) {
-  // Build on the Through-the-Desert sized geometry (70 tiles). All sea by default.
-  const tiles = seafarersBaseAllSea(geom);
-
-  // Face-up land: two starting islands (17 land tiles) with a standard 17-token distribution.
-  const startLandIds = pickLandTileIds(tiles, FOG_ISLAND_START_LAND_KEYS);
-  const startIslandAIds = pickLandTileIds(tiles, FOG_ISLAND_START_ISLAND_A_KEYS);
-  const startIslandBIds = pickLandTileIds(tiles, FOG_ISLAND_START_ISLAND_B_KEYS);
-
-  // Face-down fog band: 12 tiles. They begin as sea, but store hidden contents.
-  const fogIds = pickLandTileIds(tiles, FOG_ISLAND_FOG_KEYS);
-
-  // Resource mix for starting islands (17 tiles).
-  const startTypes = [
-    ...Array(3).fill('hills'),
-    ...Array(4).fill('forest'),
-    ...Array(4).fill('pasture'),
-    ...Array(3).fill('field'),
-    ...Array(3).fill('mountains'),
-  ];
-
-  // Numbers for starting islands (17).
-  const startNumbers = [2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,12];
-
-  // Resource mix for fog tiles (12 total): 2 sea, 2 gold, and 8 resource lands.
-  const fogHiddenTypes = [
-    'sea','sea',
-    'gold','gold',
-    'hills','hills',
-    'forest',
-    'pasture',
-    'field','field',
-    'mountains','mountains',
-  ];
-
-  // Numbers for fog *land* tiles only (10 land tiles).
-  const fogLandNumbers = [3,4,5,6,8,9,10,11,11,12];
-
-  // Attempt random placements with a 6/8 adjacency constraint across all land tiles,
-  // plus "2 red tokens per starting island" distribution.
-  for (let attempt = 0; attempt < 2000; attempt++) {
-    // Reset everything
-    for (const t of tiles) {
-      delete t.fog;
-      delete t.revealed;
-      delete t.hiddenType;
-      delete t.hiddenNumber;
-      t.number = null;
-      t.type = 'sea';
-    }
-
-    // Place starting land
-    const stTypes = startTypes.slice();
-    const stNums = startNumbers.slice();
-    shuffle(stTypes);
-    shuffle(stNums);
-    for (let i = 0; i < startLandIds.length; i++) {
-      const tid = startLandIds[i];
-      const t = tiles[tid];
-      t.type = stTypes[i];
-      t.number = stNums[i];
-    }
-
-    // Starting islands constraint: exactly two red numbers (6/8) per starting island.
-    // (Prevents 3+ reds on one island and 0/1 on the other.)
-    let redsA = 0;
-    for (const tid of startIslandAIds) {
-      const n = tiles[tid]?.number;
-      if (n === 6 || n === 8) redsA++;
-    }
-    let redsB = 0;
-    for (const tid of startIslandBIds) {
-      const n = tiles[tid]?.number;
-      if (n === 6 || n === 8) redsB++;
-    }
-    if (redsA !== 2 || redsB !== 2) continue;
-
-    // Place fog hidden contents
-    const fhTypes = fogHiddenTypes.slice();
-    shuffle(fhTypes);
-    const landNums = fogLandNumbers.slice();
-    shuffle(landNums);
-    let landNumIdx = 0;
-
-    for (const tid of fogIds) {
-      const t = tiles[tid];
-      t.fog = true;
-      t.revealed = false;
-      const ht = fhTypes.pop();
-      t.hiddenType = ht;
-      if (ht !== 'sea') {
-        t.hiddenNumber = landNums[landNumIdx++];
-      } else {
-        t.hiddenNumber = null;
-      }
-      // Visible state: sea + no number until revealed.
-      t.type = 'sea';
-      t.number = null;
-    }
-
-    // Validate: no adjacent 6/8 among (visible + hidden) land placements.
-    let ok = true;
-    // Build a temporary view of numbers for adjacency checks.
-    const temp = tiles.map(t => ({
-      id: t.id,
-      type: t.fog && !t.revealed ? (t.hiddenType === 'sea' ? 'sea' : t.hiddenType) : t.type,
-      number: t.fog && !t.revealed ? (t.hiddenType === 'sea' ? null : t.hiddenNumber) : t.number,
-    }));
-
-    for (const t of temp) {
-      if (!t.number) continue;
-      if (t.number !== 6 && t.number !== 8) continue;
-      const adj = geom.tileNeighbors?.[t.id] || [];
-      for (const aid of adj) {
-        const at = temp[aid];
-        if (!at || !at.number) continue;
-        if (at.number === 6 || at.number === 8) { ok = false; break; }
-      }
-      if (!ok) break;
-    }
-    if (!ok) continue;
-
-    // Ensure fog land numbers pool used fully.
-    if (landNumIdx !== fogLandNumbers.length) continue;
-
-    startSeafarersRobberAndPirate(tiles, [], { excludeUnrevealedFog: true, skipRobber: true });
-    return tiles;
-  }
-
-  // Very rare: if we didn't hit a valid placement within the normal attempt budget,
-  // keep searching rather than returning an illegal board.
-  for (let attempt = 0; attempt < 20000; attempt++) {
-    // Reset everything
-    for (const t of tiles) {
-      delete t.fog;
-      delete t.revealed;
-      delete t.hiddenType;
-      delete t.hiddenNumber;
-      t.number = null;
-      t.type = 'sea';
-    }
-
-    // Place starting land
-    const stTypes = startTypes.slice();
-    const stNums = startNumbers.slice();
-    shuffle(stTypes);
-    shuffle(stNums);
-    for (let i = 0; i < startLandIds.length; i++) {
-      const tid = startLandIds[i];
-      const t = tiles[tid];
-      t.type = stTypes[i];
-      t.number = stNums[i];
-    }
-
-    // Starting islands constraint: exactly two red numbers (6/8) per starting island.
-    let redsA = 0;
-    for (const tid of startIslandAIds) {
-      const n = tiles[tid]?.number;
-      if (n === 6 || n === 8) redsA++;
-    }
-    let redsB = 0;
-    for (const tid of startIslandBIds) {
-      const n = tiles[tid]?.number;
-      if (n === 6 || n === 8) redsB++;
-    }
-    if (redsA !== 2 || redsB !== 2) continue;
-
-    // Place fog hidden contents
-    const fhTypes = fogHiddenTypes.slice();
-    shuffle(fhTypes);
-    const landNums = fogLandNumbers.slice();
-    shuffle(landNums);
-    let landNumIdx = 0;
-    for (const tid of fogIds) {
-      const t = tiles[tid];
-      t.fog = true;
-      t.revealed = false;
-      const ht = fhTypes.pop();
-      t.hiddenType = ht;
-      if (ht !== 'sea') t.hiddenNumber = landNums[landNumIdx++];
-      else t.hiddenNumber = null;
-      t.type = 'sea';
-      t.number = null;
-    }
-
-    // Validate: no adjacent 6/8 among (visible + hidden) land placements.
-    let ok = true;
-    const temp = tiles.map(t => ({
-      id: t.id,
-      type: t.fog && !t.revealed ? (t.hiddenType === 'sea' ? 'sea' : t.hiddenType) : t.type,
-      number: t.fog && !t.revealed ? (t.hiddenType === 'sea' ? null : t.hiddenNumber) : t.number,
-    }));
-    for (const tt of temp) {
-      if (!tt.number) continue;
-      if (tt.number !== 6 && tt.number !== 8) continue;
-      const adj = geom.tileNeighbors?.[tt.id] || [];
-      for (const aid of adj) {
-        const at = temp[aid];
-        if (!at || !at.number) continue;
-        if (at.number === 6 || at.number === 8) { ok = false; break; }
-      }
-      if (!ok) break;
-    }
-    if (!ok) continue;
-    if (landNumIdx !== fogLandNumbers.length) continue;
-
-    startSeafarersRobberAndPirate(tiles, [], { excludeUnrevealedFog: true, skipRobber: true });
-    return tiles;
-  }
-
-  // Absolute last resort: return the board as-is.
-  // (This should basically never happen, but avoids a hard crash if the geometry changes.)
-  startSeafarersRobberAndPirate(tiles, [], { excludeUnrevealedFog: true, skipRobber: true });
-  return tiles;
-}
-
-
-function generateBoardSeafarersFogIsland56(geom) {
-  // Seafarers 5â€“6 scenario: "Fog Island".
-  // Uses the Six Islands frame with paired turns, but follows Fog Island exploration/setup rules.
-  const tiles = seafarersBaseAllSea(geom);
-
-  const startLandIds = pickLandTileIds(tiles, FOG_ISLAND_56_START_LAND_KEYS);
-  const startIslandAIds = pickLandTileIds(tiles, FOG_ISLAND_56_START_ISLAND_A_KEYS);
-  const startIslandBIds = pickLandTileIds(tiles, FOG_ISLAND_56_START_ISLAND_B_KEYS);
-  const fogIds = pickLandTileIds(tiles, FOG_ISLAND_56_FOG_KEYS);
-
-  // Face-up (start islands): 24 land tiles.
-  const startTypes = [
-    ...Array(5).fill('hills'),
-    ...Array(5).fill('forest'),
-    ...Array(5).fill('pasture'),
-    ...Array(5).fill('field'),
-    ...Array(4).fill('mountains'),
-  ];
-  const startNumbers = [
-    2,
-    3, 3,
-    4, 4, 4,
-    5, 5,
-    6, 6, 6,
-    8, 8, 8,
-    9, 9, 9,
-    10, 10, 10,
-    11, 11,
-    12, 12,
-  ];
-
-  // Face-down fog: 18 tiles = 3 sea, 3 gold, 11 resources, 1 desert.
-  const fogHiddenTypes = [
-    'sea', 'sea', 'sea',
-    'gold', 'gold', 'gold',
-    'hills', 'hills',
-    'forest', 'forest',
-    'pasture', 'pasture',
-    'field', 'field',
-    'mountains', 'mountains', 'mountains',
-    'desert',
-  ];
-
-  // Number discs for hidden non-sea / non-desert tiles (14 total, including gold).
-  const fogLandNumbers = [2,2,3,3,4,5,5,6,8,9,10,11,11,12];
-
-  for (let attempt = 0; attempt < 4000; attempt++) {
-    for (const t of tiles) {
-      delete t.fog;
-      delete t.revealed;
-      delete t.hiddenType;
-      delete t.hiddenNumber;
-      t.number = null;
-      t.type = 'sea';
-    }
-
-    const stTypes = shuffle(startTypes.slice());
-    const stNums = shuffle(startNumbers.slice());
-    for (let i = 0; i < startLandIds.length; i++) {
-      const t = tiles[startLandIds[i]];
-      t.type = stTypes[i];
-      t.number = stNums[i];
-    }
-
-    // Keep starting islands balanced with red numbers.
-    let redsA = 0;
-    for (const tid of startIslandAIds) {
-      const n = tiles[tid]?.number;
-      if (n === 6 || n === 8) redsA++;
-    }
-    let redsB = 0;
-    for (const tid of startIslandBIds) {
-      const n = tiles[tid]?.number;
-      if (n === 6 || n === 8) redsB++;
-    }
-    if (redsA !== 3 || redsB !== 3) continue;
-
-    const fhTypes = shuffle(fogHiddenTypes.slice());
-    const landNums = shuffle(fogLandNumbers.slice());
-    let landNumIdx = 0;
-
-    for (const tid of fogIds) {
-      const t = tiles[tid];
-      t.fog = true;
-      t.revealed = false;
-      const ht = fhTypes.pop();
-      t.hiddenType = ht;
-      if (ht !== 'sea' && ht !== 'desert') t.hiddenNumber = landNums[landNumIdx++];
-      else t.hiddenNumber = null;
-      t.type = 'sea';
-      t.number = null;
-    }
-
-    const temp = tiles.map(t => ({
-      id: t.id,
-      type: t.fog && !t.revealed ? (t.hiddenType === 'sea' ? 'sea' : t.hiddenType) : t.type,
-      number: t.fog && !t.revealed
-        ? ((t.hiddenType === 'sea' || t.hiddenType === 'desert') ? null : t.hiddenNumber)
-        : t.number,
-    }));
-
-    let ok = true;
-    for (const tt of temp) {
-      if (tt.number !== 6 && tt.number !== 8) continue;
-      const adj = geom.tileNeighbors?.[tt.id] || [];
-      for (const aid of adj) {
-        const at = temp[aid];
-        if (!at || (at.number !== 6 && at.number !== 8)) continue;
-        ok = false;
-        break;
-      }
-      if (!ok) break;
-    }
-    if (!ok) continue;
-    if (landNumIdx !== fogLandNumbers.length) continue;
-
-    startSeafarersRobberAndPirate(tiles, [], { excludeUnrevealedFog: true });
-    return tiles;
-  }
-
-  startSeafarersRobberAndPirate(tiles, [], { excludeUnrevealedFog: true });
-  return tiles;
-}
-
-
-function generateBoardSeafarersHeadingForNewShores(geom) {
-  // Seafarers scenario: "Heading for New Shores"
-  // Resources and number discs are randomized but must respect the official counts for this scenario.
-  // Board geometry for this scenario is a custom 70-tile shape (see generateThroughTheDesertAxials).
-  const allTiles = seafarersBaseAllSea(geom);
-
-  // Land mask from the provided template.
-  const landKeys = HFNS_LAND_KEYS;
-  const desertKeys = new Set(['-1,1']); // fixed desert location from template
-
-  const landTileIds = pickLandTileIds(allTiles, landKeys);
-
-  // Apply deserts first (desert has no number).
-  const desertIds = [];
-  for (const t of allTiles) {
-    const key = `${t.q},${t.r}`;
-    if (!landKeys.has(key)) continue;
-    if (desertKeys.has(key)) {
-      t.type = 'desert';
-      t.number = null;
-      desertIds.push(t.id);
-    }
-  }
-
-  // Non-desert land tiles: 27 total (numbers list below has 27 entries).
-  const nonDesertLandIds = landTileIds.filter(id => (allTiles[id]?.type || '') !== 'desert');
-
-  // Heading for New Shores: Gold Fields should only spawn on the three outer islands
-  // (i.e., not on the main starting island).
-  const outerNonDesertLandIds = nonDesertLandIds.filter(id => {
-    const t = allTiles[id];
-    if (!t) return false;
-    const key = `${t.q},${t.r}`;
-    return !HFNS_MAIN_ISLAND_KEYS.has(key);
-  });
-
-  // Heading for New Shores: The three outer islands have their own number-disc pool.
-  // The outer islands contain 9 land tiles. They should use unique numbers from:
-  // 2,3,4,5,6,8,9,10,11,12 â€” but since there are 9 tiles, we include either 2 or 12 (50/50).
-  // The remaining number discs are used for the main island.
-  const mainNonDesertLandIds = nonDesertLandIds.filter(id => {
-    const t = allTiles[id];
-    if (!t) return false;
-    const key = `${t.q},${t.r}`;
-    return HFNS_MAIN_ISLAND_KEYS.has(key);
-  });
-
-  // Official resource counts: 5 each of the 5 standard resources, 2 Gold Fields, 1 Desert.
-  const baseResourceTypes = [
-    ...Array(5).fill('hills'),
-    ...Array(5).fill('forest'),
-    ...Array(5).fill('pasture'),
-    ...Array(5).fill('field'),
-    ...Array(5).fill('mountains'),
-  ];
-  const GOLD_COUNT = 2;
-
-  // Official number disc counts (27 total; desert has none):
-  // 2Ã—2, 3Ã—3, 4Ã—3, 5Ã—3, 6Ã—3, 8Ã—3, 9Ã—3, 10Ã—3, 11Ã—3, 12Ã—1
-  const numbers = [
-    2,2,
-    3,3,3,
-    4,4,4,
-    5,5,5,
-    6,6,6,
-    8,8,8,
-    9,9,9,
-    10,10,10,
-    11,11,11,
-    12,
-  ];
-
-  function buildHfnsOuterIslandNumberPool() {
-    // Always include these 8 numbers, plus either 2 or 12.
-    const base = [3,4,5,6,8,9,10,11];
-    const pick = (Math.random() < 0.5) ? 2 : 12;
-    return base.concat([pick]); // length 9
-  }
-
-  function buildMainIslandNumberPool(globalNumbers, islandNumbers) {
-    // Remove one copy of each island number from the global pool.
-    const pool = globalNumbers.slice();
-    for (const n of islandNumbers) {
-      const idx = pool.indexOf(n);
-      if (idx >= 0) pool.splice(idx, 1);
-    }
-    return pool;
-  }
-
-  // Place types/numbers with the standard constraint: 6 and 8 may not be adjacent.
-  let placed = null;
-  for (let attempt = 0; attempt < 420; attempt++) {
-    // Build number pools (outer islands vs main island) for this attempt.
-    const islandNumbers = buildHfnsOuterIslandNumberPool();
-    const mainNumbers = buildMainIslandNumberPool(numbers, islandNumbers);
-
-    // Safety: if geometry changes and counts mismatch, fall back to the classic shuffle.
-    const useSplitPools = (outerNonDesertLandIds.length === 9 && mainNonDesertLandIds.length === 18 && islandNumbers.length === 9 && mainNumbers.length === 18);
-
-    // Pick gold locations only from the outer islands.
-    const goldPool = outerNonDesertLandIds.length >= GOLD_COUNT
-      ? outerNonDesertLandIds.slice()
-      : nonDesertLandIds.slice();
-    shuffle(goldPool);
-    const goldIds = new Set(goldPool.slice(0, GOLD_COUNT));
-
-    const tt = shuffle(baseResourceTypes.slice());
-
-    const local = [];
-    let typeIdx = 0;
-
-    if (useSplitPools) {
-      const islandNums = shuffle(islandNumbers.slice());
-      const mainNums = shuffle(mainNumbers.slice());
-      let iIdx = 0;
-      let mIdx = 0;
-
-      // Assign outer island tiles first.
-      for (const id of outerNonDesertLandIds) {
-        const type = goldIds.has(id) ? 'gold' : tt[typeIdx++];
-        local.push({ id, type, number: islandNums[iIdx++] });
-      }
-      // Assign main island tiles with the remaining number discs.
-      for (const id of mainNonDesertLandIds) {
-        const type = goldIds.has(id) ? 'gold' : tt[typeIdx++];
-        local.push({ id, type, number: mainNums[mIdx++] });
-      }
-    } else {
-      // Fallback to classic shuffle for robustness.
-      const nn = shuffle(numbers.slice());
-      for (let i = 0; i < nonDesertLandIds.length; i++) {
-        const id = nonDesertLandIds[i];
-        const type = goldIds.has(id) ? 'gold' : tt[typeIdx++];
-        local.push({ id, type, number: nn[i] });
-      }
-    }
-
-    if (!hasAdjacentSixEightForPlacement(geom, local)) { placed = local; break; }
-  }
-  if (!placed) {
-    // Fallback (should be extremely rare): accept the last random assignment.
-    const islandNumbers = buildHfnsOuterIslandNumberPool();
-    const mainNumbers = buildMainIslandNumberPool(numbers, islandNumbers);
-    const useSplitPools = (outerNonDesertLandIds.length === 9 && mainNonDesertLandIds.length === 18 && islandNumbers.length === 9 && mainNumbers.length === 18);
-
-    const goldPool = outerNonDesertLandIds.length >= GOLD_COUNT
-      ? outerNonDesertLandIds.slice()
-      : nonDesertLandIds.slice();
-    shuffle(goldPool);
-    const goldIds = new Set(goldPool.slice(0, GOLD_COUNT));
-
-    const tt = shuffle(baseResourceTypes.slice());
-
-    let typeIdx = 0;
-    if (useSplitPools) {
-      const islandNums = shuffle(islandNumbers.slice());
-      const mainNums = shuffle(mainNumbers.slice());
-      let iIdx = 0;
-      let mIdx = 0;
-      placed = [];
-      for (const id of outerNonDesertLandIds) {
-        placed.push({
-          id,
-          type: goldIds.has(id) ? 'gold' : tt[typeIdx++],
-          number: islandNums[iIdx++]
-        });
-      }
-      for (const id of mainNonDesertLandIds) {
-        placed.push({
-          id,
-          type: goldIds.has(id) ? 'gold' : tt[typeIdx++],
-          number: mainNums[mIdx++]
-        });
-      }
-    } else {
-      const nn = shuffle(numbers.slice());
-      placed = nonDesertLandIds.map((id, i) => ({
-        id,
-        type: goldIds.has(id) ? 'gold' : tt[typeIdx++],
-        number: nn[i]
-      }));
-    }
-  }
-
-  // Commit placements.
-  for (const upd of placed) {
-    const t = allTiles[upd.id];
-    if (!t) continue;
-    t.type = upd.type;
-    t.number = upd.number;
-  }
-
-  startSeafarersRobberAndPirate(allTiles, desertIds);
-  return allTiles;
-}
-
-function generateBoardSeafarersCartographer4(geom) {
-  // "Cartographer" (4-player custom Seafarers): 44 total hexes, players would draft/place tiles.
-  // This implementation generates the final randomized board using the exact component counts.
-  const allTiles = (geom?.tiles || []).map(t => ({ ...t, type: 'sea', number: null, robber: false, pirate: false }));
-
-  const typePool = [
-    ...Array(20).fill('sea'),
-    ...Array(4).fill('gold'),
-    ...Array(4).fill('hills'),
-    ...Array(4).fill('forest'),
-    ...Array(4).fill('pasture'),
-    ...Array(4).fill('field'),
-    ...Array(4).fill('mountains'),
-  ];
-
-  const numbersPool = [
-    2,
-    3, 3,
-    4, 4, 4,
-    5, 5, 5,
-    6, 6, 6,
-    8, 8, 8,
-    9, 9, 9,
-    10, 10, 10,
-    11, 11,
-    12,
-  ];
-
-  let placed = null;
-  for (let attempt = 0; attempt < 2000; attempt++) {
-    const types = shuffle(typePool.slice());
-    const local = allTiles.map((t, i) => ({ id: t.id, type: types[i], number: null }));
-    const landLocal = local.filter(x => x.type !== 'sea');
-    if (!assignCartographerLandNumbers(landLocal, numbersPool)) continue;
-    if (!hasAdjacentSixEightForPlacement(geom, landLocal) && !hasGoldSixOrEight(landLocal)) { placed = local; break; }
-  }
-  if (!placed) {
-    const types = shuffle(typePool.slice());
-    placed = allTiles.map((t, i) => ({ id: t.id, type: types[i], number: null }));
-    const landLocal = placed.filter(x => x.type !== 'sea');
-    if (!assignCartographerLandNumbers(landLocal, numbersPool)) throw new Error('Could not assign Cartographer numbers without putting 6 or 8 on gold.');
-    moveSixEightOffGold(landLocal);
-  }
-
-  for (const upd of placed) {
-    const t = allTiles[upd.id];
-    if (!t) continue;
-    t.type = upd.type;
-    t.number = upd.number;
-    t.robber = false;
-    t.pirate = false;
-  }
-
-  // Robber starts on the 12 token (already random due to number shuffle).
-  const twelveIds = allTiles.filter(t => t.type !== 'sea' && t.number === 12).map(t => t.id);
-  if (twelveIds.length) {
-    const rid = twelveIds[Math.floor(Math.random() * twelveIds.length)];
-    if (allTiles[rid]) allTiles[rid].robber = true;
-  } else {
-    startSeafarersRobberAndPirate(allTiles, []);
-    return allTiles;
-  }
-
-  const seaIds = allTiles.filter(t => t.type === 'sea').map(t => t.id);
-  if (seaIds.length) {
-    const pid = seaIds[Math.floor(Math.random() * seaIds.length)];
-    if (allTiles[pid]) allTiles[pid].pirate = true;
-  }
-
-  return allTiles;
-}
-
-
-function cartographer4DraftDefaultInventory(seatIndex, playerCount) {
-  const inventory = {
-    sea: 5,
-    gold: 1,
-    hills: 1,
-    forest: 1,
-    pasture: 1,
-    field: 1,
-    mountains: 1,
-  };
-  if (playerCount !== 2 && playerCount !== 3) return inventory;
-  // Keep the four-seat tile pool and deal it in draft order so each seat
-  // has exactly as many tiles as it will place on the 44-tile board.
-  let offset = 0;
-  for (const [kind, tilesPerSeat] of Object.entries(inventory)) {
-    const total = tilesPerSeat * 4;
-    const first = (seatIndex - offset + playerCount) % playerCount;
-    inventory[kind] = Math.floor((total + playerCount - 1 - first) / playerCount);
-    offset = (offset + total) % playerCount;
-  }
-  return inventory;
-}
-
-function cartographer56NumbersPoolForPlayerCount(playerCount) {
-  const pc = Math.max(5, Math.min(6, Math.floor(Number(playerCount || 6))));
-  if (pc <= 5) {
-    return [
-      2, 2,
-      3, 3, 3,
-      4, 4, 4,
-      5, 5, 5,
-      6, 6, 6, 6,
-      8, 8, 8, 8,
-      9, 9, 9,
-      10, 10, 10,
-      11, 11, 11,
-      12, 12,
-    ];
-  }
-  return [
-    2, 2,
-    3, 3, 3,
-    4, 4, 4, 4,
-    5, 5, 5, 5,
-    6, 6, 6, 6, 6,
-    8, 8, 8, 8, 8,
-    9, 9, 9, 9,
-    10, 10, 10, 10,
-    11, 11, 11,
-    12, 12,
-  ];
-}
-
-function generateBoardSeafarersCartographer56(geom, playerCount = 6) {
-  const allTiles = seafarersBaseAllSea(geom);
-  const pc = Math.max(5, Math.min(6, Math.floor(Number(playerCount || 6))));
-  const typePool = [];
-  if (pc <= 5) {
-    for (let i = 0; i < 30; i++) typePool.push('sea');
-    for (let i = 0; i < 5; i++) typePool.push('desert');
-    for (let i = 0; i < 5; i++) typePool.push('gold');
-    for (let i = 0; i < 5; i++) typePool.push('hills', 'forest', 'pasture', 'field', 'mountains');
-  } else {
-    for (let i = 0; i < 29; i++) typePool.push('sea');
-    for (let i = 0; i < 6; i++) typePool.push('gold');
-    for (let i = 0; i < 6; i++) typePool.push('hills', 'forest', 'pasture', 'field', 'mountains');
-  }
-  const numbersPool = cartographer56NumbersPoolForPlayerCount(pc);
-
-  let placed = null;
-  for (let attempt = 0; attempt < 2000; attempt++) {
-    const types = shuffle(typePool.slice());
-    const local = allTiles.map((t, i) => ({ id: t.id, type: types[i], number: null }));
-    const landLocal = local.filter(x => x.type !== 'sea' && x.type !== 'desert');
-    if (landLocal.length !== numbersPool.length) continue;
-    if (!assignCartographerLandNumbers(landLocal, numbersPool)) continue;
-    if (!hasAdjacentSixEightForPlacement(geom, landLocal) && !hasGoldSixOrEight(landLocal)) { placed = local; break; }
-  }
-  if (!placed) {
-    const types = shuffle(typePool.slice());
-    placed = allTiles.map((t, i) => ({ id: t.id, type: types[i], number: null }));
-    const landLocal = placed.filter(x => x.type !== 'sea' && x.type !== 'desert');
-    if (!assignCartographerLandNumbers(landLocal, numbersPool)) throw new Error('Could not assign Scattered Tiles numbers without putting 6 or 8 on gold.');
-    moveSixEightOffGold(landLocal);
-  }
-
-  for (const upd of placed) {
-    const t = allTiles[upd.id];
-    if (!t) continue;
-    t.type = upd.type;
-    t.number = upd.number;
-    t.robber = false;
-    t.pirate = false;
-  }
-
-  if (pc <= 5) {
-    const desertIds = allTiles.filter(t => t.type === 'desert').map(t => t.id);
-    if (desertIds.length) {
-      const rid = desertIds[Math.floor(Math.random() * desertIds.length)];
-      if (allTiles[rid]) allTiles[rid].robber = true;
-    } else {
-      startSeafarersRobberAndPirate(allTiles, []);
-      return allTiles;
-    }
-  } else {
-    const twelveIds = allTiles.filter(t => t.type !== 'sea' && t.type !== 'desert' && t.number === 12).map(t => t.id);
-    if (twelveIds.length) {
-      const rid = twelveIds[Math.floor(Math.random() * twelveIds.length)];
-      if (allTiles[rid]) allTiles[rid].robber = true;
-    } else {
-      startSeafarersRobberAndPirate(allTiles, []);
-      return allTiles;
-    }
-  }
-
-  const seaIds = allTiles.filter(t => t.type === 'sea').map(t => t.id);
-  if (seaIds.length) {
-    const pid = seaIds[Math.floor(Math.random() * seaIds.length)];
-    if (allTiles[pid]) allTiles[pid].pirate = true;
-  }
-
-  return allTiles;
-}
-
-function cartographer56DraftDefaultInventoryForSeatIndex(seatIndex, playerCount) {
-  const pc = Math.max(5, Math.min(6, Math.floor(Number(playerCount || 6))));
-  const idx = Math.max(0, Math.floor(Number(seatIndex || 0)));
-  if (pc <= 5) {
-    return {
-      sea: 6,
-      gold: 1,
-      desert: 1,
-      hills: 1,
-      forest: 1,
-      pasture: 1,
-      field: 1,
-      mountains: 1,
-    };
-  }
-  return {
-    sea: (idx === 5 ? 4 : 5),
-    gold: 1,
-    hills: 1,
-    forest: 1,
-    pasture: 1,
-    field: 1,
-    mountains: 1,
-  };
-}
+const {
+  hasAdjacentSixEightForPlacement, startSeafarersRobberAndPirate, cartographer56DraftDefaultInventoryForSeatIndex,
+  cartographer4DraftDefaultInventory, cartographer56NumbersPoolForPlayerCount, assignCartographerLandNumbers,
+  hasGoldSixOrEight, moveSixEightOffGold, seafarersBaseAllSea,
+  generateBoardSeafarersThroughTheDesert, generateBoardSeafarersThroughTheDesert56, generateBoardSeafarersFogIsland,
+  generateBoardSeafarersFogIsland56, generateBoardSeafarersHeadingForNewShores, generateBoardSeafarersCartographer4,
+  generateBoardSeafarersCartographer56, generateBoardSeafarersSixIslands, generateBoardSeafarersFourIslands,
+  buildGeometryClassic56, generateBoardClassic56WithSea, generateBoardClassicWithSea,
+} = require('./server/scenarios').createScenarios({
+  axialDist, shuffle, axialKey,
+  HEX_DIRS, buildGeometryFromAxials, placeRandomPirate,
+  SIX_ISLANDS_LAND_KEYS, TTD_START_ISLAND_KEYS, TTD56_RED_KEYS,
+  TTD56_ISLAND_KEYS, FOG_ISLAND_START_LAND_KEYS, FOG_ISLAND_START_ISLAND_A_KEYS,
+  FOG_ISLAND_START_ISLAND_B_KEYS, FOG_ISLAND_FOG_KEYS, FOG_ISLAND_56_START_LAND_KEYS,
+  FOG_ISLAND_56_START_ISLAND_A_KEYS, FOG_ISLAND_56_START_ISLAND_B_KEYS, FOG_ISLAND_56_FOG_KEYS,
+  HFNS_LAND_KEYS, HFNS_MAIN_ISLAND_KEYS,
+});
 
 function cartographerDraftDefaultInventoryForPlayer(game, playerId) {
   const scen = seafarersScenarioKey(game);
@@ -5842,7 +4020,7 @@ function finishCartographer4ManualDraft(room, game) {
   pushLog(game, 'Cartographer draft complete. Numbers, robber, pirate, and ports were randomized.', 'system');
 }
 
-// 7â€“8 map editor geometry is defined by the creator's axial tile coordinates,
+// 7–8 map editor geometry is defined by the creator's axial tile coordinates,
 // not by a preset frame. Storage remains finite to protect the game server.
 const CUSTOM_78_MAX_TILES = 1024;
 const CUSTOM_78_MAX_COORD = 100000;
@@ -5936,7 +4114,7 @@ function generateBoardSeafarers(geom, scenario = 'four_islands', opts = null) {
 function defaultPortKinds(portCount) {
   const n = Math.max(0, Math.floor(Number(portCount || 0)));
   if (n === 11) {
-    // Classic 5â€“6 uses 11 ports: 6 generic (3:1) and 5 resource-specific (2:1).
+    // Classic 5–6 uses 11 ports: 6 generic (3:1) and 5 resource-specific (2:1).
     return [
       'generic','generic','generic','generic','generic','generic',
       'brick','lumber','wool','grain','ore',
@@ -5951,7 +4129,7 @@ function defaultPortKinds(portCount) {
 
 // Classic-style ports: each port covers 2 adjacent coastal nodes (a single coastline edge).
 function generatePorts(geom, portCount = 9, opts = null) {
-  // Ports (Harbors): default 9. Some scenarios may override (e.g., classic 5â€“6 uses 11).
+  // Ports (Harbors): default 9. Some scenarios may override (e.g., classic 5–6 uses 11).
   // Shoreline includes both land/sea coastline edges and outer board edges that border land.
   const tiles = geom.tiles || [];
 
@@ -6220,7 +4398,7 @@ function generatePortsSeafarers(geom, scenario = 'four_islands') {
   const s = String(scenario || 'four_islands').toLowerCase().replace(/-/g,'_');
   const count = (isCartographer4ScenarioKey(s)) ? 11 : (isSeafarers56Scenario(s) ? 11 : 9);
 
-  // Six Islands (5â€“6): enforce 2 ports per island except the top-center island (1 port).
+  // Six Islands (5–6): enforce 2 ports per island except the top-center island (1 port).
   if (s === 'six_islands') {
     const ports = generatePortsSeafarersSixIslandsBalanced(geom, count);
     if (ports && ports.length === count) return ports;
@@ -6317,7 +4495,7 @@ function newEmptyGame(room) {
     id: crypto.randomUUID(),
     createdAt: now(),
     phase: 'lobby', // lobby | setup1-settlement | setup1-road | setup2-settlement | setup2-road | main-await-roll | main-actions | robber-move | game-over
-    message: 'Waiting in lobbyâ€¦',
+    message: 'Waiting in lobby…',
     roomCode: room.code,
     hostId: room.ranked ? null : room.hostId,
     ranked: !!room.ranked,
@@ -6604,9 +4782,9 @@ function startGame(room) {
   game.chat = room.chat || [];
 
   const explorationStatus = (game.rules?.mapMode === 'seafarers')
-    ? ` â€¢ Exploration VP: ${seafarersExplorationPointsEnabled(game.rules) ? 'on' : 'off'}`
+    ? ` • Exploration VP: ${seafarersExplorationPointsEnabled(game.rules) ? 'on' : 'off'}`
     : '';
-  pushLog(game, `Game started. Win: ${game.rules.victoryPointsToWin} VP â€¢ Discard limit: ${game.rules.discardLimit}${explorationStatus}.`, 'system');
+  pushLog(game, `Game started. Win: ${game.rules.victoryPointsToWin} VP • Discard limit: ${game.rules.discardLimit}${explorationStatus}.`, 'system');
 
   // Public games randomize order. Benchmark seats are already in start order.
   const order = room.players.map(p => p.id);
@@ -6676,7 +4854,7 @@ function startGame(room) {
       if (scen !== 'heading_for_new_shores_56') game.geom.tiles = generateBoardSeafarers(game.geom, scen, { playerCount: game.players.length });
       if (scen !== 'heading_for_new_shores_56') game.geom.ports = isTestBuilderScenarioKey(scen) ? [] : generatePortsSeafarers(game.geom, scen);
     } else if ((mm === 'classic56') || (mm === 'seafarers' && isSeafarers56Scenario(String(game?.rules?.seafarersScenario || 'four_islands').toLowerCase().replace(/-/g,'_')))) {
-      // Classic 5â€“6 Player: larger landmass + 11 ports.
+      // Classic 5–6 Player: larger landmass + 11 ports.
       game.geom = buildGeometryClassic56();
       game.geom.tiles = customMapEnabled(game.rules) ? generateBoardSeafarersTestBuilder(game.geom) : generateBoardClassic56WithSea(game.geom);
       game.geom.ports = customMapEnabled(game.rules) ? [] : generatePorts(game.geom, 11);
@@ -6819,7 +4997,7 @@ function advanceSetup(game) {
       game.currentPlayerId = order[0];
       game.phase = 'main-await-roll';
       game.message = `${playerName(game, game.currentPlayerId)}: Roll the dice.`;
-      // Initialize paired turn tracking for Classic 5â€“6 and Seafarers (Six Islands).
+      // Initialize paired turn tracking for Classic 5–6 and Seafarers (Six Islands).
       {
         const rawMM = String(game?.rules?.mapMode || 'classic').toLowerCase();
         const mm = (rawMM === 'classic56' || rawMM === 'classic_5_6' || rawMM === 'classic-5-6' || rawMM === 'classic5_6' || rawMM === 'classic5-6')
@@ -6852,22 +5030,6 @@ function distributeResources(game, roll) {
   // Returns a per-player gain map so the client can render a rich "production" log row.
   // Gold fields are handled as player choice prompts (one popup per player with all picks).
   ensureBank(game);
-
-  const native = NATIVE_RULES?.rollProduction(game, roll, bankMaxForGame(game));
-  if (native) {
-    for (const player of game.players) {
-      const delta = native.gains[player.id];
-      if (delta) {
-        for (const kind of RESOURCE_KINDS) if (delta[kind]) grant(player.resources, kind, delta[kind]);
-        recordResourceDelta(game, player.id, delta, 'production');
-      }
-      const losses = native.blocked[player.id];
-      if (losses) recordBlockedProduction(game, player.id, losses);
-    }
-    queueGoldProduction(game, roll, native.goldPending);
-    game._nativeProductionCalls = (game._nativeProductionCalls || 0) + 1;
-    return native.gains;
-  }
 
   const gains = {}; // { [playerId]: { brick,lumber,wool,grain,ore } }
   const goldPending = {}; // { [playerId]: { amount, tileIds:Set } }
@@ -7827,11 +5989,7 @@ if (ttdFarSideBonus) {
       broadcastSfx(room, 'robber_pirate');
       p.army = (p.army || 0) + 1;
       consumeDevelopmentCard(p, cardId);
-      const nativeArmy = NATIVE_RULES?.largestArmy(game, playerId);
-      if (nativeArmy) {
-        game.largestArmy = nativeArmy;
-        game._nativeArmyCalls = (game._nativeArmyCalls || 0) + 1;
-      } else if (p.army >= 3) {
+      if (p.army >= 3) {
         if (!game.largestArmy || !game.largestArmy.playerId || p.army > (game.largestArmy.size || 0)) {
           game.largestArmy = { playerId, size: p.army };
         }
@@ -8407,13 +6565,7 @@ if (kind === 'pirate_steal') {
     const available = validateBankTradeAvailability(plan, p.resources, game.bank, RESOURCE_KINDS);
     if (!available.ok) return available;
 
-    if (NATIVE_RULES) {
-      if (!NATIVE_RULES.applyBankTrade(game.bank, p.resources, plan, bankMaxForGame(game))) {
-        throw new Error('Native rules rejected an available bank trade');
-      }
-      recordResourceDelta(game, playerId, plan.take, 'trade', 'fromBank');
-      if (!room._dryRun) game._nativeBankTradeCalls = (game._nativeBankTradeCalls || 0) + 1;
-    } else {
+    {
       // Apply the validated basket atomically. Each offered resource uses its own
       // port rate, so one action can combine (for example) a 2:1 grain trade and
       // a 4:1 wool trade without weakening either inventory check.
@@ -8467,7 +6619,7 @@ if (kind === 'pirate_steal') {
     if (game.phase !== 'main-actions') return { ok: false, error: 'You can only trade after rolling.' };
     if (!isPlayersTurn(game, playerId)) return { ok: false, error: 'Not your turn.' };
 
-    // Classic 5â€“6 paired player rule: Player 2 may not trade with other players.
+    // Classic 5–6 paired player rule: Player 2 may not trade with other players.
     {
       const rawMM = String(game?.rules?.mapMode || 'classic').toLowerCase();
       const mm = (rawMM === 'classic56' || rawMM === 'classic_5_6' || rawMM === 'classic-5-6' || rawMM === 'classic5_6' || rawMM === 'classic5-6')
@@ -8796,7 +6948,7 @@ if (kind === 'pirate_steal') {
     recordTurnEnd(game, playerId);
     recordNeuralAiTrainingSnapshot(game);
 
-    // Classic 5â€“6 paired player turn system.
+    // Classic 5–6 paired player turn system.
     {
       const rawMM = String(game?.rules?.mapMode || 'classic').toLowerCase();
       const mm = (rawMM === 'classic56' || rawMM === 'classic_5_6' || rawMM === 'classic-5-6' || rawMM === 'classic5_6' || rawMM === 'classic5-6')
@@ -8812,7 +6964,7 @@ if (kind === 'pirate_steal') {
           const p1Id = playerId;
           let p1Idx = game.turnOrder.indexOf(p1Id);
         if (p1Idx < 0) p1Idx = (game.paired && Number.isFinite(game.paired.p1Idx)) ? game.paired.p1Idx : 0;
-          // Paired Players Turn Rule (official CATAN 5â€“6): Catanian 2 is always the third player to the left.
+          // Paired Players Turn Rule (official CATAN 5–6): Catanian 2 is always the third player to the left.
         const offset = 3;
         const p2Idx = (p1Idx + offset) % n;
         const p2Id = game.turnOrder[p2Idx];
@@ -9050,63 +7202,6 @@ function gameUsesPairedTurns(game) {
     ? 'classic56'
     : (rawMM === 'seafarers' ? 'seafarers' : 'classic');
   return (mm === 'classic56') || is78Rules(game?.rules) || (mm === 'seafarers' && isSeafarers56Scenario(String(game?.rules?.seafarersScenario || 'four_islands').toLowerCase().replace(/-/g,'_')));
-}
-
-function recomputeLargestArmy(game) {
-  if (!game) return;
-  if (!game.largestArmy) game.largestArmy = { playerId: null, size: 0 };
-  const native = NATIVE_RULES?.largestArmy(game);
-  if (native) {
-    const previous = game.largestArmy.playerId;
-    game.largestArmy = native;
-    game._nativeArmyCalls = (game._nativeArmyCalls || 0) + 1;
-    if (previous && native.playerId && previous !== native.playerId && playerById(game, previous)?.departed) {
-      pushLog(game, `${playerName(game, native.playerId)} surpassed the departed holder and claimed Largest Army (${native.size}).`, 'system', {
-        kind: 'largest_army', from: previous, to: native.playerId, size: native.size,
-      });
-    }
-    return;
-  }
-  const departedResolution = resolveDepartedTitleChallenge({
-    players: game.players,
-    ownerId: game.largestArmy.playerId || null,
-    benchmark: game.largestArmy.size || 0,
-    minimum: 3,
-    scoreForPlayer: (player) => player.army || 0,
-  });
-  if (departedResolution) {
-    const prevOwner = game.largestArmy.playerId;
-    game.largestArmy = { playerId: departedResolution.playerId, size: departedResolution.score };
-    if (departedResolution.surpassed) {
-      pushLog(game, `${playerName(game, departedResolution.playerId)} surpassed the departed holder and claimed Largest Army (${departedResolution.score}).`, 'system', {
-        kind: 'largest_army', from: prevOwner, to: departedResolution.playerId, size: departedResolution.score,
-      });
-    }
-    return;
-  }
-  let best = 0;
-  let nextOwner = null;
-  let tie = false;
-  const prevOwner = game.largestArmy.playerId || null;
-  for (const p of (game.players || [])) {
-    if (!p || p.departed) continue;
-    const size = Math.max(0, Math.floor(Number(p && p.army || 0)));
-    if (size < 3) continue;
-    if (size > best) {
-      best = size;
-      nextOwner = p.id;
-      tie = false;
-    } else if (size === best && best >= 3) {
-      if (prevOwner && (p.id === prevOwner || nextOwner === prevOwner)) {
-        nextOwner = prevOwner;
-        tie = false;
-      } else {
-        tie = true;
-      }
-    }
-  }
-  if (tie && nextOwner !== prevOwner) nextOwner = null;
-  game.largestArmy = { playerId: nextOwner, size: best };
 }
 
 function normalizeGameAfterPlayerRemoval(game, removedPid, removedWasCurrent) {
@@ -10255,7 +8350,7 @@ function sendGameResultSfx(room, game, winnerId) {
 
 function broadcastSfx(room, name, extra) {
   // Audio events are irrelevant to headless self-play and were flooding the
-  // training WebSocket during long 7â€“8-player games.
+  // training WebSocket during long 7–8-player games.
   if (process.env.AI_TRAINING === '1' && process.env.NODE_ENV === 'test' && HOST === '127.0.0.1') return;
   // applyAction() is also used in "dry run" contexts (e.g., build-option probing)
   // where we pass a minimal { game } object that intentionally has no sockets.
@@ -10273,124 +8368,8 @@ function broadcastSfx(room, name, extra) {
 
 
 
-function buildSanitizableState(game) {
-  const state = JSON.parse(JSON.stringify({
-    ...game,
-    replay: undefined,
-    devDeck: undefined,
-    diceAlgorithmState: undefined,
-    _previousTurnSnapshot: undefined,
-    _currentTurnStartSnapshot: undefined,
-    stats: undefined,
-    log: undefined,
-  }));
-  state.canUndoPreviousTurn = !!game._previousTurnSnapshot;
-  state.devDeckCount = (game.devDeck || []).length;
-  state.stats = game.stats;
-  state.log = game.log || [];
-
-  // Fog visibility and legacy timer internals are the same for every viewer, so
-  // strip them once per broadcast instead of once per connected player.
-  if (state.geom && Array.isArray(state.geom.tiles)) {
-    for (const tile of state.geom.tiles) {
-      if (tile && tile.fog && !tile.revealed) {
-        delete tile.hiddenType;
-        delete tile.hiddenNumber;
-      }
-    }
-  }
-  delete state.tradeTimerPause;
-  return state;
-}
-
-function sanitizeStateFor(game, viewerId, baseState = null) {
-  // Per-player state view: keeps dev deck order hidden and other players' hands private.
-  // Replay history is retrieved explicitly from game history; never broadcast it
-  // with every live state update.
-  const source = baseState || buildSanitizableState(game);
-  const state = { ...source };
-  state.players = (source.players || []).map((player) => ({ ...player }));
-  if (source.lastEvent && typeof source.lastEvent === 'object') state.lastEvent = { ...source.lastEvent };
-
-  // Each discarding player sees their own deadline; the server wakes at the earliest one.
-  if (state.phase === 'discard' && state.timer && state.rules?.playerActionMs &&
-      state.discard?.required?.[viewerId] && !state.discard.done?.[viewerId]) {
-    const durationMs = state.rules.playerActionMs[viewerId] ?? state.rules.playTurnMs;
-    const offset = durationMs - state.timer.durationMs;
-    state.timer = durationMs ? { ...state.timer, durationMs, endsAt: state.timer.endsAt + offset } : null;
-    if (state.paused && state.pause) state.pause = { ...state.pause, remainingMs: state.pause.remainingMs + offset };
-  }
-
-  const isGameOver = state.phase === 'game-over';
-
-  // Keep rich stats for the post-game overlay, but avoid leaking per-player
-  // resource/trade details during an active game.
-  if (state.stats) {
-    try {
-      state.stats = isGameOver ? state.stats : filterStatsForViewer(state.stats, viewerId);
-    } catch (_) {}
-  }
-
-  // Hide other players' resource breakdown + dev card identities (classic Catan hand secrecy).
-  for (const p of (state.players || [])) {
-    const orig = (game.players || []).find(op => op.id === p.id) || null;
-    const res = (orig && orig.resources) ? orig.resources : (p.resources || {});
-    const handCount = RESOURCE_KINDS.reduce((a, k) => a + (res[k] || 0), 0);
-    const devCount = (orig && orig.devCards) ? orig.devCards.length : ((p.devCards || []).length);
-    p.handCount = handCount;
-    p.devCount = devCount;
-
-    if (!isGameOver && p.id !== viewerId) {
-      delete p.resources;
-      delete p.devCards;
-    }
-  }
-
-  // Sanitize private events
-  if (state.lastEvent) {
-    if (state.lastEvent.type === 'devcard_draw' && state.lastEvent.playerId !== viewerId) {
-      delete state.lastEvent.cardType;
-      delete state.lastEvent.cardId;
-    }
-    if (state.lastEvent.type === 'steal_result' && state.lastEvent.playerId !== viewerId && state.lastEvent.victimId !== viewerId) {
-      delete state.lastEvent.resourceKind;
-    }
-  }
-
-  state.log = sanitizeLogEntriesForViewer(state.log, viewerId);
-
-  return state;
-}
-
-function stateForRoomSocket(room, ws, memberId, baseState = null, stateCache = null) {
-  const game = room && room.game;
-  if (!game) return null;
-  if (roomRole(room, memberId) !== 'spectator') {
-    const cacheKey = `player:${memberId}`;
-    if (stateCache && stateCache.has(cacheKey)) return stateCache.get(cacheKey);
-    const state = sanitizeStateFor(game, memberId, baseState);
-    if (stateCache) stateCache.set(cacheKey, state);
-    return state;
-  }
-  const activePlayers = (game.players || []).filter((player) => player && !player.departed && (game.turnOrder || []).includes(player.id));
-  let viewId = String(ws && ws._spectatorViewId || '');
-  if (!activePlayers.some((player) => player.id === viewId)) {
-    viewId = activePlayers.some((player) => player.id === game.currentPlayerId)
-      ? game.currentPlayerId
-      : (activePlayers[0] && activePlayers[0].id) || '';
-    if (ws) ws._spectatorViewId = viewId || null;
-  }
-  const cacheKey = `spectator:${viewId || memberId}`;
-  if (stateCache && stateCache.has(cacheKey)) return stateCache.get(cacheKey);
-  // A spectator may follow any camera, but is not that player's authenticated
-  // identity. Never send a selected player's hidden resource or development
-  // cards to someone watching the match.
-  const state = sanitizeStateFor(game, memberId, baseState);
-  state.spectatorMode = true;
-  state.spectatorViewPlayerId = viewId || null;
-  if (stateCache) stateCache.set(cacheKey, state);
-  return state;
-}
+const {buildSanitizableState, sanitizeStateFor, stateForRoomSocket} =
+  require('./server/viewer-state').createViewerState(RESOURCE_KINDS, roomRole);
 
 function broadcastState(room) {
   if (!room.game) return;
@@ -12383,7 +10362,7 @@ async function handleAccountHttp(req, res, urlPath) {
   if (urlPath === '/api/account/change-name') {
     const requestedName = String(body.displayName || '').trim();
     if (!requestedName || requestedName.length > 20 || /[\x00-\x1f\x7f]/.test(requestedName)) {
-      sendHttpJson(req, res, 400, { ok: false, error: 'Player name must contain 1â€“20 characters and no control characters.' });
+      sendHttpJson(req, res, 400, { ok: false, error: 'Player name must contain 1–20 characters and no control characters.' });
       return;
     }
     // Names are not login identifiers; two distinct accounts may share a name.
@@ -12546,7 +10525,7 @@ async function registerSuccessfulBuild() {
   // Give those container builds a stable identity based on their actual code.
   // Reboots and repeated rollouts of the SAME image must not bump the counter.
   const fingerprint = crypto.createHash('sha256');
-  for (const file of ['server.js', 'public/app.js', 'public/styles.css', 'public/index.html', 'public/locale-expansion.js']) {
+  for (const file of ['server.js', 'public/app.js', 'public/styles.css', 'public/table.js', 'public/postgame.js', 'server/scenarios.js', 'server/scoring.js', 'server/viewer-state.js', 'public/unified-theme.css', 'public/index.html', 'public/locale-expansion.js']) {
     fingerprint.update(file);
     fingerprint.update(fs.readFileSync(path.join(__dirname, file)));
   }
@@ -12784,7 +10763,7 @@ const server = http.createServer(async (req, res) => {
       };
       // Long-cache static binary assets locally (PNG/WAV) to avoid repeat fetches during gameplay.
       // Keep HTML/JS/CSS/SW non-cached so deploys update immediately.
-      if (ext === '.png' || ext === '.wav' || ext === '.ico') {
+      if (ext === '.png' || ext === '.webp' || ext === '.wav' || ext === '.ico') {
         headers['Cache-Control'] = 'public, max-age=31536000, immutable';
       } else {
         headers['Cache-Control'] = 'no-store, max-age=0';
@@ -13195,7 +11174,7 @@ if (msg.type === 'get_settings_preview') {
       game.turnOrder = demoPlayers.map(p => p.id);
       game.currentPlayerId = demoPlayers[1].id; // Never show this as the user's playable turn.
       game.turnNumber = 1;
-      game.message = 'Settings preview â€¢ gameplay disabled';
+      game.message = 'Settings preview • gameplay disabled';
       game.devDeck = Array.from({length:25}, (_, i) => `preview-${i}`);
       pushLog(game, 'Settings preview: Classic 4-player game board. Game actions are disabled.', 'system');
       sendJson(ws, { type:'settings_preview',
@@ -13295,7 +11274,7 @@ if (msg.type === 'create_tutorial_room') {
       const isChallenge = msg.type === 'create_challenge_room';
       const requestedSize = Number(msg.playerCount);
       if (isChallenge && (!Number.isInteger(requestedSize) || requestedSize < 4 || requestedSize > 8)) {
-        sendJson(ws, { type: 'error', error: 'Choose a challenge map for 4â€“8 players.' }); return;
+        sendJson(ws, { type: 'error', error: 'Choose a challenge map for 4–8 players.' }); return;
       }
       const challengeKind = msg.kind === 'daily' ? 'daily' : 'weekly';
       const dailyId = challengeDayId();
@@ -13538,11 +11517,7 @@ if (msg.type === 'create_tutorial_room') {
           gameId: commit.gameId, trainedGames: commit.trainedGames,
           policyDecisions: commit.policyDecisions,
           ...(game._trainingLearnerId ? { learnerWon: game.winnerId === game._trainingLearnerId } : {}),
-          nativeScoringCalls: game._nativeScoringCalls || 0,
-          nativeRouteCalls: game._nativeRouteCalls || 0,
-          nativeProductionCalls: game._nativeProductionCalls || 0,
-          nativeBankTradeCalls: game._nativeBankTradeCalls || 0,
-          nativeArmyCalls: game._nativeArmyCalls || 0 });
+          rules: 'javascript' });
       }
       return;
     }
@@ -14042,7 +12017,7 @@ if (msg.type === 'create_tutorial_room') {
       } else if (r.playerCount != null && r.playerCount !== '') {
         const requested = Number(r.playerCount);
         if (!Number.isInteger(requested) || requested < range.min || requested > range.max) {
-          sendJson(ws, { type: 'error', error: `This map supports ${range.min}â€“${range.max} players.` });
+          sendJson(ws, { type: 'error', error: `This map supports ${range.min}–${range.max} players.` });
           return;
         }
         next.playerCount = requested;
@@ -14267,7 +12242,7 @@ if (msg.type === 'create_tutorial_room') {
             coords.some(c => !validCustom78Coord(c.q,c.r)) ||
             new Set(coords.map(c => axialKey(c.q,c.r))).size !== coords.length ||
             !Array.isArray(file.ports) || file.ports.length > 1000) {
-          sendJson(ws, {type:'error', error:'Invalid 7â€“8 custom map format, geometry, or map type.'}); return;
+          sendJson(ws, {type:'error', error:'Invalid 7–8 custom map format, geometry, or map type.'}); return;
         }
         const trial = buildCustom78Geometry(coords);
         trial.tiles = trial.tiles.map((tile,i) => {
@@ -14297,7 +12272,7 @@ if (msg.type === 'create_tutorial_room') {
         room.preview.at = now();
         scheduleActiveRoomsSave();
         broadcastPreviewState(room);
-        sendJson(ws,{type:'custom_map_loaded',message:'7â€“8 custom map shape and ports loaded.'});
+        sendJson(ws,{type:'custom_map_loaded',message:'7–8 custom map shape and ports loaded.'});
         return;
       }
       if (!file || file.format !== 'hex-settlers-custom-map' || file.version !== 1 ||
@@ -14518,9 +12493,9 @@ if (msg.type === 'create_tutorial_room') {
         return;
       }
       if (room.players.length < minPlayers || room.players.length > maxPlayers) {
-        const msgErr = isEight ? '7â€“8-player maps require 7 or 8 players (AI can fill empty seats).' : (mm === 'classic56')
-          ? 'Classic 5â€“6 requires 5 or 6 players.'
-          : (isSix ? 'Seafarers 5â€“6 scenarios require 5 or 6 players.' : (allowSolo ? 'Need at least 1 player.' : 'Need at least 2 players.' ));
+        const msgErr = isEight ? '7–8-player maps require 7 or 8 players (AI can fill empty seats).' : (mm === 'classic56')
+          ? 'Classic 5–6 requires 5 or 6 players.'
+          : (isSix ? 'Seafarers 5–6 scenarios require 5 or 6 players.' : (allowSolo ? 'Need at least 1 player.' : 'Need at least 2 players.' ));
         sendJson(ws, { type: 'error', error: msgErr });
         return;
       }
@@ -14543,7 +12518,14 @@ if (msg.type === 'create_tutorial_room') {
         dailyUser.dailyChallengeAttempts[dailyAttemptKey] = { roomCode: room.code, playerCount: room.challenge.playerCount, startedAt: now() };
         // Retain up to 90 days of five maps per day, plus any legacy markers.
         for (const old of Object.keys(dailyUser.dailyChallengeAttempts).sort().slice(0, -450)) delete dailyUser.dailyChallengeAttempts[old];
-        await saveUsersDb();
+        try {
+          await saveUsersDb(true);
+        } catch {
+          delete dailyUser.dailyChallengeAttempts[dailyAttemptKey];
+          await saveUsersDb();
+          sendJson(ws, {type:'error',error:'Could not save your attempt. Please retry later.'});
+          return;
+        }
       }
       let ok = false;
       try { ok = startGame(room); } catch (error) {
@@ -15510,22 +13492,11 @@ function handleAI(room) {
     return picks.slice(0, count);
   };
 
-  const chooseMonopolyResource = (pid) => {
-    let bestKind = 'grain';
-    let bestTotal = -1;
-    for (const rk of RESOURCE_KINDS) {
-      let total = 0;
-      for (const op of (game.players || [])) {
-        if (!op || op.id === pid) continue;
-        total += Number(op.resources?.[rk] || 0);
-      }
-      if (total > bestTotal) {
-        bestTotal = total;
-        bestKind = rk;
-      }
-    }
-    return bestKind;
-  };
+  // Estimate outstanding cards using only the public bank and our own hand.
+  const publicSupply = (pid, kind) => Math.max(0, bankMaxForGame(game)
+    - (game.bank?.[kind] ?? bankMaxForGame(game)) - (playerById(game,pid)?.resources?.[kind] || 0));
+  const chooseMonopolyResource = pid => RESOURCE_KINDS.reduce((best,k) =>
+    publicSupply(pid,k) > publicSupply(pid,best) ? k : best);
 
   const chooseDevPlayAction = (pid, phase, adaptive = false) => {
     const p = playerById(game, pid);
@@ -15602,8 +13573,7 @@ function handleAI(room) {
         }
       } else if (card.type === DEV_CARD_TYPES.MONOPOLY) {
         const resourceKind = chooseMonopolyResource(pid);
-        const total = (game.players || []).reduce((sum, opponent) => opponent && opponent.id !== pid && !opponent.departed
-          ? sum + Math.max(0, Number(opponent.resources?.[resourceKind] || 0)) : sum, 0);
+        const total = publicSupply(pid, resourceKind);
         action = { ...action, resourceKind };
         score = total >= 3 ? 35 + total * 14 : -20;
       } else if (card.type === DEV_CARD_TYPES.INVENTION) {
@@ -15732,12 +13702,12 @@ function handleAI(room) {
       - (discardRisk * 2 * economy);
   };
 
-  const simulateAction = (pid, action, hideUnseen = false) => {
+  const simulateAction = (pid, action) => {
     const clonedGame = cloneGameForSimulation(game, action);
-    if (hideUnseen && action.kind === 'buy_dev_card' && clonedGame.devDeck.length) {
+    if (action.kind === 'buy_dev_card' && clonedGame.devDeck.length) {
       clonedGame.devDeck[clonedGame.devDeck.length - 1] = DEV_CARD_TYPES.KNIGHT;
     }
-    if (hideUnseen && ['place_road', 'place_ship', 'move_ship'].includes(action.kind) && isFogIslandGame(game)) {
+    if (['place_road', 'place_ship', 'move_ship'].includes(action.kind) && isFogIslandGame(game)) {
       for (const tile of clonedGame.geom.tiles) {
         if (tile.fog && !tile.revealed) {
           tile.hiddenType = 'sea';
@@ -15891,6 +13861,7 @@ function handleAI(room) {
       if (act.kind === 'bank_trade' && (mem.tradeCount || 0) >= 2) continue;
       const sim = simulateAction(pid, act);
       if (!sim) continue;
+      if (sim.winnerId === pid) return act;
       const before = playerById(game, pid);
       const after = playerById(sim, pid);
       const beforeVp = before ? (before.vp || 0) : 0;
@@ -16020,7 +13991,7 @@ function handleAI(room) {
     if (adaptive && aiCan(pid, { kind: 'end_turn' })) options.push({ action: { kind: 'end_turn' }, score: baseValue });
     for (const candidate of candidates) {
       const { siteScore: preservedSiteScore, ...act } = candidate;
-      const sim = simulateAction(pid, act, adaptive);
+      const sim = simulateAction(pid, act);
       if (!sim) continue;
       const after = playerById(sim, pid);
       const vpGain = Math.max(0, Number(after?.vp || 0) - Number(p.vp || 0));

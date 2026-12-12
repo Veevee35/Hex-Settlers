@@ -1,0 +1,1 @@
+{"device": "NVIDIA GeForce RTX 3090 Ti", "examples": 10, "games": 10, "epochs": 3, "initialLoss": 0.7052031, "finalLoss": 0.6907156, "committed": true, "trainedGames": 1008530, "peakAllocatedBytes": 18944}

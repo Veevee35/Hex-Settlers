@@ -9,8 +9,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: hex-release
+  cancel-in-progress: false
 jobs:
+  verify:
+    uses: ./.github/workflows/verify.yml
   release:
+    needs: verify
     strategy:
       fail-fast: false
       matrix:
@@ -30,7 +36,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
           cache-dependency-path: desktop/package-lock.json
 

@@ -5,17 +5,23 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: hex-bump
+  cancel-in-progress: false
 jobs:
+  verify:
+    uses: ./.github/workflows/verify.yml
   bump:
+    needs: verify
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.sha }}
           persist-credentials: true
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - name: Bump build version
         run: node scripts/bump-version.cjs --bump
       - name: Commit numbered release

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const src = fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
+const src = fs.readFileSync(path.join(__dirname,'../server.js'),'utf8') + '\n' + fs.readFileSync(path.join(__dirname,'../server/scenarios.js'), 'utf8');
 const extract = (start,end) => src.slice(src.indexOf(start),src.indexOf(end,src.indexOf(start)));
 const source = [
   extract('function isNewShoresScenario(', '\nfunction seafarersScenarioKey('),

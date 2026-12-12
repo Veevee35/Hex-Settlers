@@ -1,0 +1,21 @@
+not ok 151 - prebuilt Discord bundle is complete and has a matching SHA-256
+ok 230 - C++ score, title, affordability, spacing and road connectivity match authoritative JavaScript on 100 board states # SKIP Run native/hex-core/Build-Core-Windows.cmd first
+ok 236 - historical 500-game curriculum trained exactly once per completed game # SKIP Archived training report not bundled
+ok 237 - 5000-game fastest-victory curriculum covers every scenario at full victory targets # SKIP Archived training report not bundled
+ok 240 - 13000-game fast-win and denial training records exactly 1000 real victories per standard mode # SKIP Archived training reports not bundled
+ok 254 - native CPU step matches production server rules for 4–8 player production and bank trades # SKIP No native compiler or prebuilt exact CPU runner
+ok 255 - NVIDIA CUDA production and bank trades match authoritative JavaScript # SKIP Build the NVIDIA CUDA runner first
+ok 256 - live C++ production preserves hands, bank, blocked losses, and gold queue # SKIP Build the Node-API addon first
+ok 257 - live C++ bank trades preserve validated hand and bank changes # SKIP Build the Node-API addon first
+not ok 359 - ranked Rematch returns to ready state and never auto-enqueues
+not ok 360 - ranked rematch server handler actually detaches only the requester without joining a queue
+not ok 455 - winning actions and room changes push state to all connected participants
+not ok 576 - seven/eight-player game overview uses a four-column desktop class
+not ok 591 - the fog challenge catalog masks tiles and the client never draws numbers on fog
+# tests 629
+# pass 615
+# fail 6
+# cancelled 0
+# skipped 8
+# todo 0
+# duration_ms 32174.3851

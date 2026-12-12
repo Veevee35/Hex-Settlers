@@ -50,7 +50,7 @@ test('automatic patch increment and rollover, manually changed major resets mino
 test('Cloudflare Builds stamps each Git commit without a duplicate version-bump push', () => {
   const workflow = read('.github/workflows/version-on-push.yml');
   const script = read('scripts/stamp-git-build.cjs');
-  const guide = read('GITHUB_CLOUDFLARE_AUTODEPLOY.md');
+  const guide = read('docs/infrastructure/DEPLOYMENT_GUIDE.md');
   assert.match(workflow, /workflow_dispatch/);
   assert.doesNotMatch(workflow, /^  push:/m);
   assert.match(script, /rev-parse/);

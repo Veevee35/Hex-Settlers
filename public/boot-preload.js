@@ -31,10 +31,10 @@
     const meta = JSON.parse(localStorage.getItem('hexsettlers_texture_pack_meta_v1') || 'null');
     if (meta?.activeId === 'simplified') packId = 'simplified';
   } catch (_) {}
-  const textureBase = packId === 'simplified' ? '/texture-packs/simplified/' : '/texture%20pack/';
+  const textureBase = packId === 'simplified' ? '/texture-packs/simplified/' : '/art/v1/';
   const urls = [
     '/favicon.png',
-    ...imageRel.map(rel => textureBase + rel.split('/').map(encodeURIComponent).join('/')),
+    ...imageRel.map(rel => textureBase + (packId === 'default' ? rel.replace(/\.png$/, '.webp') : rel).split('/').map(encodeURIComponent).join('/')),
     ...audioNames.map(name => `/assets/sfx/${name}.wav`),
   ];
   let settled = 0, failures = 0, appReady = false, assetsReady = false, closed = false;

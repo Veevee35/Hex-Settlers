@@ -8,7 +8,7 @@ const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 const client = fs.readFileSync(path.join(root, 'public/app.js'), 'utf8');
-const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8').replace(/\r\n/g,'\n');
 const html = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');
 
 function section(source, from, until) {

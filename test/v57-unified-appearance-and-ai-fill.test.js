@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');
-const js = fs.readFileSync(path.join(root, 'public/app.js'), 'utf8');
+const js = fs.readFileSync(path.join(root, 'public/app.js'), 'utf8') + '\n' + fs.readFileSync(path.join(__dirname,'../public/postgame.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'public/unified-theme.css'), 'utf8');
 
 test('all pre-lobby routes have the shared legal/version/Ko-fi footer', () => {
@@ -29,10 +29,11 @@ test('Game Log side panel has no replay upload/download buttons; Game History re
   assert.match(html, /id="historyUploadReplayBtn"/);
 });
 
-test('seven/eight-player game overview uses a four-column desktop class', () => {
-  assert.match(js, /postgameState\.tab === 'summary' && cards\.length >= 7 && cards\.length <= 8/);
-  assert.match(js, /grid\.classList\.add\('pgOverviewEightPlayerGrid'\)/);
-  assert.match(css, /\.pgGameOverviewSection \.pgOverviewPlayerGrid\.pgOverviewEightPlayerGrid[\s\S]*?grid-template-columns:\s*repeat\(4,minmax\(0,1fr\)\)/);
+test('seven/eight-player desktop summary follows the complete roster in one row', () => {
+  assert.match(js,/postgameState\.tab === 'summary' && cards\.length > 1/);
+  assert.match(js,/grid\.classList\.add\('pgSummarySingleRow'\)/);
+  assert.match(js,/setProperty\('--pg-summary-player-count', cards\.length\)/);
+  assert.match(fs.readFileSync(path.join(root,'public/styles.css'),'utf8'),/\.pgSummarySingleRow\s*\{\s*grid-template-columns:repeat\(var\(--pg-summary-player-count\), minmax\(0, 1fr\)\)/);
 });
 
 test('fill lobby to maximum seats sends fill_ai to the server, including boss permission', () => {

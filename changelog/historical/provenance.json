@@ -1,0 +1,2595 @@
+[
+  {
+    "file": "INIT_GIT.md",
+    "date": "2026-02-09",
+    "commit": "a6afcd8c0888aeebfce002d52367be205d134e64",
+    "blob": "0d7a31ff309cfc6e109b1658f276d37406fecfcd",
+    "url": "original-notes/0d7a31ff3-INIT_GIT.md",
+    "title": "Initialize this folder as a Git repo",
+    "paths": [
+      "INIT_GIT.md",
+      ".archive-v57/Hex-Settlers/INIT_GIT.md"
+    ]
+  },
+  {
+    "file": "README_RAILWAY.md",
+    "date": "2026-02-09",
+    "commit": "a6afcd8c0888aeebfce002d52367be205d134e64",
+    "blob": "f71829c354e46f04b73cef18f684de13e56825fe",
+    "url": "original-notes/f71829c35-README_RAILWAY.md",
+    "title": "Hex Settlers - Railway Deploy (quick)",
+    "paths": [
+      "README_RAILWAY.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-02-09",
+    "commit": "a6afcd8c0888aeebfce002d52367be205d134e64",
+    "blob": "e8779703b2ca0adfa8e46fa880b8e3894aabe4bb",
+    "url": "original-notes/e8779703b-README.md",
+    "title": "Hex Settlers (4‑Player Online)",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-02-10",
+    "commit": "4ee4e39f06e57918f3ed784799b1db6fc0d1d682",
+    "blob": "19df70f3820fe8a58c7634d55defdb422ee60ae6",
+    "url": "original-notes/19df70f38-README.md",
+    "title": "Hex Settlers (4‑Player Online)",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-02-12",
+    "commit": "179f9aec5347fa8cce5fd5bd4c7758e534d8feb9",
+    "blob": "56abfc798616fdab61e091d299eaf3ac738ed972",
+    "url": "original-notes/56abfc798-README.md",
+    "title": "Hex Settlers (4‑Player Online)",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "CATANATRON_NOTE.txt",
+    "date": "2026-02-16",
+    "commit": "865d9f431c94e8248f6c49f89149e082c25fa782",
+    "blob": "83039d03d90995993ad9ba0b4cf0f7a3ecf8b982",
+    "url": "original-notes/83039d03d-CATANATRON_NOTE.txt",
+    "title": "Catanatron (Expert) AI integration note",
+    "paths": [
+      "CATANATRON_NOTE.txt",
+      ".archive-v57/Hex-Settlers/CATANATRON_NOTE.txt"
+    ]
+  },
+  {
+    "file": "README_TYPESCRIPT_MIGRATION.md",
+    "date": "2026-02-24",
+    "commit": "e0e29c7ed6154df10a96a4d36965595333666633",
+    "blob": "c3d03793b7e23aa8a1655746d217b00bde64a86f",
+    "url": "original-notes/c3d03793b-README_TYPESCRIPT_MIGRATION.md",
+    "title": "Hex Settlers – Railway TypeScript Migration (Stage 1)",
+    "paths": [
+      "README_TYPESCRIPT_MIGRATION.md"
+    ]
+  },
+  {
+    "file": "CATANATRON_NOTE.txt",
+    "date": "2026-02-25",
+    "commit": "7038727066380e17a82bc5e96f2156e3e7f15878",
+    "blob": "28944c82492533ee0fa7aa6e9b0a2ee0b6869988",
+    "url": "original-notes/28944c824-CATANATRON_NOTE.txt",
+    "title": "Catanatron (Expert) AI integration note:",
+    "paths": [
+      "CATANATRON_NOTE.txt"
+    ]
+  },
+  {
+    "file": "CATANATRON_NOTE.txt",
+    "date": "2026-02-26",
+    "commit": "883e4118e3f137ed05e312467fe0af0b45875d16",
+    "blob": "a50f3c2b2b319362c416a67705636ace8dfc3f8f",
+    "url": "original-notes/a50f3c2b2-CATANATRON_NOTE.txt",
+    "title": "Catanatron (Expert) AI integration note",
+    "paths": [
+      "CATANATRON_NOTE.txt"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-03-02",
+    "commit": "55423b4ee619956fb75e98441e7e7ac932fd38ce",
+    "blob": "5f88e6573b7594e240e5406b1ef9fa2e52d10827",
+    "url": "original-notes/5f88e6573-README.md",
+    "title": "Hex Settlers (4‑Player Online)",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-03-06",
+    "commit": "764a453481f52a20ab2912e75b15dd98d93b9960",
+    "blob": "5879bb0e1a459f2990ff98a72440242d7f15d407",
+    "url": "original-notes/5879bb0e1-README.md",
+    "title": "Hex Settlers (4‑Player Online)",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "README_RAILWAY.md",
+    "date": "2026-07-14",
+    "commit": "22338f97c63723ac2f07b97ef2fba086984a320f",
+    "blob": "d5dc5b166c16a14ef23ceadefb7b1eaf7d01365b",
+    "url": "original-notes/d5dc5b166-README_RAILWAY.md",
+    "title": "Railway deployment",
+    "paths": [
+      "README_RAILWAY.md"
+    ]
+  },
+  {
+    "file": "README_RAILWAY.md",
+    "date": "2026-07-14",
+    "commit": "1cc0c2cb5688f9d92b2d211b656efc4ba175ec75",
+    "blob": "90aef0b56a7f8e9bac63b09c80a338e3867defd4",
+    "url": "original-notes/90aef0b56-README_RAILWAY.md",
+    "title": "Railway deployment",
+    "paths": [
+      "README_RAILWAY.md"
+    ]
+  },
+  {
+    "file": "README_TYPESCRIPT_MIGRATION.md",
+    "date": "2026-07-14",
+    "commit": "22338f97c63723ac2f07b97ef2fba086984a320f",
+    "blob": "77696d64d121f7ed927b782138e0af3737561842",
+    "url": "original-notes/77696d64d-README_TYPESCRIPT_MIGRATION.md",
+    "title": "TypeScript migration status",
+    "paths": [
+      "README_TYPESCRIPT_MIGRATION.md"
+    ]
+  },
+  {
+    "file": "README_TYPESCRIPT_MIGRATION.md",
+    "date": "2026-07-14",
+    "commit": "1cc0c2cb5688f9d92b2d211b656efc4ba175ec75",
+    "blob": "524ab3707f41fb857e4959a2c2b75690a0bcb6eb",
+    "url": "original-notes/524ab3707-README_TYPESCRIPT_MIGRATION.md",
+    "title": "TypeScript migration status",
+    "paths": [
+      "README_TYPESCRIPT_MIGRATION.md",
+      ".archive-v57/Hex-Settlers/README_TYPESCRIPT_MIGRATION.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-07-14",
+    "commit": "22338f97c63723ac2f07b97ef2fba086984a320f",
+    "blob": "a586033c420b2d334e23c9a550b2424d092a9813",
+    "url": "original-notes/a586033c4-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-07-14",
+    "commit": "1cc0c2cb5688f9d92b2d211b656efc4ba175ec75",
+    "blob": "ea223a00d1d450bb139933d8782f110d1133f18d",
+    "url": "original-notes/ea223a00d-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "BUILD_NOTES_ROOM_RECOVERY.txt",
+    "date": "2026-07-15",
+    "commit": "306546becb99d4e4c0844b54c57844f38768a6f4",
+    "blob": "d9728e9329f3ff702b88ae6e83b91d3a201959d8",
+    "url": "original-notes/d9728e932-BUILD_NOTES_ROOM_RECOVERY.txt",
+    "title": "Hex Settlers room-recovery build",
+    "paths": [
+      "BUILD_NOTES_ROOM_RECOVERY.txt"
+    ]
+  },
+  {
+    "file": "PERSISTENT_LOBBY_FIX_NOTES.md",
+    "date": "2026-07-15",
+    "commit": "f6675720392137f9e34d2347daf13d4b19482408",
+    "blob": "46ec1007fb51fda4aeb2ad72abbb22f965cd0db1",
+    "url": "original-notes/46ec1007f-PERSISTENT_LOBBY_FIX_NOTES.md",
+    "title": "Persistent lobby repair — persistent-lobby-v3",
+    "paths": [
+      "PERSISTENT_LOBBY_FIX_NOTES.md",
+      ".archive-v57/Hex-Settlers/PERSISTENT_LOBBY_FIX_NOTES.md"
+    ]
+  },
+  {
+    "file": "PERSISTENT_LOBBY_FIX.md",
+    "date": "2026-07-15",
+    "commit": "bfb7ba9ba4b0990d10dcb75f7fa3a9a892370c40",
+    "blob": "c69dfb41053e7d03fa8bab0e32089f25cf7b005a",
+    "url": "original-notes/c69dfb410-PERSISTENT_LOBBY_FIX.md",
+    "title": "Persistent Lobby Fix",
+    "paths": [
+      "PERSISTENT_LOBBY_FIX.md"
+    ]
+  },
+  {
+    "file": "README_RAILWAY.md",
+    "date": "2026-07-15",
+    "commit": "f6675720392137f9e34d2347daf13d4b19482408",
+    "blob": "79ae735d4bbf973145526bff446f425dd8d66828",
+    "url": "original-notes/79ae735d4-README_RAILWAY.md",
+    "title": "Railway deployment",
+    "paths": [
+      "README_RAILWAY.md"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-07-15",
+    "commit": "f6675720392137f9e34d2347daf13d4b19482408",
+    "blob": "dfa571c545826d3afd92475a9f577515db987caf",
+    "url": "original-notes/dfa571c54-TEST_RESULTS.txt",
+    "title": "Hex Settlers persistent-lobby-v3 validation",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "ADMIN_SETUP.md",
+    "date": "2026-07-16",
+    "commit": "4a6ce8022f061bb749a7d1a18ef556752a14bb53",
+    "blob": "8b03b2165751efd7e8f1d339ddbf954f4e61bace",
+    "url": "original-notes/8b03b2165-ADMIN_SETUP.md",
+    "title": "Administrator setup",
+    "paths": [
+      "ADMIN_SETUP.md"
+    ]
+  },
+  {
+    "file": "ADMIN_SETUP.md",
+    "date": "2026-07-16",
+    "commit": "44cb5a0edd21e3c188e30654949eb006cd166ff8",
+    "blob": "69e7ed1105222daaa2170afeb14e928ebbb62dda",
+    "url": "original-notes/69e7ed110-ADMIN_SETUP.md",
+    "title": "Account and administrator setup",
+    "paths": [
+      "ADMIN_SETUP.md"
+    ]
+  },
+  {
+    "file": "README_RAILWAY.md",
+    "date": "2026-07-16",
+    "commit": "4a6ce8022f061bb749a7d1a18ef556752a14bb53",
+    "blob": "6fcc19d73bf9d726d89411c52f900b8a1f8fc6ca",
+    "url": "original-notes/6fcc19d73-README_RAILWAY.md",
+    "title": "Railway deployment",
+    "paths": [
+      "README_RAILWAY.md"
+    ]
+  },
+  {
+    "file": "README_RAILWAY.md",
+    "date": "2026-07-16",
+    "commit": "44cb5a0edd21e3c188e30654949eb006cd166ff8",
+    "blob": "d91458e5643038ad4a60189d56116a540bc387bb",
+    "url": "original-notes/d91458e56-README_RAILWAY.md",
+    "title": "Railway deployment",
+    "paths": [
+      "README_RAILWAY.md",
+      ".archive-v57/Hex-Settlers/README_RAILWAY.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-07-16",
+    "commit": "4a6ce8022f061bb749a7d1a18ef556752a14bb53",
+    "blob": "b37dd36494ecaac6045d4f1ae03f9811fece813a",
+    "url": "original-notes/b37dd3649-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-07-16",
+    "commit": "44cb5a0edd21e3c188e30654949eb006cd166ff8",
+    "blob": "afff2ad9122d44e5054bed98927689ecb4a3a876",
+    "url": "original-notes/afff2ad91-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-07-16",
+    "commit": "367128db75efe903f7fbe0e52a4ea87c6d6663fe",
+    "blob": "11e05f67d1f92d072aa991cabec9cafbf6869a6f",
+    "url": "original-notes/11e05f67d-TEST_RESULTS.txt",
+    "title": "Hex Settlers mixed bank-trade validation",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-07-16",
+    "commit": "ff1aba7f639833591e1622a3fd5b36c99c56f22c",
+    "blob": "2a70378bba6b360ca28cd0ba50f3ad1e63874b60",
+    "url": "original-notes/2a70378bb-TEST_RESULTS.txt",
+    "title": "Hex Settlers player-trade overlap validation",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-07-16",
+    "commit": "fb8c0ae287c597548a62cc264bd94241a30d1d72",
+    "blob": "ed1ff2eed1b4f4704dca3eeaf31cc5aa44d60337",
+    "url": "original-notes/ed1ff2eed-TEST_RESULTS.txt",
+    "title": "Hex Settlers in-game Friendly Robber status",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-07-16",
+    "commit": "77b43a67b0a0d26616a12d4fe53bacf0973a2557",
+    "blob": "2d22a4c64e094a498b1a7990064af092431807bb",
+    "url": "original-notes/2d22a4c64-TEST_RESULTS.txt",
+    "title": "Hex Settlers Buy Development Card action-bar update",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-07-16",
+    "commit": "03705e55e367d0e1cf035df06e70e3a93a281369",
+    "blob": "6769500177a820702fa9dc577f8d6feb18f7af26",
+    "url": "original-notes/676950017-TEST_RESULTS.txt",
+    "title": "Hex Settlers validation results",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-07-16",
+    "commit": "e158cb27bbc67c031767fd701a571e1b2a836edc",
+    "blob": "dbc941c396bb2e128181cd0ef69dd9df91f4bf7a",
+    "url": "original-notes/dbc941c39-TEST_RESULTS.txt",
+    "title": "Hex Settlers validation results",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-07-16",
+    "commit": "a304f1e8a7fa1964f57119a1508f645ba453cbab",
+    "blob": "02f2eb3c677f146a0a43e7d2e1169b8431340ba5",
+    "url": "original-notes/02f2eb3c6-TEST_RESULTS.txt",
+    "title": "Hex Settlers validation results",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-07-16",
+    "commit": "e34f7119a349e2bb964c31ff66cc68973818863e",
+    "blob": "7c597489000f365642142f5996e6917b5ebdc598",
+    "url": "original-notes/7c5974890-TEST_RESULTS.txt",
+    "title": "Hex Settlers validation results",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-07-16",
+    "commit": "c4d328c4ea8ab5d01978f2ac5737d8aa6564bc1a",
+    "blob": "c42b314de78f82f1a3009f0936244d829e65284d",
+    "url": "original-notes/c42b314de-TEST_RESULTS.txt",
+    "title": "Hex Settlers validation results",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-07-16",
+    "commit": "02529ea7931c996d2d0439660c73fe173e25d409",
+    "blob": "9a5569b5b17458d178d32e8350256ea4c215a06c",
+    "url": "original-notes/9a5569b5b-TEST_RESULTS.txt",
+    "title": "Hex Settlers validation results",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-07-16",
+    "commit": "4a6ce8022f061bb749a7d1a18ef556752a14bb53",
+    "blob": "37785302bcf8877976df5e8fdc14ebc31e0d1f40",
+    "url": "original-notes/37785302b-TEST_RESULTS.txt",
+    "title": "Hex Settlers validation results",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-07-16",
+    "commit": "44cb5a0edd21e3c188e30654949eb006cd166ff8",
+    "blob": "77d295d6e25028d7300a3df62376c9a96f559598",
+    "url": "original-notes/77d295d6e-TEST_RESULTS.txt",
+    "title": "Hex Settlers validation results",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-09-04",
+    "commit": "b3643f08859e14fefbf32df566432ee72b212335",
+    "blob": "8ef111672cf7d4709b31ac029a35a4f15bebfd71",
+    "url": "original-notes/8ef111672-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "ADMIN_SETUP.md",
+    "date": "2026-11-03",
+    "commit": "a8b07705592122071a2555c3a7514aae0efe3d77",
+    "blob": "8ab53f64fd8e261fda0f1cdef078a979ab34da7f",
+    "url": "original-notes/8ab53f64f-ADMIN_SETUP.md",
+    "title": "Account and administrator setup",
+    "paths": [
+      "ADMIN_SETUP.md"
+    ]
+  },
+  {
+    "file": "README_CLOUDFLARE.md",
+    "date": "2026-11-03",
+    "commit": "997468086bd481b3d095be34db5b2b1b481abb88",
+    "blob": "a074deabba07c5235de92b053adcb2e04c1f2873",
+    "url": "original-notes/a074deabb-README_CLOUDFLARE.md",
+    "title": "Cloudflare deployment",
+    "paths": [
+      "README_CLOUDFLARE.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-03",
+    "commit": "a8b07705592122071a2555c3a7514aae0efe3d77",
+    "blob": "7321f548fae1aaf75ac5a03a7bc87eadca9d781f",
+    "url": "original-notes/7321f548f-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "ADMIN_SETUP.md",
+    "date": "2026-11-04",
+    "commit": "d4673841b79f0223392c84f90efcc9810032878a",
+    "blob": "9dd12c7484c31d9887c187a68af93373597ab18c",
+    "url": "original-notes/9dd12c748-ADMIN_SETUP.md",
+    "title": "Account and administrator setup",
+    "paths": [
+      "ADMIN_SETUP.md"
+    ]
+  },
+  {
+    "file": "ADMIN_SETUP.md",
+    "date": "2026-11-04",
+    "commit": "c3e8d9cea5b9273fc75b995328cea4d9b7780749",
+    "blob": "d31763c3d2217ca1fce92f906eebd18b87d9e7f7",
+    "url": "original-notes/d31763c3d-ADMIN_SETUP.md",
+    "title": "Account and administrator setup",
+    "paths": [
+      "ADMIN_SETUP.md"
+    ]
+  },
+  {
+    "file": "ADMIN_SETUP.md",
+    "date": "2026-11-04",
+    "commit": "4db5ab806ef3639df4caad2ba368cdedba425083",
+    "blob": "9bdb3c6c244cabbeaa7f3bfe8de22549269940f3",
+    "url": "original-notes/9bdb3c6c2-ADMIN_SETUP.md",
+    "title": "Account and administrator setup",
+    "paths": [
+      "ADMIN_SETUP.md"
+    ]
+  },
+  {
+    "file": "README_CLOUDFLARE.md",
+    "date": "2026-11-04",
+    "commit": "d4673841b79f0223392c84f90efcc9810032878a",
+    "blob": "98ee1bbdbb5c6dcfacaca213016df65b98ed1bad",
+    "url": "original-notes/98ee1bbdb-README_CLOUDFLARE.md",
+    "title": "Cloudflare deployment",
+    "paths": [
+      "README_CLOUDFLARE.md"
+    ]
+  },
+  {
+    "file": "README_CLOUDFLARE.md",
+    "date": "2026-11-04",
+    "commit": "c3e8d9cea5b9273fc75b995328cea4d9b7780749",
+    "blob": "049e588db7ad615d8a1c5a534a5aee0b6e805c76",
+    "url": "original-notes/049e588db-README_CLOUDFLARE.md",
+    "title": "Cloudflare deployment",
+    "paths": [
+      "README_CLOUDFLARE.md"
+    ]
+  },
+  {
+    "file": "README_CLOUDFLARE.md",
+    "date": "2026-11-04",
+    "commit": "4db5ab806ef3639df4caad2ba368cdedba425083",
+    "blob": "504d120b4da9cc54546bdc004857be8ae96e00c6",
+    "url": "original-notes/504d120b4-README_CLOUDFLARE.md",
+    "title": "Cloudflare deployment",
+    "paths": [
+      "README_CLOUDFLARE.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-04",
+    "commit": "d4673841b79f0223392c84f90efcc9810032878a",
+    "blob": "f6bb5b9a3d05f6ba6961d261f29779a5ee8a73e0",
+    "url": "original-notes/f6bb5b9a3-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-04",
+    "commit": "c3e8d9cea5b9273fc75b995328cea4d9b7780749",
+    "blob": "fc615efe3a0661442c262c69d593fd759828e7ee",
+    "url": "original-notes/fc615efe3-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-04",
+    "commit": "4db5ab806ef3639df4caad2ba368cdedba425083",
+    "blob": "30a161bcea765b605e80307d1e8f7be0c8a88fd1",
+    "url": "original-notes/30a161bce-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "BUILD_NOTES.md",
+    "date": "2026-11-05",
+    "commit": "f9be71f20070c9e1095835800ada931c973e0969",
+    "blob": "f0545b769828b894ab9a709137f182033ffd64cb",
+    "url": "original-notes/f0545b769-BUILD_NOTES.md",
+    "title": "Hex Settlers — Invite Lobby + Account Menu update",
+    "paths": [
+      "BUILD_NOTES.md",
+      ".archive-v57/Hex-Settlers/BUILD_NOTES.md"
+    ]
+  },
+  {
+    "file": "NOVEMBER_2026_BUILD_NOTES.md",
+    "date": "2026-11-05",
+    "commit": "2d77ca8eda73b4b35ce0709e2ed44db758942dad",
+    "blob": "4a7d73943225dc55c72c901cfad776a3e6579ad6",
+    "url": "original-notes/4a7d73943-NOVEMBER_2026_BUILD_NOTES.md",
+    "title": "Hex Settlers — November 2026 update",
+    "paths": [
+      "NOVEMBER_2026_BUILD_NOTES.md"
+    ]
+  },
+  {
+    "file": "NOVEMBER_2026_BUILD_NOTES.md",
+    "date": "2026-11-05",
+    "commit": "160e00a2f6a2833b0b94d4b7f3ed682765690460",
+    "blob": "3056a1b39bb8d56156eee631124848ac112942cc",
+    "url": "original-notes/3056a1b39-NOVEMBER_2026_BUILD_NOTES.md",
+    "title": "Hex Settlers — November 2026 update",
+    "paths": [
+      "NOVEMBER_2026_BUILD_NOTES.md",
+      ".archive-v57/Hex-Settlers/NOVEMBER_2026_BUILD_NOTES.md"
+    ]
+  },
+  {
+    "file": "RANKED_RATING_UPDATE.md",
+    "date": "2026-11-05",
+    "commit": "56ff7af9213d3e2e25ccf98b0a1d976330429e42",
+    "blob": "2126f67d63fe94528a23c14e6a0cfd6a9a6b9f00",
+    "url": "original-notes/2126f67d6-RANKED_RATING_UPDATE.md",
+    "title": "Ranked Rating Season Reset (v13)",
+    "paths": [
+      "RANKED_RATING_UPDATE.md",
+      ".archive-v57/Hex-Settlers/RANKED_RATING_UPDATE.md"
+    ]
+  },
+  {
+    "file": "RATING_AND_MOBILE_V14.md",
+    "date": "2026-11-05",
+    "commit": "c50f1fc05cb0b7aacd73c61e803d32035b3a98fe",
+    "blob": "26000f34cc7d0721d314c37ecfbab0f7064f090c",
+    "url": "original-notes/26000f34c-RATING_AND_MOBILE_V14.md",
+    "title": "Hex Settlers v14 — Rating Management, Mobile Controls, and Flexible Ranked Matchmaking",
+    "paths": [
+      "RATING_AND_MOBILE_V14.md",
+      ".archive-v57/Hex-Settlers/RATING_AND_MOBILE_V14.md"
+    ]
+  },
+  {
+    "file": "docs/HEX_SETTLERS_GAME_REFERENCE.md",
+    "date": "2026-11-06",
+    "commit": "a0abeb11c2151367b1ade3b11b68614b59f974e7",
+    "blob": "fc81fa0d1bec5c6444a99b8543d91bab0e20139f",
+    "url": "original-notes/fc81fa0d1-docs-HEX_SETTLERS_GAME_REFERENCE.md",
+    "title": "Hex Settlers: Player and Diagnostic Reference",
+    "paths": [
+      "docs/HEX_SETTLERS_GAME_REFERENCE.md"
+    ]
+  },
+  {
+    "file": "docs/HEX_SETTLERS_GAME_REFERENCE.md",
+    "date": "2026-11-06",
+    "commit": "fcb408547ee8b5e7a7e1bf053f37df1ea958618d",
+    "blob": "0a589c4bbbf954ee86d203037e2bf566ad1c59ed",
+    "url": "original-notes/0a589c4bb-docs-HEX_SETTLERS_GAME_REFERENCE.md",
+    "title": "Hex Settlers Engineering Diagnostic Reference",
+    "paths": [
+      "docs/HEX_SETTLERS_GAME_REFERENCE.md"
+    ]
+  },
+  {
+    "file": "GAME_PANELS_AND_SCALING_V31_RELEASE_NOTES.md",
+    "date": "2026-11-06",
+    "commit": "d55c791e4829ed20c8a0be0124638932cfc3094c",
+    "blob": "d097ca256ca0900a5117d1fd5b6d777faabcced4",
+    "url": "original-notes/d097ca256-GAME_PANELS_AND_SCALING_V31_RELEASE_NOTES.md",
+    "title": "Hex Settlers v31 — Game Panels, Resources, Scaling",
+    "paths": [
+      "GAME_PANELS_AND_SCALING_V31_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/GAME_PANELS_AND_SCALING_V31_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "GAME_PANELS_V23_RELEASE_NOTES.md",
+    "date": "2026-11-06",
+    "commit": "ea985388064dd39c54fe79302baf23b2c60d5d7e",
+    "blob": "eeda004f7452f6ff2e50d1a6dd54f70e6214c313",
+    "url": "original-notes/eeda004f7-GAME_PANELS_V23_RELEASE_NOTES.md",
+    "title": "Hex Settlers — Game Panels / Settings Templates v23",
+    "paths": [
+      "GAME_PANELS_V23_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/GAME_PANELS_V23_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "GAME_PANELS_V24_RELEASE_NOTES.md",
+    "date": "2026-11-06",
+    "commit": "f47cc3927bfdfb7aebf92623895c0793e808f3c2",
+    "blob": "2ad2e526010be9ab2096a430ce6c2cad60605a57",
+    "url": "original-notes/2ad2e5260-GAME_PANELS_V24_RELEASE_NOTES.md",
+    "title": "Hex Settlers v24 — desktop/mobile layout corrections",
+    "paths": [
+      "GAME_PANELS_V24_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/GAME_PANELS_V24_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "HUD_ORB_DEV_SCALE_V28_RELEASE_NOTES.md",
+    "date": "2026-11-06",
+    "commit": "eeb2e49b743b2c54cd87fb03dc84f519a44b212c",
+    "blob": "8ad41275e8e8bd6337f6b4021b6b40e5f45f03b2",
+    "url": "original-notes/8ad41275e-HUD_ORB_DEV_SCALE_V28_RELEASE_NOTES.md",
+    "title": "Hex Settlers — HUD Orb & Development Cards Scaler v28",
+    "paths": [
+      "HUD_ORB_DEV_SCALE_V28_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/HUD_ORB_DEV_SCALE_V28_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "HUD_SCALING_AND_CLOCK_V26_RELEASE_NOTES.md",
+    "date": "2026-11-06",
+    "commit": "67e22520620fa961c1ffa572294355ca660f3bd5",
+    "blob": "32eda66c3f3facb6bc3d81894a99cef5688d2e8d",
+    "url": "original-notes/32eda66c3-HUD_SCALING_AND_CLOCK_V26_RELEASE_NOTES.md",
+    "title": "Hex Settlers — HUD Scaling & Mobile Clock v26",
+    "paths": [
+      "HUD_SCALING_AND_CLOCK_V26_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/HUD_SCALING_AND_CLOCK_V26_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "MOBILE_CLOCK_SURFACE_V27_RELEASE_NOTES.md",
+    "date": "2026-11-06",
+    "commit": "a147ee19595143f4d1775653ab61ce4beaa44285",
+    "blob": "9191a0f00695a24cfcd1df9a459e3433b1e77c4f",
+    "url": "original-notes/9191a0f00-MOBILE_CLOCK_SURFACE_V27_RELEASE_NOTES.md",
+    "title": "Hex Settlers — Mobile Clock Surface v27",
+    "paths": [
+      "MOBILE_CLOCK_SURFACE_V27_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/MOBILE_CLOCK_SURFACE_V27_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "MOBILE_FRIENDS_V30_RELEASE_NOTES.md",
+    "date": "2026-11-06",
+    "commit": "2b1e7c97719d104148970e3cff857e926a9b7d13",
+    "blob": "0d402260615033347c172feb3e67ba3e08836ca9",
+    "url": "original-notes/0d4022606-MOBILE_FRIENDS_V30_RELEASE_NOTES.md",
+    "title": "Hex Settlers v30 — mobile lobby and friends",
+    "paths": [
+      "MOBILE_FRIENDS_V30_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/MOBILE_FRIENDS_V30_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "MOBILE_SPLIT_V21_RELEASE_NOTES.md",
+    "date": "2026-11-06",
+    "commit": "294301d5b62913fa497dfff4306041a187e183fa",
+    "blob": "b7a5afac74b1d89434d2f851d7604de6604382d9",
+    "url": "original-notes/b7a5afac7-MOBILE_SPLIT_V21_RELEASE_NOTES.md",
+    "title": "Hex Settlers – Mobile Split-Screen Update v21",
+    "paths": [
+      "MOBILE_SPLIT_V21_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/MOBILE_SPLIT_V21_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "MOBILE_SUMMARY_V22_RELEASE_NOTES.md",
+    "date": "2026-11-06",
+    "commit": "e4c2b9c1483bf9fe649fdbf5243dae3006965c23",
+    "blob": "998fc00e4e45cc62181b0c654e792bf69933cf54",
+    "url": "original-notes/998fc00e4-MOBILE_SUMMARY_V22_RELEASE_NOTES.md",
+    "title": "Hex Settlers — Mobile Game Summary Layout v22",
+    "paths": [
+      "MOBILE_SUMMARY_V22_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/MOBILE_SUMMARY_V22_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "RANKED_V16_RELEASE_NOTES.md",
+    "date": "2026-11-06",
+    "commit": "bca76fa7b39b051d33b5ffab09ff2de4e2276dda",
+    "blob": "c0f8ef345eb050e096bc81a8b4e5137728e66ca7",
+    "url": "original-notes/c0f8ef345-RANKED_V16_RELEASE_NOTES.md",
+    "title": "Hex Settlers — Ranked match update v16",
+    "paths": [
+      "RANKED_V16_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/RANKED_V16_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "RANKED_V17_RELEASE_NOTES.md",
+    "date": "2026-11-06",
+    "commit": "2c134137208a513d8feaa2f44d989635beb83fe5",
+    "blob": "39191f7ae6f781d86f1564fbdfa7f658d7167271",
+    "url": "original-notes/39191f7ae-RANKED_V17_RELEASE_NOTES.md",
+    "title": "Hex Settlers — Ranked Lobby & Scenario Voting v17",
+    "paths": [
+      "RANKED_V17_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/RANKED_V17_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "RANKED_V18_RELEASE_NOTES.md",
+    "date": "2026-11-06",
+    "commit": "4f2990be913d06cc7b474cdbf02939ef72023636",
+    "blob": "a8598af17c26ed6eaa1ac7a100b3bf02ffe41efb",
+    "url": "original-notes/a8598af17-RANKED_V18_RELEASE_NOTES.md",
+    "title": "Hex Settlers — Ranked Lobby v18",
+    "paths": [
+      "RANKED_V18_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/RANKED_V18_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "RANKED_V19_RELEASE_NOTES.md",
+    "date": "2026-11-06",
+    "commit": "b169299c3e9181e6b63856c844e4cb24e4e75b4d",
+    "blob": "071c76d76d3621675336b99dc9e0fe56c3de4a79",
+    "url": "original-notes/071c76d76-RANKED_V19_RELEASE_NOTES.md",
+    "title": "Hex Settlers — Ranked Lobby v19",
+    "paths": [
+      "RANKED_V19_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/RANKED_V19_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "RANKED_V20_RELEASE_NOTES.md",
+    "date": "2026-11-06",
+    "commit": "99d962b419d16ec437a92e975c96ca14d653d9b3",
+    "blob": "a9da095030fc1fe0570065510ba8e5171a0df6f1",
+    "url": "original-notes/a9da09503-RANKED_V20_RELEASE_NOTES.md",
+    "title": "Hex Settlers — v20 (Game Exit and End Game Reliability)",
+    "paths": [
+      "RANKED_V20_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/RANKED_V20_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-06",
+    "commit": "a0abeb11c2151367b1ade3b11b68614b59f974e7",
+    "blob": "a5a0d8d9ef0b39c5a07b3edcf48d16b43222c369",
+    "url": "original-notes/a5a0d8d9e-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-06",
+    "commit": "fcb408547ee8b5e7a7e1bf053f37df1ea958618d",
+    "blob": "4857a37e19702517b7360a4cb8b69190bb6ee0c4",
+    "url": "original-notes/4857a37e1-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "RESOURCES_AND_TURN_BUTTONS_V29_RELEASE_NOTES.md",
+    "date": "2026-11-06",
+    "commit": "2b1e7c97719d104148970e3cff857e926a9b7d13",
+    "blob": "0b4340fbf6cd6f39bbd6dfc35c6c166f56227e06",
+    "url": "original-notes/0b4340fbf-RESOURCES_AND_TURN_BUTTONS_V29_RELEASE_NOTES.md",
+    "title": "Hex Settlers — Resources and Turn Controls v29",
+    "paths": [
+      "RESOURCES_AND_TURN_BUTTONS_V29_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/RESOURCES_AND_TURN_BUTTONS_V29_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS_V31.txt",
+    "date": "2026-11-06",
+    "commit": "d55c791e4829ed20c8a0be0124638932cfc3094c",
+    "blob": "77dde4006c8925b1e9751969653fa59e2c08bd5a",
+    "url": "original-notes/77dde4006-TEST_RESULTS_V31.txt",
+    "title": "Hex Settlers v31 test results",
+    "paths": [
+      "TEST_RESULTS_V31.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-11-06",
+    "commit": "4f2990be913d06cc7b474cdbf02939ef72023636",
+    "blob": "ac106727c88979c03827c4be1633ef1e4a4e6fad",
+    "url": "original-notes/ac106727c-TEST_RESULTS.txt",
+    "title": "Hex Settlers validation results",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-11-06",
+    "commit": "b169299c3e9181e6b63856c844e4cb24e4e75b4d",
+    "blob": "6d759645e04cbdfcd1a7e6729292498b6246f391",
+    "url": "original-notes/6d759645e-TEST_RESULTS.txt",
+    "title": "Hex Settlers Ranked Lobby v19",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-11-06",
+    "commit": "99d962b419d16ec437a92e975c96ca14d653d9b3",
+    "blob": "405a1db1b6593ce47ebf59fdd9f0d54cb8517eb5",
+    "url": "original-notes/405a1db1b-TEST_RESULTS.txt",
+    "title": "Hex Settlers v20 regression results — November 6, 2026",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-11-06",
+    "commit": "294301d5b62913fa497dfff4306041a187e183fa",
+    "blob": "f7371d7ba6f7aee6875b404ab4046fe41bd6b1b5",
+    "url": "original-notes/f7371d7ba-TEST_RESULTS.txt",
+    "title": "Hex Settlers — mobile split layout v21",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-11-06",
+    "commit": "f47cc3927bfdfb7aebf92623895c0793e808f3c2",
+    "blob": "bf306fee1c01f5a90bb4b0215b8f68dfd278464c",
+    "url": "original-notes/bf306fee1-TEST_RESULTS.txt",
+    "title": "Hex Settlers v24 / Game Panels layout correction",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-11-06",
+    "commit": "4a7c122c0563a58162c463087d1c56d0c69c0b80",
+    "blob": "ce567a30041458d1eac6e62b62177bc676e33800",
+    "url": "original-notes/ce567a300-TEST_RESULTS.txt",
+    "title": "Hex Settlers v25 / Global Unranked Rating",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-11-06",
+    "commit": "67e22520620fa961c1ffa572294355ca660f3bd5",
+    "blob": "c368cd3a65fc6e5d5dbc80d77de9cdb83720476e",
+    "url": "original-notes/c368cd3a6-TEST_RESULTS.txt",
+    "title": "Hex Settlers v26 — HUD Scaling & Clock",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-11-06",
+    "commit": "a147ee19595143f4d1775653ab61ce4beaa44285",
+    "blob": "0c3a2502b175745fea3ef4de7157a301a955afa5",
+    "url": "original-notes/0c3a2502b-TEST_RESULTS.txt",
+    "title": "Hex Settlers v27 - Mobile Clock Surface",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "UNRANKED_RATING_V25_RELEASE_NOTES.md",
+    "date": "2026-11-06",
+    "commit": "4a7c122c0563a58162c463087d1c56d0c69c0b80",
+    "blob": "863b14a58e159287cfa8b56035569428a44ce0d7",
+    "url": "original-notes/863b14a58-UNRANKED_RATING_V25_RELEASE_NOTES.md",
+    "title": "Hex Settlers v25 — Global Unranked Rating",
+    "paths": [
+      "UNRANKED_RATING_V25_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/UNRANKED_RATING_V25_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "CARTOGRAPHER_RANKED_V33_RELEASE_NOTES.md",
+    "date": "2026-11-07",
+    "commit": "75abddd7bb213bd4e308fbad049bcb15a32e4668",
+    "blob": "6adf0bb38e7a1cdac556da7a124902120978f435",
+    "url": "original-notes/6adf0bb38-CARTOGRAPHER_RANKED_V33_RELEASE_NOTES.md",
+    "title": "Hex Settlers v33 — Cartographer ranked ballot and draft timer fix",
+    "paths": [
+      "CARTOGRAPHER_RANKED_V33_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/CARTOGRAPHER_RANKED_V33_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "README_CLOUDFLARE.md",
+    "date": "2026-11-07",
+    "commit": "46581f236979f2b3c3d115d06aa12d3037de885f",
+    "blob": "5cee8e53332a970abfdf3763c69babf8c5fdd73a",
+    "url": "original-notes/5cee8e533-README_CLOUDFLARE.md",
+    "title": "Cloudflare deployment",
+    "paths": [
+      "README_CLOUDFLARE.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-07",
+    "commit": "2e2059a461d4da47d00d298d614dc8a3733aa085",
+    "blob": "597fd3bd5466463ce4b79814786f8f4bb88fbad7",
+    "url": "original-notes/597fd3bd5-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-07",
+    "commit": "53983a6db9f9c91d7a57a718a91fc617e611d97d",
+    "blob": "3f00ee6b429275a4ebe644ba6d0c68e1a6dc2bb3",
+    "url": "original-notes/3f00ee6b4-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-07",
+    "commit": "93afd31bce09f1526a7c22dd125bc725a4c3369c",
+    "blob": "c70802fd1dc3b65250bb8740826a9d54b974d9eb",
+    "url": "original-notes/c70802fd1-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-07",
+    "commit": "6246c8e904dc5b5d6cd2915c0052e3e2b82dc0e3",
+    "blob": "40fca58bbae169ca6d1b82fe6594fc79df6c5740",
+    "url": "original-notes/40fca58bb-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-07",
+    "commit": "46581f236979f2b3c3d115d06aa12d3037de885f",
+    "blob": "cf8aaf49b8d3c8f270e456ac9746daa59251f92b",
+    "url": "original-notes/cf8aaf49b-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "RECENT_LOBBY_V32_RELEASE_NOTES.md",
+    "date": "2026-11-07",
+    "commit": "3c926fd2e8bb6a0b510f7240ba873c373d4639ab",
+    "blob": "98f203cf4477135747cb5af9998c8abece95db8e",
+    "url": "original-notes/98f203cf4-RECENT_LOBBY_V32_RELEASE_NOTES.md",
+    "title": "Hex Settlers v32 — Recent Lobby Recovery and Blank Board Fix",
+    "paths": [
+      "RECENT_LOBBY_V32_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/RECENT_LOBBY_V32_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS_V32.txt",
+    "date": "2026-11-07",
+    "commit": "3c926fd2e8bb6a0b510f7240ba873c373d4639ab",
+    "blob": "26f1b01d4bbbc449bbac0fd53cd79bbdd6a959b6",
+    "url": "original-notes/26f1b01d4-TEST_RESULTS_V32.txt",
+    "title": "Hex Settlers v32 validation",
+    "paths": [
+      "TEST_RESULTS_V32.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS_V33.txt",
+    "date": "2026-11-07",
+    "commit": "75abddd7bb213bd4e308fbad049bcb15a32e4668",
+    "blob": "44c8b49ee6dbb9a34e9d7dac1b7072a2d8907aff",
+    "url": "original-notes/44c8b49ee-TEST_RESULTS_V33.txt",
+    "title": "TAP version 13",
+    "paths": [
+      "TEST_RESULTS_V33.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS_V34.txt",
+    "date": "2026-11-07",
+    "commit": "10db7018aa0e86053b1dec0cf50844ce0715daa3",
+    "blob": "7a4cfe214090524a7e7b73073b2f49509c1eb8b1",
+    "url": "original-notes/7a4cfe214-TEST_RESULTS_V34.txt",
+    "title": "> hex-settlers@1.0.0 test",
+    "paths": [
+      "TEST_RESULTS_V34.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS_V35.txt",
+    "date": "2026-11-07",
+    "commit": "a0738ee48f8465382c541336a2f1c93816b16363",
+    "blob": "f9e5cfb3f88eed564f78ba685a1623ca1385b22f",
+    "url": "original-notes/f9e5cfb3f-TEST_RESULTS_V35.txt",
+    "title": "TAP version 13",
+    "paths": [
+      "TEST_RESULTS_V35.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS_V36.txt",
+    "date": "2026-11-07",
+    "commit": "409fa2adf27ca4571924538d759c9c796efcf52c",
+    "blob": "8e35e4a2d9619e5348399f126842776cd20b4ed8",
+    "url": "original-notes/8e35e4a2d-TEST_RESULTS_V36.txt",
+    "title": "> hex-settlers@1.0.0 check",
+    "paths": [
+      "TEST_RESULTS_V36.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS_V37.txt",
+    "date": "2026-11-07",
+    "commit": "a3601692580bc6356654d315cd58637b68077e7b",
+    "blob": "cf40a80c2a96e19e3845ca53ad5d8116aa09a5f1",
+    "url": "original-notes/cf40a80c2-TEST_RESULTS_V37.txt",
+    "title": "TAP version 13",
+    "paths": [
+      "TEST_RESULTS_V37.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS_V38.txt",
+    "date": "2026-11-07",
+    "commit": "c029a654858f3c94ba9632049fee9294c729c8fe",
+    "blob": "5f74599781d7263c4fa01fdf59f1b5520a95f695",
+    "url": "original-notes/5f7459978-TEST_RESULTS_V38.txt",
+    "title": "> hex-settlers@1.0.0 check",
+    "paths": [
+      "TEST_RESULTS_V38.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS_V39.txt",
+    "date": "2026-11-07",
+    "commit": "2e2059a461d4da47d00d298d614dc8a3733aa085",
+    "blob": "ae721f8b1b693d66e8997ea856c3ea1efb713dae",
+    "url": "original-notes/ae721f8b1-TEST_RESULTS_V39.txt",
+    "title": "> hex-settlers@1.0.0 check",
+    "paths": [
+      "TEST_RESULTS_V39.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS_V40.txt",
+    "date": "2026-11-07",
+    "commit": "53983a6db9f9c91d7a57a718a91fc617e611d97d",
+    "blob": "5fb16af8ea306011a2d7ba3353f84048179b677e",
+    "url": "original-notes/5fb16af8e-TEST_RESULTS_V40.txt",
+    "title": "> hex-settlers@1.0.0 test",
+    "paths": [
+      "TEST_RESULTS_V40.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS_V42.txt",
+    "date": "2026-11-07",
+    "commit": "fe31e1e8d799fa214c049d1cbd5feee2b40bc9d5",
+    "blob": "cdcc0fd76bbdc156e70ccdf492167faa1e97ec53",
+    "url": "original-notes/cdcc0fd76-TEST_RESULTS_V42.txt",
+    "title": "TAP version 13",
+    "paths": [
+      "TEST_RESULTS_V42.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS_V43.txt",
+    "date": "2026-11-07",
+    "commit": "77072f9b4509997fe9cd57795517df12d2af1908",
+    "blob": "cb7b7937a5583d1aa2c03b1460c800b3414c0267",
+    "url": "original-notes/cb7b7937a-TEST_RESULTS_V43.txt",
+    "title": "> hex-settlers@1.0.0 check",
+    "paths": [
+      "TEST_RESULTS_V43.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS_V47.txt",
+    "date": "2026-11-07",
+    "commit": "6246c8e904dc5b5d6cd2915c0052e3e2b82dc0e3",
+    "blob": "f7a00f011916ce54760f05e982195b136b7e1af9",
+    "url": "original-notes/f7a00f011-TEST_RESULTS_V47.txt",
+    "title": "TAP version 13",
+    "paths": [
+      "TEST_RESULTS_V47.txt"
+    ]
+  },
+  {
+    "file": "V34_RELEASE_NOTES.md",
+    "date": "2026-11-07",
+    "commit": "10db7018aa0e86053b1dec0cf50844ce0715daa3",
+    "blob": "fcd21dd38b1eb5f4e95b81f86b8deb9bc6ec6e27",
+    "url": "original-notes/fcd21dd38-V34_RELEASE_NOTES.md",
+    "title": "Hex Settlers v34 — Casual Play, Portable Replays, Custom Maps, Lobby Splitter",
+    "paths": [
+      "V34_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/V34_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V35_RELEASE_NOTES.md",
+    "date": "2026-11-07",
+    "commit": "a0738ee48f8465382c541336a2f1c93816b16363",
+    "blob": "1d84e5ec108ec41e351ce68251caf7f25276561b",
+    "url": "original-notes/1d84e5ec1-V35_RELEASE_NOTES.md",
+    "title": "Hex Settlers v35 — Lobby and Replay UI Fixes",
+    "paths": [
+      "V35_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/V35_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V36_RELEASE_NOTES.md",
+    "date": "2026-11-07",
+    "commit": "409fa2adf27ca4571924538d759c9c796efcf52c",
+    "blob": "f56732c5f08dbe382d1bb83e8bf112fa5d2b10b7",
+    "url": "original-notes/f56732c5f-V36_RELEASE_NOTES.md",
+    "title": "Hex Settlers v36 — Game Type Switching and Ranked Navigation",
+    "paths": [
+      "V36_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/V36_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V37_RELEASE_NOTES.md",
+    "date": "2026-11-07",
+    "commit": "a3601692580bc6356654d315cd58637b68077e7b",
+    "blob": "78202d614c9512a82b8c40878867331376cae3d7",
+    "url": "original-notes/78202d614-V37_RELEASE_NOTES.md",
+    "title": "Hex Settlers v37 — Fixed clock width and wrapped action messages",
+    "paths": [
+      "V37_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/V37_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V38_RELEASE_NOTES.md",
+    "date": "2026-11-07",
+    "commit": "c029a654858f3c94ba9632049fee9294c729c8fe",
+    "blob": "4df9b1cd1fe790fdbea274b925c38f02b2dc5489",
+    "url": "original-notes/4df9b1cd1-V38_RELEASE_NOTES.md",
+    "title": "Hex Settlers v38 — Casual Rules, Admin Dashboard, History Management & Health",
+    "paths": [
+      "V38_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/V38_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V39_RELEASE_NOTES.md",
+    "date": "2026-11-07",
+    "commit": "2e2059a461d4da47d00d298d614dc8a3733aa085",
+    "blob": "a97860eb6745f97e5701ed460fcd6dde79542ba8",
+    "url": "original-notes/a97860eb6-V39_RELEASE_NOTES.md",
+    "title": "Hex Settlers v39 — Admin Account Tabs & Automatic GitHub Versioning",
+    "paths": [
+      "V39_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/V39_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V40_RELEASE_NOTES.md",
+    "date": "2026-11-07",
+    "commit": "53983a6db9f9c91d7a57a718a91fc617e611d97d",
+    "blob": "3877d49abc29eac59c5af89e89b25ac8f5d82b6f",
+    "url": "original-notes/3877d49ab-V40_RELEASE_NOTES.md",
+    "title": "Hex Settlers v40 — 7–8 Player Custom Map Workshop",
+    "paths": [
+      "V40_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/V40_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V41_RELEASE_NOTES.md",
+    "date": "2026-11-07",
+    "commit": "bfed351fc8eafbdd1b0e9ddb826da50e0443cea3",
+    "blob": "bbd3a0ad9c291e27fb450cc672847cfe40b1eed4",
+    "url": "original-notes/bbd3a0ad9-V41_RELEASE_NOTES.md",
+    "title": "Hex Settlers — v41: Permanent 7–8 Player Maps and Custom Fog",
+    "paths": [
+      "V41_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V41_RELEASE_NOTES.md",
+    "date": "2026-11-07",
+    "commit": "1306975c5135c66483e3e2297c2f9bd2a961141b",
+    "blob": "cf207dcf26c9c9eee6e951a9f6c5bd6d687b23c8",
+    "url": "original-notes/cf207dcf2-V41_RELEASE_NOTES.md",
+    "title": "Hex Settlers v41 — Permanent 7–8 Player Maps",
+    "paths": [
+      "V41_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/V41_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V42_RELEASE_NOTES.md",
+    "date": "2026-11-07",
+    "commit": "fe31e1e8d799fa214c049d1cbd5feee2b40bc9d5",
+    "blob": "3f34fc2bad81d4a7486f14f0b37320dae5e140ff",
+    "url": "original-notes/3f34fc2ba-V42_RELEASE_NOTES.md",
+    "title": "Hex Settlers v42 — 7–8 Player Fog Island Corner Correction",
+    "paths": [
+      "V42_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/V42_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V43_RELEASE_NOTES.md",
+    "date": "2026-11-07",
+    "commit": "77072f9b4509997fe9cd57795517df12d2af1908",
+    "blob": "ad11cec092d5fa37051f379c8de2d74e9b40e9d0",
+    "url": "original-notes/ad11cec09-V43_RELEASE_NOTES.md",
+    "title": "Hex Settlers v43 — Unified Cartographer/Scattered Tiles and Eight-Seat AI Fill",
+    "paths": [
+      "V43_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/V43_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V44_RELEASE_NOTES.md",
+    "date": "2026-11-07",
+    "commit": "93afd31bce09f1526a7c22dd125bc725a4c3369c",
+    "blob": "b48005ef53ac77aa935fbb2f27e90cab0b3af8da",
+    "url": "original-notes/b48005ef5-V44_RELEASE_NOTES.md",
+    "title": "Hex Settlers v44 — Game Setup Player Count & Fixed Custom Map Editor",
+    "paths": [
+      "V44_RELEASE_NOTES.md",
+      "V44_RELEASE_NOTE.md",
+      ".archive-v57/Hex-Settlers/V44_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V45_RELEASE_NOTES.md",
+    "date": "2026-11-07",
+    "commit": "93afd31bce09f1526a7c22dd125bc725a4c3369c",
+    "blob": "9cc9263826255c7ca54e7f0f6501ce8836a20676",
+    "url": "original-notes/9cc926382-V45_RELEASE_NOTES.md",
+    "title": "Hex Settlers v45 — Compact Turn Clock + Expanded Scenario Victory Defaults",
+    "paths": [
+      "V45_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/V45_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V46_RELEASE_NOTES.md",
+    "date": "2026-11-07",
+    "commit": "e16f768b36ef1799e33cc5a6f47271b70d61cf0a",
+    "blob": "a1eab6589c3516af16a132bdedb484a6e2f277d3",
+    "url": "original-notes/a1eab6589-V46_RELEASE_NOTES.md",
+    "title": "Hex Settlers v46 — Automatic 7–8-Player Map Previews by Occupied Seats",
+    "paths": [
+      "V46_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/V46_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V47_RELEASE_NOTES.md",
+    "date": "2026-11-07",
+    "commit": "6246c8e904dc5b5d6cd2915c0052e3e2b82dc0e3",
+    "blob": "0b7c8bd55c3c8892a62e32c4fd40caa48e6e8637",
+    "url": "original-notes/0b7c8bd55-V47_RELEASE_NOTES.md",
+    "title": "Hex Settlers v47 — Simplified Game Setup and Invite Link",
+    "paths": [
+      "V47_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/V47_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V48_RELEASE_NOTES.md",
+    "date": "2026-11-07",
+    "commit": "46581f236979f2b3c3d115d06aa12d3037de885f",
+    "blob": "0bb43d2a3522bc533e0bf4eba68c1949ab29946a",
+    "url": "original-notes/0bb43d2a3-V48_RELEASE_NOTES.md",
+    "title": "Hex Settlers v48 — Scenario Rules, Server Health & Security",
+    "paths": [
+      "V48_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/V48_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V48_SECURITY_AND_RELIABILITY_AUDIT.md",
+    "date": "2026-11-07",
+    "commit": "46581f236979f2b3c3d115d06aa12d3037de885f",
+    "blob": "f7b461d6e44ac04345c4f6425b943d3e6491db58",
+    "url": "original-notes/f7b461d6e-V48_SECURITY_AND_RELIABILITY_AUDIT.md",
+    "title": "V48 — Security and Reliability Audit",
+    "paths": [
+      "V48_SECURITY_AND_RELIABILITY_AUDIT.md",
+      ".archive-v57/Hex-Settlers/V48_SECURITY_AND_RELIABILITY_AUDIT.md"
+    ]
+  },
+  {
+    "file": "CLOUDFLARE_ONLY_DEPLOYMENT.md",
+    "date": "2026-11-08",
+    "commit": "614fd1633d8b18c0a6cb63cde5bf686c513b9de2",
+    "blob": "2ca104e91e8e8c9dbc3ab8310e33c246ba2f4ae8",
+    "url": "original-notes/2ca104e91-CLOUDFLARE_ONLY_DEPLOYMENT.md",
+    "title": "Hex Settlers v49 — Railway-independent Cloudflare deployment (Workers Paid)",
+    "paths": [
+      "CLOUDFLARE_ONLY_DEPLOYMENT.md"
+    ]
+  },
+  {
+    "file": "GITHUB_CLOUDFLARE_AUTODEPLOY.md",
+    "date": "2026-11-08",
+    "commit": "8c82880d2ce20965b2a9fc4c72eadda14fcfc688",
+    "blob": "9c066d3e7d1d7e1aab575967d446249776bfc18a",
+    "url": "original-notes/9c066d3e7-GITHUB_CLOUDFLARE_AUTODEPLOY.md",
+    "title": "Hex Settlers: GitHub -> existing Cloudflare staging Worker",
+    "paths": [
+      "GITHUB_CLOUDFLARE_AUTODEPLOY.md"
+    ]
+  },
+  {
+    "file": "GITHUB_CLOUDFLARE_AUTODEPLOY.md",
+    "date": "2026-11-08",
+    "commit": "7ca7953173f66c9fceec526a1a7197ce0e8d8549",
+    "blob": "b5701dc9f255040d05341fe4df49cae49081cdef",
+    "url": "original-notes/b5701dc9f-GITHUB_CLOUDFLARE_AUTODEPLOY.md",
+    "title": "Hex Settlers: GitHub -> existing Cloudflare staging Worker",
+    "paths": [
+      "GITHUB_CLOUDFLARE_AUTODEPLOY.md"
+    ]
+  },
+  {
+    "file": "GITHUB_CLOUDFLARE_AUTODEPLOY.md",
+    "date": "2026-11-08",
+    "commit": "b39f8fc44ac4a5e652f3bff52df7cb09a5ebf687",
+    "blob": "7e20bcd05de7ce8291d66d06c8405bf1b66799d2",
+    "url": "original-notes/7e20bcd05-GITHUB_CLOUDFLARE_AUTODEPLOY.md",
+    "title": "Hex Settlers: GitHub -> existing Cloudflare staging Worker",
+    "paths": [
+      "GITHUB_CLOUDFLARE_AUTODEPLOY.md"
+    ]
+  },
+  {
+    "file": "GITHUB_CLOUDFLARE_AUTODEPLOY.md",
+    "date": "2026-11-08",
+    "commit": "e6d3744b5edabac9b39ffb44d181f0b4b7fb2c5b",
+    "blob": "f7c9a1fcc6ff580154a551b08a7d7ac67c6762f3",
+    "url": "original-notes/f7c9a1fcc-GITHUB_CLOUDFLARE_AUTODEPLOY.md",
+    "title": "Hex Settlers: GitHub -> existing Cloudflare staging Worker",
+    "paths": [
+      "GITHUB_CLOUDFLARE_AUTODEPLOY.md"
+    ]
+  },
+  {
+    "file": "OAUTH_SIGNIN_SETUP.md",
+    "date": "2026-11-08",
+    "commit": "35c66fb7eee19f11c20612db75ed2c9432145484",
+    "blob": "99859b1d0f24fe3009e314fbac14dca3b0282e0e",
+    "url": "original-notes/99859b1d0-OAUTH_SIGNIN_SETUP.md",
+    "title": "Hex Settlers — Google (Gmail), GitHub and Cloudflare sign-in",
+    "paths": [
+      "OAUTH_SIGNIN_SETUP.md",
+      ".archive-v57/Hex-Settlers/OAUTH_SIGNIN_SETUP.md"
+    ]
+  },
+  {
+    "file": "README_CLOUDFLARE.md",
+    "date": "2026-11-08",
+    "commit": "614fd1633d8b18c0a6cb63cde5bf686c513b9de2",
+    "blob": "9b9a67d6080f599411ad67ae4cde70e9dd5ee70b",
+    "url": "original-notes/9b9a67d60-README_CLOUDFLARE.md",
+    "title": "Current Cloudflare deployment: Durable Object + Container + R2",
+    "paths": [
+      "README_CLOUDFLARE.md"
+    ]
+  },
+  {
+    "file": "README_CLOUDFLARE.md",
+    "date": "2026-11-08",
+    "commit": "8c82880d2ce20965b2a9fc4c72eadda14fcfc688",
+    "blob": "6ed5a661f8d76af7b17167744b2b8d952ddbc72b",
+    "url": "original-notes/6ed5a661f-README_CLOUDFLARE.md",
+    "title": "Current Cloudflare deployment: Durable Object + Container + R2",
+    "paths": [
+      "README_CLOUDFLARE.md",
+      ".archive-v57/Hex-Settlers/README_CLOUDFLARE.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-08",
+    "commit": "614fd1633d8b18c0a6cb63cde5bf686c513b9de2",
+    "blob": "c98e6a39a736005478a2aa09be6cd0cf36546977",
+    "url": "original-notes/c98e6a39a-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS_V49_R2_FIX.txt",
+    "date": "2026-11-08",
+    "commit": "614fd1633d8b18c0a6cb63cde5bf686c513b9de2",
+    "blob": "d7408997b310852b9aba68faf33fa352188f8ca4",
+    "url": "original-notes/d7408997b-TEST_RESULTS_V49_R2_FIX.txt",
+    "title": "> hex-settlers@1.0.3 check",
+    "paths": [
+      "TEST_RESULTS_V49_R2_FIX.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS_V49.txt",
+    "date": "2026-11-08",
+    "commit": "614fd1633d8b18c0a6cb63cde5bf686c513b9de2",
+    "blob": "aa158a5baefb35bed27b6c13838c907e74f9c593",
+    "url": "original-notes/aa158a5ba-TEST_RESULTS_V49.txt",
+    "title": "> hex-settlers@1.0.3 test",
+    "paths": [
+      "TEST_RESULTS_V49.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-11-08",
+    "commit": "36ea7210f988aac849f3b377983113e931a0b617",
+    "blob": "7460169d116ad9f0dcdf94d0cb8df42898bc9b2e",
+    "url": "original-notes/7460169d1-TEST_RESULTS.txt",
+    "title": "Hex Settlers v27 - Mobile Clock Surface",
+    "paths": [
+      "TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "TEST_RESULTS.txt",
+    "date": "2026-11-08",
+    "commit": "0a6f28725e76fb4f611d1d34f5206a9147c1a9b9",
+    "blob": "d5888df561ebd9c3eabe874d8eb2aa0918a9aaec",
+    "url": "original-notes/d5888df56-TEST_RESULTS.txt",
+    "title": "Hex Settlers v51 (V1.0.4) — browser lobby preview, click-to-copy room/link, timer/exploration position swap.",
+    "paths": [
+      "TEST_RESULTS.txt",
+      ".archive-v57/Hex-Settlers/TEST_RESULTS.txt"
+    ]
+  },
+  {
+    "file": "V49_1_R2_PERSISTENCE_HOTFIX.md",
+    "date": "2026-11-08",
+    "commit": "614fd1633d8b18c0a6cb63cde5bf686c513b9de2",
+    "blob": "da9b60931d1d4b92b796095588a18b3cdffa4db4",
+    "url": "original-notes/da9b60931-V49_1_R2_PERSISTENCE_HOTFIX.md",
+    "title": "Hex Settlers v49.1 — Cloudflare R2 persistence hotfix",
+    "paths": [
+      "V49_1_R2_PERSISTENCE_HOTFIX.md",
+      ".archive-v57/Hex-Settlers/V49_1_R2_PERSISTENCE_HOTFIX.md"
+    ]
+  },
+  {
+    "file": "V49_CLOUDFLARE_ONLY_RELEASE_NOTES.md",
+    "date": "2026-11-08",
+    "commit": "614fd1633d8b18c0a6cb63cde5bf686c513b9de2",
+    "blob": "b571064ccb122aa095b17f099626a96e7cc1a9d1",
+    "url": "original-notes/b571064cc-V49_CLOUDFLARE_ONLY_RELEASE_NOTES.md",
+    "title": "Hex Settlers v49 — Cloudflare-only compatibility backend",
+    "paths": [
+      "V49_CLOUDFLARE_ONLY_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/V49_CLOUDFLARE_ONLY_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V51_BROWSER_LOBBY_PREVIEW_AND_COPY.md",
+    "date": "2026-11-08",
+    "commit": "0a6f28725e76fb4f611d1d34f5206a9147c1a9b9",
+    "blob": "320ade748a15a9c6bb8f7f9ff95a0a49de592ffc",
+    "url": "original-notes/320ade748-V51_BROWSER_LOBBY_PREVIEW_AND_COPY.md",
+    "title": "Hex Settlers v51 — browser lobby preview and copy controls",
+    "paths": [
+      "V51_BROWSER_LOBBY_PREVIEW_AND_COPY.md",
+      ".archive-v57/Hex-Settlers/V51_BROWSER_LOBBY_PREVIEW_AND_COPY.md"
+    ]
+  },
+  {
+    "file": "V52_LANGUAGE_EXPANSION.md",
+    "date": "2026-11-08",
+    "commit": "7ca7953173f66c9fceec526a1a7197ce0e8d8549",
+    "blob": "7e4e37fd4f564ef5c5d1fd9bd86ccb30d5947413",
+    "url": "original-notes/7e4e37fd4-V52_LANGUAGE_EXPANSION.md",
+    "title": "Hex Settlers v52 — Expanded Offline Language Pack (V1.0.5)",
+    "paths": [
+      "V52_LANGUAGE_EXPANSION.md",
+      ".archive-v57/Hex-Settlers/V52_LANGUAGE_EXPANSION.md"
+    ]
+  },
+  {
+    "file": "V53_JOURNEY_LOBBIES_VERSIONING.md",
+    "date": "2026-11-08",
+    "commit": "b39f8fc44ac4a5e652f3bff52df7cb09a5ebf687",
+    "blob": "fbb3f69a814e51315f09887783c37418316bfa46",
+    "url": "original-notes/fbb3f69a8-V53_JOURNEY_LOBBIES_VERSIONING.md",
+    "title": "Hex Settlers v53 — Journey, Public/Private Rooms, Casual Multiplayer and Release Versioning",
+    "paths": [
+      "V53_JOURNEY_LOBBIES_VERSIONING.md",
+      ".archive-v57/Hex-Settlers/V53_JOURNEY_LOBBIES_VERSIONING.md"
+    ]
+  },
+  {
+    "file": "V54_ALL_GAMES_LOBBY_AND_DISCONNECT.md",
+    "date": "2026-11-08",
+    "commit": "e6d3744b5edabac9b39ffb44d181f0b4b7fb2c5b",
+    "blob": "f39521ecac90b417a49e36333ffacf696535a091",
+    "url": "original-notes/f39521eca-V54_ALL_GAMES_LOBBY_AND_DISCONNECT.md",
+    "title": "Hex Settlers v54 — All Games, Lobby Permissions, and Connection-Aware Timers",
+    "paths": [
+      "V54_ALL_GAMES_LOBBY_AND_DISCONNECT.md",
+      ".archive-v57/Hex-Settlers/V54_ALL_GAMES_LOBBY_AND_DISCONNECT.md"
+    ]
+  },
+  {
+    "file": "V55_PUBLIC_LOBBY_BROWSER_RELEASE_NOTES.md",
+    "date": "2026-11-08",
+    "commit": "3002ac0e19920d581eba6a4981f269cd09c4b50f",
+    "blob": "7a9edbd639174c9a466991b77a835fba404f3f28",
+    "url": "original-notes/7a9edbd63-V55_PUBLIC_LOBBY_BROWSER_RELEASE_NOTES.md",
+    "title": "Public lobby browsing and Casual texture controls",
+    "paths": [
+      "V55_PUBLIC_LOBBY_BROWSER_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/V55_PUBLIC_LOBBY_BROWSER_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V56_PRELOBBY_BACK_NAVIGATION.md",
+    "date": "2026-11-08",
+    "commit": "4c98a6ae0927fd7624f7fe50bed9af506af47b5a",
+    "blob": "5f1b920801cc3481180a99e094c9d4167ff1e5c3",
+    "url": "original-notes/5f1b92080-V56_PRELOBBY_BACK_NAVIGATION.md",
+    "title": "V56 — Pre-lobby Back Navigation Fix",
+    "paths": [
+      "V56_PRELOBBY_BACK_NAVIGATION.md"
+    ]
+  },
+  {
+    "file": "V57_UNIFIED_VISUAL_DESIGN.md",
+    "date": "2026-11-08",
+    "commit": "e543ddbc515106950ebe7ad952c492b0e3064196",
+    "blob": "20be5498cedea7daf3bc95a2f67bcb1889fb15a4",
+    "url": "original-notes/20be5498c-V57_UNIFIED_VISUAL_DESIGN.md",
+    "title": "Hex Settlers — unified visual design update",
+    "paths": [
+      "V57_UNIFIED_VISUAL_DESIGN.md"
+    ]
+  },
+  {
+    "file": "ADMIN_SUBDOMAIN_MIGRATION.md",
+    "date": "2026-11-09",
+    "commit": "49b3bf08c581860e61c78084167b57552d8c5b8e",
+    "blob": "22a68a0f2f530b57dc4c35edb6197dfd7ee790af",
+    "url": "original-notes/22a68a0f2-ADMIN_SUBDOMAIN_MIGRATION.md",
+    "title": "Hex Settlers management portal — admin.hexsettlers.org",
+    "paths": [
+      "ADMIN_SUBDOMAIN_MIGRATION.md",
+      ".archive-v57/Hex-Settlers/ADMIN_SUBDOMAIN_MIGRATION.md"
+    ]
+  },
+  {
+    "file": "CHALLENGE_LEADERBOARD_UPDATE.md",
+    "date": "2026-11-09",
+    "commit": "ddc87851566666e4be16d8ad4d87522d88a35c86",
+    "blob": "5e57ec0c281d80eaa0a29b7c17fde363da58ceb4",
+    "url": "original-notes/5e57ec0c2-CHALLENGE_LEADERBOARD_UPDATE.md",
+    "title": "Challenge Maps — Leaderboard Update",
+    "paths": [
+      "CHALLENGE_LEADERBOARD_UPDATE.md",
+      ".archive-v57/Hex-Settlers/CHALLENGE_LEADERBOARD_UPDATE.md"
+    ]
+  },
+  {
+    "file": "CHALLENGE_MAP_TABBED_LAYOUT.md",
+    "date": "2026-11-09",
+    "commit": "5186aa243da2678677fde1c87c0f1b786e836f23",
+    "blob": "5caa4920019cc9d038f8d244f8cfcf3c6de28d85",
+    "url": "original-notes/5caa49200-CHALLENGE_MAP_TABBED_LAYOUT.md",
+    "title": "Challenge Maps — Full-Width Tabbed Layout",
+    "paths": [
+      "CHALLENGE_MAP_TABBED_LAYOUT.md",
+      ".archive-v57/Hex-Settlers/CHALLENGE_MAP_TABBED_LAYOUT.md"
+    ]
+  },
+  {
+    "file": "CHALLENGE_MAPS_RELEASE_NOTES.md",
+    "date": "2026-11-09",
+    "commit": "1e25ed751312c87200b313ece2c1008d0e75bfb4",
+    "blob": "9d964ea06929bd7a91089881795128a5a9a7d5fe",
+    "url": "original-notes/9d964ea06-CHALLENGE_MAPS_RELEASE_NOTES.md",
+    "title": "Weekly Challenge Maps",
+    "paths": [
+      "CHALLENGE_MAPS_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "CHALLENGE_MAPS_RELEASE_NOTES.md",
+    "date": "2026-11-09",
+    "commit": "ddc87851566666e4be16d8ad4d87522d88a35c86",
+    "blob": "16ca7df035244556b36e95a7e2303443111eda73",
+    "url": "original-notes/16ca7df03-CHALLENGE_MAPS_RELEASE_NOTES.md",
+    "title": "Weekly Challenge Maps",
+    "paths": [
+      "CHALLENGE_MAPS_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/CHALLENGE_MAPS_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "CLOUDFLARE_ELECTRON_INSTALL_FIX.md",
+    "date": "2026-11-09",
+    "commit": "1e7356daa947886ed3fd1ef18aab3d5b918700ed",
+    "blob": "4822b528674e8620f07cb4b1c00797bac18aed53",
+    "url": "original-notes/4822b5286-CLOUDFLARE_ELECTRON_INSTALL_FIX.md",
+    "title": "Cloudflare npm ci / Electron download fix — November 9, 2026",
+    "paths": [
+      "CLOUDFLARE_ELECTRON_INSTALL_FIX.md",
+      ".archive-v57/Hex-Settlers/CLOUDFLARE_ELECTRON_INSTALL_FIX.md"
+    ]
+  },
+  {
+    "file": "OAUTH_USERNAME_AND_EMAIL_CONVERSION_RELEASE_NOTES.md",
+    "date": "2026-11-09",
+    "commit": "d95faa8ed5ef8b7762b6af78103974f9b25bb099",
+    "blob": "e6563874e995a2a5039da5500c4780c4438b89a9",
+    "url": "original-notes/e6563874e-OAUTH_USERNAME_AND_EMAIL_CONVERSION_RELEASE_NOTES.md",
+    "title": "OAuth username selection and direct-email account conversion",
+    "paths": [
+      "OAUTH_USERNAME_AND_EMAIL_CONVERSION_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/OAUTH_USERNAME_AND_EMAIL_CONVERSION_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-09",
+    "commit": "1e7356daa947886ed3fd1ef18aab3d5b918700ed",
+    "blob": "368b4d4e770ef9618345f2e367f9d0d23195a0b7",
+    "url": "original-notes/368b4d4e7-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "V57_UNIFIED_INTERFACE_AND_LOBBY_SHORTCUTS.md",
+    "date": "2026-11-09",
+    "commit": "a99938b4997f11be164f980ed9ade33e22bc590f",
+    "blob": "b4e22b044bcdc1e43684c8c7ed9c61bb22db270b",
+    "url": "original-notes/b4e22b044-V57_UNIFIED_INTERFACE_AND_LOBBY_SHORTCUTS.md",
+    "title": "Hex Settlers — Unified Interface and Lobby Shortcuts",
+    "paths": [
+      "V57_UNIFIED_INTERFACE_AND_LOBBY_SHORTCUTS.md",
+      ".archive-v57/Hex-Settlers/V57_UNIFIED_INTERFACE_AND_LOBBY_SHORTCUTS.md"
+    ]
+  },
+  {
+    "file": "V57_UNIFIED_VISUAL_DESIGN.md",
+    "date": "2026-11-09",
+    "commit": "0dd054bbc21e811ac008a10ddf482e6ec6cfebc7",
+    "blob": "81728419df787950f38c200d30596ad853be2b95",
+    "url": "original-notes/81728419d-V57_UNIFIED_VISUAL_DESIGN.md",
+    "title": "Hex Settlers — unified visual design update",
+    "paths": [
+      "V57_UNIFIED_VISUAL_DESIGN.md"
+    ]
+  },
+  {
+    "file": "V58_LIVE_ENGINE_TUTORIAL_RELEASE_NOTES.md",
+    "date": "2026-11-09",
+    "commit": "1bb0d28dba88b578729b30395e4bf8bb9d71d190",
+    "blob": "04befb89aa19509fdaabf242711cecc3a15c2358",
+    "url": "original-notes/04befb89a-V58_LIVE_ENGINE_TUTORIAL_RELEASE_NOTES.md",
+    "title": "V58 — Live Engine: Start Your Adventure",
+    "paths": [
+      "V58_LIVE_ENGINE_TUTORIAL_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/V58_LIVE_ENGINE_TUTORIAL_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V59_DAILY_WEEKLY_CHALLENGES_RELEASE_NOTES.md",
+    "date": "2026-11-09",
+    "commit": "84e72041490544be32fbc60a4e81648e946aebf1",
+    "blob": "23a494dbcde9170042d4b4950ec1963bad8b559e",
+    "url": "original-notes/23a494dbc-V59_DAILY_WEEKLY_CHALLENGES_RELEASE_NOTES.md",
+    "title": "V59 – Daily / Weekly Challenge Maps, History & Tutorial",
+    "paths": [
+      "V59_DAILY_WEEKLY_CHALLENGES_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/V59_DAILY_WEEKLY_CHALLENGES_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V60_GAME_STATS_AND_FOG_PREVIEWS.md",
+    "date": "2026-11-09",
+    "commit": "aa655e8faac3ec0a526ed8950e3b340907d55d69",
+    "blob": "3ebda3e7bd7fd24d68abe5a8b0e465a22bf32b48",
+    "url": "original-notes/3ebda3e7b-V60_GAME_STATS_AND_FOG_PREVIEWS.md",
+    "title": "V60 — Admin Game Stats, Challenge Fog Previews, and Header Layout",
+    "paths": [
+      "V60_GAME_STATS_AND_FOG_PREVIEWS.md",
+      ".archive-v57/Hex-Settlers/V60_GAME_STATS_AND_FOG_PREVIEWS.md"
+    ]
+  },
+  {
+    "file": "V61_FOG_ISLAND_PREVIEW_ARTWORK.md",
+    "date": "2026-11-09",
+    "commit": "339ecd034c69d6ee4d977b726ebf49efde62756c",
+    "blob": "5a108fd2d5271db3f231dd82d71a60094f0c01f4",
+    "url": "original-notes/5a108fd2d-V61_FOG_ISLAND_PREVIEW_ARTWORK.md",
+    "title": "V61 — Challenge Fog Island Preview Artwork",
+    "paths": [
+      "V61_FOG_ISLAND_PREVIEW_ARTWORK.md",
+      ".archive-v57/Hex-Settlers/V61_FOG_ISLAND_PREVIEW_ARTWORK.md"
+    ]
+  },
+  {
+    "file": "ADMIN_MFA_RELEASE_NOTES.md",
+    "date": "2026-11-10",
+    "commit": "605c90136525b190636ec1527765398a9a01f209",
+    "blob": "266e55179ccd3304bb8981392e3b75563bc80074",
+    "url": "original-notes/266e55179-ADMIN_MFA_RELEASE_NOTES.md",
+    "title": "Hex Settlers V67 — Admin hostname MFA (Worker + Container)",
+    "paths": [
+      "ADMIN_MFA_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "ADMIN_MFA_RELEASE_NOTES.md",
+    "date": "2026-11-10",
+    "commit": "1ea3d859a2e1985baf13c3c29921634d83c2db3b",
+    "blob": "a0999a277659f39fb43b0dae2e64e8c65d738d5d",
+    "url": "original-notes/a0999a277-ADMIN_MFA_RELEASE_NOTES.md",
+    "title": "Hex Settlers V67 — Admin hostname MFA (Worker + Container)",
+    "paths": [
+      "ADMIN_MFA_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "ADMIN_MFA_TEST_RESULTS.md",
+    "date": "2026-11-10",
+    "commit": "605c90136525b190636ec1527765398a9a01f209",
+    "blob": "229eab306e4efa90e65e6ec73efc47c5713e927c",
+    "url": "original-notes/229eab306-ADMIN_MFA_TEST_RESULTS.md",
+    "title": "V67 Administrator MFA — verification record",
+    "paths": [
+      "ADMIN_MFA_TEST_RESULTS.md"
+    ]
+  },
+  {
+    "file": "ADMIN_MFA_TEST_RESULTS.md",
+    "date": "2026-11-10",
+    "commit": "1ea3d859a2e1985baf13c3c29921634d83c2db3b",
+    "blob": "5000d24bb740bcf02f9b95e29a7c2ab6d8a5a157",
+    "url": "original-notes/5000d24bb-ADMIN_MFA_TEST_RESULTS.md",
+    "title": "V67 Administrator MFA — verification record",
+    "paths": [
+      "ADMIN_MFA_TEST_RESULTS.md"
+    ]
+  },
+  {
+    "file": "ADMIN_SETUP.md",
+    "date": "2026-11-10",
+    "commit": "0677c821782649d5d9094998e2f638babdbc4941",
+    "blob": "0b26fc5d8c8a336897337aa2a98c71f174545bda",
+    "url": "original-notes/0b26fc5d8-ADMIN_SETUP.md",
+    "title": "Account and administrator setup",
+    "paths": [
+      "ADMIN_SETUP.md",
+      ".archive-v57/Hex-Settlers/ADMIN_SETUP.md"
+    ]
+  },
+  {
+    "file": "BETA_80_150_READINESS.md",
+    "date": "2026-11-10",
+    "commit": "aec4bfebe609601551844601326b03b15da26901",
+    "blob": "3c02a115046d844d8fcf6a665efdf7187bbbd2d5",
+    "url": "original-notes/3c02a1150-BETA_80_150_READINESS.md",
+    "title": "Hex Settlers V67 — small-group beta hardening (80–150 participants)",
+    "paths": [
+      "BETA_80_150_READINESS.md"
+    ]
+  },
+  {
+    "file": "BETA_EMAIL_DELIVERY_REPAIR.md",
+    "date": "2026-11-10",
+    "commit": "be198fd0330115ee9a0e9de8a8e0928af5e8924c",
+    "blob": "0eea1d2bd8bfa120487bd98108043b2738c7bf0c",
+    "url": "original-notes/0eea1d2bd-BETA_EMAIL_DELIVERY_REPAIR.md",
+    "title": "Hex Settlers — Beta notification delivery diagnostics fix (2026-11-10)",
+    "paths": [
+      "BETA_EMAIL_DELIVERY_REPAIR.md"
+    ]
+  },
+  {
+    "file": "BETA_EMAIL_DELIVERY_REPAIR.md",
+    "date": "2026-11-10",
+    "commit": "a741cbf7234626d8ed1497b5340da4147d163238",
+    "blob": "696ec62db409ef8be9439f5e0f27ff882f31c125",
+    "url": "original-notes/696ec62db-BETA_EMAIL_DELIVERY_REPAIR.md",
+    "title": "Hex Settlers — Beta notification delivery diagnostics fix (2026-11-10)",
+    "paths": [
+      "BETA_EMAIL_DELIVERY_REPAIR.md"
+    ]
+  },
+  {
+    "file": "BETA_EMAIL_DELIVERY_REPAIR.md",
+    "date": "2026-11-10",
+    "commit": "0677c821782649d5d9094998e2f638babdbc4941",
+    "blob": "b189c4a64e375b19157d74033c4fc81c8a5075bf",
+    "url": "original-notes/b189c4a64-BETA_EMAIL_DELIVERY_REPAIR.md",
+    "title": "Historical email diagnostics repair / current sender policy",
+    "paths": [
+      "BETA_EMAIL_DELIVERY_REPAIR.md",
+      ".archive-v57/Hex-Settlers/BETA_EMAIL_DELIVERY_REPAIR.md"
+    ]
+  },
+  {
+    "file": "BETA_FEEDBACK_EMAIL_NOTIFICATIONS.md",
+    "date": "2026-11-10",
+    "commit": "843e3c2adbd96a8030d25bb5fb38bc4ce0b0e90c",
+    "blob": "6ba1e2db472820ccd083112b41c6fc828d9d2046",
+    "url": "original-notes/6ba1e2db4-BETA_FEEDBACK_EMAIL_NOTIFICATIONS.md",
+    "title": "Hex Settlers beta feedback → support email",
+    "paths": [
+      "BETA_FEEDBACK_EMAIL_NOTIFICATIONS.md"
+    ]
+  },
+  {
+    "file": "BETA_FEEDBACK_EMAIL_NOTIFICATIONS.md",
+    "date": "2026-11-10",
+    "commit": "a741cbf7234626d8ed1497b5340da4147d163238",
+    "blob": "e57b8c23972194c1d2a5bd8b2e68a79dc45a52cb",
+    "url": "original-notes/e57b8c239-BETA_FEEDBACK_EMAIL_NOTIFICATIONS.md",
+    "title": "Hex Settlers beta feedback → support email",
+    "paths": [
+      "BETA_FEEDBACK_EMAIL_NOTIFICATIONS.md"
+    ]
+  },
+  {
+    "file": "BETA_FEEDBACK_EMAIL_NOTIFICATIONS.md",
+    "date": "2026-11-10",
+    "commit": "0677c821782649d5d9094998e2f638babdbc4941",
+    "blob": "01a8f00a3ea073ff0d405dd08d7ad890520e06f0",
+    "url": "original-notes/01a8f00a3-BETA_FEEDBACK_EMAIL_NOTIFICATIONS.md",
+    "title": "Hex Settlers beta feedback → support email",
+    "paths": [
+      "BETA_FEEDBACK_EMAIL_NOTIFICATIONS.md",
+      ".archive-v57/Hex-Settlers/BETA_FEEDBACK_EMAIL_NOTIFICATIONS.md"
+    ]
+  },
+  {
+    "file": "BETA_V67_PLAYTEST_RELEASE.md",
+    "date": "2026-11-10",
+    "commit": "6537de9a1199749eef048b9f4e84aa37eb7ec09c",
+    "blob": "82f32a1393e4e0d7f39e6c7115ed693374e9363d",
+    "url": "original-notes/82f32a139-BETA_V67_PLAYTEST_RELEASE.md",
+    "title": "Hex Settlers: organized beta readiness patch (based on V67)",
+    "paths": [
+      "BETA_V67_PLAYTEST_RELEASE.md"
+    ]
+  },
+  {
+    "file": "BETA_V67_PLAYTEST_RELEASE.md",
+    "date": "2026-11-10",
+    "commit": "843e3c2adbd96a8030d25bb5fb38bc4ce0b0e90c",
+    "blob": "50aad2cc3891d2a6a4fc5e149c732569948db59d",
+    "url": "original-notes/50aad2cc3-BETA_V67_PLAYTEST_RELEASE.md",
+    "title": "Hex Settlers: organized beta readiness patch (based on V67)",
+    "paths": [
+      "BETA_V67_PLAYTEST_RELEASE.md"
+    ]
+  },
+  {
+    "file": "BETA_V67_PLAYTEST_RELEASE.md",
+    "date": "2026-11-10",
+    "commit": "a741cbf7234626d8ed1497b5340da4147d163238",
+    "blob": "3df941ff71c592e66e81b6b43d14209a9d666fef",
+    "url": "original-notes/3df941ff7-BETA_V67_PLAYTEST_RELEASE.md",
+    "title": "Hex Settlers: organized beta readiness patch (based on V67)",
+    "paths": [
+      "BETA_V67_PLAYTEST_RELEASE.md"
+    ]
+  },
+  {
+    "file": "BETA_V67_PLAYTEST_RELEASE.md",
+    "date": "2026-11-10",
+    "commit": "0677c821782649d5d9094998e2f638babdbc4941",
+    "blob": "953ca8df18bd6c8249d01ba196581f312be55fff",
+    "url": "original-notes/953ca8df1-BETA_V67_PLAYTEST_RELEASE.md",
+    "title": "Hex Settlers: organized beta readiness patch (based on V67)",
+    "paths": [
+      "BETA_V67_PLAYTEST_RELEASE.md",
+      ".archive-v57/Hex-Settlers/BETA_V67_PLAYTEST_RELEASE.md"
+    ]
+  },
+  {
+    "file": "CLOUDFLARE_ONLY_DEPLOYMENT.md",
+    "date": "2026-11-10",
+    "commit": "0677c821782649d5d9094998e2f638babdbc4941",
+    "blob": "476d158b7e1bf79274260307704a52151ddccc63",
+    "url": "original-notes/476d158b7-CLOUDFLARE_ONLY_DEPLOYMENT.md",
+    "title": "Hex Settlers v49 — Railway-independent Cloudflare deployment (Workers Paid)",
+    "paths": [
+      "CLOUDFLARE_ONLY_DEPLOYMENT.md",
+      ".archive-v57/Hex-Settlers/CLOUDFLARE_ONLY_DEPLOYMENT.md"
+    ]
+  },
+  {
+    "file": "EMAIL_SENDER_LOCK.md",
+    "date": "2026-11-10",
+    "commit": "0677c821782649d5d9094998e2f638babdbc4941",
+    "blob": "98db714dc9dfd7c49326e7f7c20f9c66841e3c08",
+    "url": "original-notes/98db714dc-EMAIL_SENDER_LOCK.md",
+    "title": "Permanent Hex Settlers outgoing email sender (2026-11-10)",
+    "paths": [
+      "EMAIL_SENDER_LOCK.md",
+      ".archive-v57/Hex-Settlers/EMAIL_SENDER_LOCK.md"
+    ]
+  },
+  {
+    "file": "HEXSETTLERS_ORG_EMAIL_DOMAIN_CORRECTION.md",
+    "date": "2026-11-10",
+    "commit": "a741cbf7234626d8ed1497b5340da4147d163238",
+    "blob": "ad5aaf6dbd14e1d3ae395c65c608e8925c61d9a0",
+    "url": "original-notes/ad5aaf6db-HEXSETTLERS_ORG_EMAIL_DOMAIN_CORRECTION.md",
+    "title": "Fix: beta feedback email was incorrectly directed to .com",
+    "paths": [
+      "HEXSETTLERS_ORG_EMAIL_DOMAIN_CORRECTION.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-10",
+    "commit": "0677c821782649d5d9094998e2f638babdbc4941",
+    "blob": "afcd0988824e79c350be64209f7d1636f8f313bc",
+    "url": "original-notes/afcd09888-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "SECURITY_HARDENING_V67.md",
+    "date": "2026-11-10",
+    "commit": "605c90136525b190636ec1527765398a9a01f209",
+    "blob": "30b543fded0bfb16c1a61e0489fc48a241b4da91",
+    "url": "original-notes/30b543fde-SECURITY_HARDENING_V67.md",
+    "title": "Hex Settlers V67 security hardening — November 10, 2026",
+    "paths": [
+      "SECURITY_HARDENING_V67.md"
+    ]
+  },
+  {
+    "file": "V63_RELEASE_NOTES.md",
+    "date": "2026-11-10",
+    "commit": "4ea448fb58dfbfc234fdcca34f1506213dce2342",
+    "blob": "a37a64dc162cda9c9e0fcceb40c23170acf032be",
+    "url": "original-notes/a37a64dc1-V63_RELEASE_NOTES.md",
+    "title": "Hex Settlers V63 — Preview Parity, Sidebar Detail Retention, Startup Preload",
+    "paths": [
+      "V63_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/V63_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V64_CHALLENGE_PREVIEW_STABILITY_SETTINGS.md",
+    "date": "2026-11-10",
+    "commit": "5b68104b106c69b98ba74eeecbc904d03dd08f78",
+    "blob": "bdf60c0744847a88815fcbe2b1d49616dcd5b5f1",
+    "url": "original-notes/bdf60c074-V64_CHALLENGE_PREVIEW_STABILITY_SETTINGS.md",
+    "title": "V64 — Challenge Map Loading Stability + Compact Settings Controls",
+    "paths": [
+      "V64_CHALLENGE_PREVIEW_STABILITY_SETTINGS.md",
+      ".archive-v57/Hex-Settlers/V64_CHALLENGE_PREVIEW_STABILITY_SETTINGS.md"
+    ]
+  },
+  {
+    "file": "V65_RESOURCE_SIDEBAR_RESTORATION.md",
+    "date": "2026-11-10",
+    "commit": "ca911ca3404bf2f6ecca136ee7a03fde40962993",
+    "blob": "115329fad49584df6db6c3007fd19450e86f53b0",
+    "url": "original-notes/115329fad-V65_RESOURCE_SIDEBAR_RESTORATION.md",
+    "title": "Hex Settlers V65 — Resource Sidebar Restoration",
+    "paths": [
+      "V65_RESOURCE_SIDEBAR_RESTORATION.md",
+      ".archive-v57/Hex-Settlers/V65_RESOURCE_SIDEBAR_RESTORATION.md"
+    ]
+  },
+  {
+    "file": "V66_EXPANDED_TUTORIAL_RELEASE_NOTES.md",
+    "date": "2026-11-10",
+    "commit": "b98c606645f00c6c3de3f023937c8526ab075548",
+    "blob": "b725057e9d8b99ae89e195292c34dfb53f852a42",
+    "url": "original-notes/b725057e9-V66_EXPANDED_TUTORIAL_RELEASE_NOTES.md",
+    "title": "Hex Settlers V66 — Expanded Guided Practice",
+    "paths": [
+      "V66_EXPANDED_TUTORIAL_RELEASE_NOTES.md",
+      ".archive-v57/Hex-Settlers/V66_EXPANDED_TUTORIAL_RELEASE_NOTES.md"
+    ]
+  },
+  {
+    "file": "V67_MOBILE_HUD_RESTORATION.md",
+    "date": "2026-11-10",
+    "commit": "70db5bbd58d1997fcca84b05bec44ad40c230680",
+    "blob": "6b9d466e24e97e9a4c94341be12a80126bcbc873",
+    "url": "original-notes/6b9d466e2-V67_MOBILE_HUD_RESTORATION.md",
+    "title": "V67 — Mobile HUD Restoration",
+    "paths": [
+      "V67_MOBILE_HUD_RESTORATION.md",
+      ".archive-v57/Hex-Settlers/V67_MOBILE_HUD_RESTORATION.md"
+    ]
+  },
+  {
+    "file": "V68_EXPERT_AI_TRAINING_LAB.md",
+    "date": "2026-11-10",
+    "commit": "067912bc0fcfd39d1ffc9d85e2ded66af5b3bd88",
+    "blob": "a4ee04a1b781eb8eaf20b6dff86f04961e040a76",
+    "url": "original-notes/a4ee04a1b-V68_EXPERT_AI_TRAINING_LAB.md",
+    "title": "V68 · Expert AI Training Lab (admin.hexsettlers.org)",
+    "paths": [
+      "V68_EXPERT_AI_TRAINING_LAB.md"
+    ]
+  },
+  {
+    "file": "V68_SECURITY_HARDENING_DEPLOYMENT.md",
+    "date": "2026-11-10",
+    "commit": "f77b9692d629df866e4a34b2e4c23187105126eb",
+    "blob": "f0236d031c3b825306e221ab175072ddcbf9de72",
+    "url": "original-notes/f0236d031-V68_SECURITY_HARDENING_DEPLOYMENT.md",
+    "title": "Hex Settlers — V68 security-hardening build",
+    "paths": [
+      "V68_SECURITY_HARDENING_DEPLOYMENT.md",
+      ".archive-v57/Hex-Settlers/V68_SECURITY_HARDENING_DEPLOYMENT.md"
+    ]
+  },
+  {
+    "file": "CAPTCHA_LOGIN_LOCKOUT_SETUP.md",
+    "date": "2026-11-11",
+    "commit": "b2fc35e79c59ca057e7176b2ccaa6c1b04f36b1a",
+    "blob": "a73508b4ab69907456875aeff061c23e7ee600b7",
+    "url": "original-notes/a73508b4a-CAPTCHA_LOGIN_LOCKOUT_SETUP.md",
+    "title": "Hex Settlers — CAPTCHA and 20-minute login lockout",
+    "paths": [
+      "CAPTCHA_LOGIN_LOCKOUT_SETUP.md",
+      ".archive-v57/Hex-Settlers/CAPTCHA_LOGIN_LOCKOUT_SETUP.md"
+    ]
+  },
+  {
+    "file": "DISCORD_ACTIVITY_LOGIN_FIX.md",
+    "date": "2026-11-11",
+    "commit": "4c07c2d308b54a805b37a25792d17e4f7672622c",
+    "blob": "fe7e54cd9e6c9c8820bd7db4830762c491372781",
+    "url": "original-notes/fe7e54cd9-DISCORD_ACTIVITY_LOGIN_FIX.md",
+    "title": "Hex Settlers — Discord Activity sign-in fix",
+    "paths": [
+      "DISCORD_ACTIVITY_LOGIN_FIX.md",
+      ".archive-v57/Hex-Settlers/DISCORD_ACTIVITY_LOGIN_FIX.md"
+    ]
+  },
+  {
+    "file": "DISCORD_ACTIVITY_OAUTH_CAPTCHA_V1.0.43_REPAIR.md",
+    "date": "2026-11-11",
+    "commit": "82322220a7ef157a2f10713ffce505ffe80f9a96",
+    "blob": "1b82186020d59de343edc79ef669b313bfbe7e85",
+    "url": "original-notes/1b8218602-DISCORD_ACTIVITY_OAUTH_CAPTCHA_V1.0.43_REPAIR.md",
+    "title": "Hex Settlers V1.0.43 — Discord Activity OAuth and CAPTCHA repair",
+    "paths": [
+      "DISCORD_ACTIVITY_OAUTH_CAPTCHA_V1.0.43_REPAIR.md",
+      ".archive-v57/Hex-Settlers/DISCORD_ACTIVITY_OAUTH_CAPTCHA_V1.0.43_REPAIR.md"
+    ]
+  },
+  {
+    "file": "DISCORD_ACTIVITY_SETUP.md",
+    "date": "2026-11-11",
+    "commit": "b18205d6152b9616b9123110c98b6eda3725f4c3",
+    "blob": "d5bed1e551f01f2d186563314c3e4e3b544b74f5",
+    "url": "original-notes/d5bed1e55-DISCORD_ACTIVITY_SETUP.md",
+    "title": "Hex Settlers — Discord Activity deployment and verification",
+    "paths": [
+      "DISCORD_ACTIVITY_SETUP.md"
+    ]
+  },
+  {
+    "file": "DISCORD_ACTIVITY_SETUP.md",
+    "date": "2026-11-11",
+    "commit": "4c07c2d308b54a805b37a25792d17e4f7672622c",
+    "blob": "dacd6e0451b865e295ae5c7b8049aaf7bf3709e2",
+    "url": "original-notes/dacd6e045-DISCORD_ACTIVITY_SETUP.md",
+    "title": "Hex Settlers — Discord Activity deployment and verification",
+    "paths": [
+      "DISCORD_ACTIVITY_SETUP.md",
+      ".archive-v57/Hex-Settlers/DISCORD_ACTIVITY_SETUP.md"
+    ]
+  },
+  {
+    "file": "DISCORD_ACTIVITY_V1.0.45_RELEASE.md",
+    "date": "2026-11-11",
+    "commit": "33fce0def7eaa87316623a2284b7a7711cb5f662",
+    "blob": "2d1fd82ff0577cfc131f0ed567b88117a1ee52af",
+    "url": "original-notes/2d1fd82ff-DISCORD_ACTIVITY_V1.0.45_RELEASE.md",
+    "title": "Hex Settlers V1.0.45 — Discord Activity OAuth startup repair",
+    "paths": [
+      "DISCORD_ACTIVITY_V1.0.45_RELEASE.md",
+      ".archive-v57/Hex-Settlers/DISCORD_ACTIVITY_V1.0.45_RELEASE.md"
+    ]
+  },
+  {
+    "file": "GITHUB_CLOUDFLARE_AUTODEPLOY.md",
+    "date": "2026-11-11",
+    "commit": "8660d4d2a5549626d38d3086a13d59c691788dad",
+    "blob": "35f3c2b506378743d51dd8d97b05924ba2588a5d",
+    "url": "original-notes/35f3c2b50-GITHUB_CLOUDFLARE_AUTODEPLOY.md",
+    "title": "Hex Settlers: GitHub -> existing Cloudflare staging Worker",
+    "paths": [
+      "GITHUB_CLOUDFLARE_AUTODEPLOY.md",
+      ".archive-v57/Hex-Settlers/GITHUB_CLOUDFLARE_AUTODEPLOY.md"
+    ]
+  },
+  {
+    "file": "V1.0.46_DISCORD_ACCOUNT_LINKING_CLIENT_ANALYTICS_PWA.md",
+    "date": "2026-11-11",
+    "commit": "cb3adae583a997fe0d04cf65c9e6bd2f8b1bd6ec",
+    "blob": "9fc674bacb23bc7c4df92a6ce032551d9241f0ed",
+    "url": "original-notes/9fc674bac-V1.0.46_DISCORD_ACCOUNT_LINKING_CLIENT_ANALYTICS_PWA.md",
+    "title": "Hex Settlers V1.0.46 — Discord login, account linking, client analytics, installable mobile game",
+    "paths": [
+      "V1.0.46_DISCORD_ACCOUNT_LINKING_CLIENT_ANALYTICS_PWA.md",
+      ".archive-v57/Hex-Settlers/V1.0.46_DISCORD_ACCOUNT_LINKING_CLIENT_ANALYTICS_PWA.md"
+    ]
+  },
+  {
+    "file": "V68_1_DEPLOYMENT_BUILD_NOTES.md",
+    "date": "2026-11-11",
+    "commit": "6448a4e71e832fcb67fc2e71d670c38b19823fe9",
+    "blob": "0b41754b8af181e1edf6d3ca4965c9f6860efbac",
+    "url": "original-notes/0b41754b8-V68_1_DEPLOYMENT_BUILD_NOTES.md",
+    "title": "Hex Settlers V68.1 — dependency update and Cloudflare build troubleshooting",
+    "paths": [
+      "V68_1_DEPLOYMENT_BUILD_NOTES.md",
+      ".archive-v57/Hex-Settlers/V68_1_DEPLOYMENT_BUILD_NOTES.md"
+    ]
+  },
+  {
+    "file": "V68_2_GITHUB_AUTO_DEPLOY_FIX.md",
+    "date": "2026-11-11",
+    "commit": "8660d4d2a5549626d38d3086a13d59c691788dad",
+    "blob": "015105ded5b159b957457f6aae86606b8fcccfc2",
+    "url": "original-notes/015105ded-V68_2_GITHUB_AUTO_DEPLOY_FIX.md",
+    "title": "V68.2 — Cloudflare GitHub auto-deploy Docker build repair",
+    "paths": [
+      "V68_2_GITHUB_AUTO_DEPLOY_FIX.md",
+      ".archive-v57/Hex-Settlers/V68_2_GITHUB_AUTO_DEPLOY_FIX.md"
+    ]
+  },
+  {
+    "file": "V68_4_DAILY_PER_MAP_ATTEMPTS.md",
+    "date": "2026-11-11",
+    "commit": "6b01c0155113dcb815a6ba3f1ad065d6ea763633",
+    "blob": "867676bfba878e34b66632ee97dcc1f4e158f0d8",
+    "url": "original-notes/867676bfb-V68_4_DAILY_PER_MAP_ATTEMPTS.md",
+    "title": "Daily Challenge per-map attempts",
+    "paths": [
+      "V68_4_DAILY_PER_MAP_ATTEMPTS.md",
+      ".archive-v57/Hex-Settlers/V68_4_DAILY_PER_MAP_ATTEMPTS.md"
+    ]
+  },
+  {
+    "file": ".archive-v57/Hex-Settlers/README.md",
+    "date": "2026-11-12",
+    "commit": "4ac8ca8ea09dc40ce35d67ae7920e259fb3c5521",
+    "blob": "c59e47147d3565b9b9d57f8a78be593d1564d34c",
+    "url": "original-notes/c59e47147-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      ".archive-v57/Hex-Settlers/README.md"
+    ]
+  },
+  {
+    "file": ".archive-v57/Hex-Settlers/V1.0.56_EXACT_CUDA_PORT_FOUNDATION.md",
+    "date": "2026-11-12",
+    "commit": "4ac8ca8ea09dc40ce35d67ae7920e259fb3c5521",
+    "blob": "9c4ad23a112b13b8f1505d4672d578c05eca00ba",
+    "url": "original-notes/9c4ad23a1-V1.0.56_EXACT_CUDA_PORT_FOUNDATION.md",
+    "title": "Hex Settlers V1.0.56 — Native CUDA exact-rules port foundation",
+    "paths": [
+      ".archive-v57/Hex-Settlers/V1.0.56_EXACT_CUDA_PORT_FOUNDATION.md"
+    ]
+  },
+  {
+    "file": ".archive-v57/Hex-Settlers/V1.0.57_CPP_RULES_MIGRATION_PROGRESS.md",
+    "date": "2026-11-12",
+    "commit": "4ac8ca8ea09dc40ce35d67ae7920e259fb3c5521",
+    "blob": "579d5a3909df441e1c14174d405cb3db66a14d43",
+    "url": "original-notes/579d5a390-V1.0.57_CPP_RULES_MIGRATION_PROGRESS.md",
+    "title": "Hex Settlers V1.0.57 — C++ rules-engine migration (verified tranche)",
+    "paths": [
+      ".archive-v57/Hex-Settlers/V1.0.57_CPP_RULES_MIGRATION_PROGRESS.md"
+    ]
+  },
+  {
+    "file": "cloudflare/CPP-CUTOVER.md",
+    "date": "2026-11-12",
+    "commit": "569b9c08f35103e13308e9bf7b02d85641a3927b",
+    "blob": "d988178c8ead228a045db99c087a8b1edb66faa4",
+    "url": "original-notes/d988178c8-cloudflare-CPP-CUTOVER.md",
+    "title": "Cloudflare cutover to a standalone C++ engine",
+    "paths": [
+      "cloudflare/CPP-CUTOVER.md"
+    ]
+  },
+  {
+    "file": "cloudflare/CPP-CUTOVER.md",
+    "date": "2026-11-12",
+    "commit": "79deffd13f37ae5edda9dd139f4e063104b8f9d3",
+    "blob": "39f9b37ba787784d42147647615a50704e6fe3fa",
+    "url": "original-notes/39f9b37ba-cloudflare-CPP-CUTOVER.md",
+    "title": "Cloudflare cutover to a standalone C++ engine",
+    "paths": [
+      "cloudflare/CPP-CUTOVER.md"
+    ]
+  },
+  {
+    "file": "native/hex-core/README.md",
+    "date": "2026-11-12",
+    "commit": "4ac8ca8ea09dc40ce35d67ae7920e259fb3c5521",
+    "blob": "c22a66954db55057abef4817669f25947e0aee56",
+    "url": "original-notes/c22a66954-hex-core-README.md",
+    "title": "Local C++ self-play and CUDA validation",
+    "paths": [
+      "native/hex-core/README.md"
+    ]
+  },
+  {
+    "file": "native/hex-core/README.md",
+    "date": "2026-11-12",
+    "commit": "311c234b7a7790a7dbda500ed55cfc696ef21838",
+    "blob": "a602a17e01a4170dd9de16352dbe4bf64ddaf274",
+    "url": "original-notes/a602a17e0-hex-core-README.md",
+    "title": "Local C++ self-play and CUDA validation",
+    "paths": [
+      "native/hex-core/README.md"
+    ]
+  },
+  {
+    "file": "native/hex-core/README.md",
+    "date": "2026-11-12",
+    "commit": "569b9c08f35103e13308e9bf7b02d85641a3927b",
+    "blob": "d2c71669bc9938689ca09f5008aed0e7007edce8",
+    "url": "original-notes/d2c71669b-hex-core-README.md",
+    "title": "Local C++ self-play and CUDA validation",
+    "paths": [
+      "native/hex-core/README.md"
+    ]
+  },
+  {
+    "file": "native/hex-core/README.md",
+    "date": "2026-11-12",
+    "commit": "79deffd13f37ae5edda9dd139f4e063104b8f9d3",
+    "blob": "8e36f3c6e648a0c65d8743f09933fca0742bc075",
+    "url": "original-notes/8e36f3c6e-hex-core-README.md",
+    "title": "Local C++ self-play and CUDA validation",
+    "paths": [
+      "native/hex-core/README.md"
+    ]
+  },
+  {
+    "file": "native/hex-server/README.md",
+    "date": "2026-11-12",
+    "commit": "97809c1b2ef59f82a7ec542a60ffe30130a6257a",
+    "blob": "ffc472deb82f8e61cf7ae071c5467959b1eec25e",
+    "url": "original-notes/ffc472deb-hex-server-README.md",
+    "title": "Native private-state restore",
+    "paths": [
+      "native/hex-server/README.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-12",
+    "commit": "fe6773de173cd70ab991df9314f4816b2758d92f",
+    "blob": "0241cb0121908b9f073dfb97d1ad7f663f4a6a27",
+    "url": "original-notes/0241cb012-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-12",
+    "commit": "b7069969c654a5098defc37781094a57a614d8b8",
+    "blob": "89f4eeff5d96e9def5d4e864abd941de6c410a0f",
+    "url": "original-notes/89f4eeff5-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "V1.0.47_DISCORD_CONFIG_ACCOUNT_LINKING.md",
+    "date": "2026-11-12",
+    "commit": "4d3b86f6c05f5604da45c7c859c2a7c69c6a90a7",
+    "blob": "b7f8485f5fa8df6f42e5ee27ca523bdbc8ebb8e8",
+    "url": "original-notes/b7f8485f5-V1.0.47_DISCORD_CONFIG_ACCOUNT_LINKING.md",
+    "title": "Hex Settlers V1.0.47 — persistent Discord configuration and account linking",
+    "paths": [
+      "V1.0.47_DISCORD_CONFIG_ACCOUNT_LINKING.md",
+      ".archive-v57/Hex-Settlers/V1.0.47_DISCORD_CONFIG_ACCOUNT_LINKING.md"
+    ]
+  },
+  {
+    "file": "V1.0.48_OAUTH_BUTTONS_RELEASE.md",
+    "date": "2026-11-12",
+    "commit": "d25af7f9614bbec000fa5cf9689b22f940dd87c7",
+    "blob": "5528fe60c65ad09595f6fc8c398c56cf8bd5023d",
+    "url": "original-notes/5528fe60c-V1.0.48_OAUTH_BUTTONS_RELEASE.md",
+    "title": "Hex Settlers V1.0.48 — Four branded OAuth buttons",
+    "paths": [
+      "V1.0.48_OAUTH_BUTTONS_RELEASE.md",
+      ".archive-v57/Hex-Settlers/V1.0.48_OAUTH_BUTTONS_RELEASE.md"
+    ]
+  },
+  {
+    "file": "V1.0.49_NEW_SHORES_LEGAL_LOCALIZATION.md",
+    "date": "2026-11-12",
+    "commit": "5b8b7c041883aa3bf1b612a8f17e7f4ed4f3bb4b",
+    "blob": "554a82b75f05a36b27ba8193751b2c1991e8bb81",
+    "url": "original-notes/554a82b75-V1.0.49_NEW_SHORES_LEGAL_LOCALIZATION.md",
+    "title": "Hex Settlers V1.0.49 — New Shores and legal document viewer",
+    "paths": [
+      "V1.0.49_NEW_SHORES_LEGAL_LOCALIZATION.md",
+      ".archive-v57/Hex-Settlers/V1.0.49_NEW_SHORES_LEGAL_LOCALIZATION.md"
+    ]
+  },
+  {
+    "file": "V1.0.50_NEW_SHORES_RANDOMIZATION.md",
+    "date": "2026-11-12",
+    "commit": "699b5634b39c996caaddd2265671094d25c22908",
+    "blob": "b901fcb3ee2c6e526cbcc37e65502dbfcd885fa6",
+    "url": "original-notes/b901fcb3e-V1.0.50_NEW_SHORES_RANDOMIZATION.md",
+    "title": "V1.0.50 — New Shores randomization and starting-island restrictions",
+    "paths": [
+      "V1.0.50_NEW_SHORES_RANDOMIZATION.md",
+      ".archive-v57/Hex-Settlers/V1.0.50_NEW_SHORES_RANDOMIZATION.md"
+    ]
+  },
+  {
+    "file": "V1.0.51_SCENARIOS_NEW_SHORES_LOCALIZATION.md",
+    "date": "2026-11-12",
+    "commit": "702a99d4ea3f4de3b0cdb2071be649b5a3b13e32",
+    "blob": "06c9dfdbbd8d9f63d2a31d10cc6eb2545e8a31bd",
+    "url": "original-notes/06c9dfdbb-V1.0.51_SCENARIOS_NEW_SHORES_LOCALIZATION.md",
+    "title": "Hex Settlers V1.0.51 — scenario consistency, New Shores, localization",
+    "paths": [
+      "V1.0.51_SCENARIOS_NEW_SHORES_LOCALIZATION.md",
+      ".archive-v57/Hex-Settlers/V1.0.51_SCENARIOS_NEW_SHORES_LOCALIZATION.md"
+    ]
+  },
+  {
+    "file": "V1.0.52_NEURAL_TRAINER_DESKTOP_REPAIR.md",
+    "date": "2026-11-12",
+    "commit": "fe6773de173cd70ab991df9314f4816b2758d92f",
+    "blob": "9a31a70e1a28c4f14e0b126f099c991ba3c328e9",
+    "url": "original-notes/9a31a70e1-V1.0.52_NEURAL_TRAINER_DESKTOP_REPAIR.md",
+    "title": "V1.0.52 — Neural trainer desktop repair and tactical AI improvements",
+    "paths": [
+      "V1.0.52_NEURAL_TRAINER_DESKTOP_REPAIR.md",
+      ".archive-v57/Hex-Settlers/V1.0.52_NEURAL_TRAINER_DESKTOP_REPAIR.md"
+    ]
+  },
+  {
+    "file": "V1.0.53_NEURAL_TRAINER_RECOVERY.md",
+    "date": "2026-11-12",
+    "commit": "c2d7353ce36e36f75cabc4486b588acb2696d6f6",
+    "blob": "4f5433bbdee37086d19fbdca40b9cbcb3ad8e8ec",
+    "url": "original-notes/4f5433bbd-V1.0.53_NEURAL_TRAINER_RECOVERY.md",
+    "title": "Hex Settlers V1.0.53 — resilient evolutionary neural training",
+    "paths": [
+      "V1.0.53_NEURAL_TRAINER_RECOVERY.md",
+      ".archive-v57/Hex-Settlers/V1.0.53_NEURAL_TRAINER_RECOVERY.md"
+    ]
+  },
+  {
+    "file": "V1.0.54_NEURAL_TRAINING_COMMIT_REPAIR.md",
+    "date": "2026-11-12",
+    "commit": "401dca9a8c30d5a57fb86f158c7069a08e621a59",
+    "blob": "2e76b0f8e7a7754d7e74ad61982fef32aad3ba28",
+    "url": "original-notes/2e76b0f8e-V1.0.54_NEURAL_TRAINING_COMMIT_REPAIR.md",
+    "title": "Hex Settlers V1.0.54 — neural training commit repair",
+    "paths": [
+      "V1.0.54_NEURAL_TRAINING_COMMIT_REPAIR.md",
+      ".archive-v57/Hex-Settlers/V1.0.54_NEURAL_TRAINING_COMMIT_REPAIR.md"
+    ]
+  },
+  {
+    "file": "V1.0.55_LOCAL_NEURAL_TRAINER_CUDA_GUI.md",
+    "date": "2026-11-12",
+    "commit": "b7069969c654a5098defc37781094a57a614d8b8",
+    "blob": "c9fbeb006023611d0933ca9eb5efab17fed1c8c9",
+    "url": "original-notes/c9fbeb006-V1.0.55_LOCAL_NEURAL_TRAINER_CUDA_GUI.md",
+    "title": "Hex Settlers V1.0.55 — local neural trainer GUI and CUDA refinement",
+    "paths": [
+      "V1.0.55_LOCAL_NEURAL_TRAINER_CUDA_GUI.md",
+      ".archive-v57/Hex-Settlers/V1.0.55_LOCAL_NEURAL_TRAINER_CUDA_GUI.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-15",
+    "commit": "2aa4b49a39cfa77ac5340a65e9b317a9b78154e0",
+    "blob": "00cd09aa72315cd4a31cd16d66e981e6fde0f2e7",
+    "url": "original-notes/00cd09aa7-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-15",
+    "commit": "b00b45678dd4e4864150f01721a5e841960b3bca",
+    "blob": "69c9364383042585755f7b5c85c6628267849f31",
+    "url": "original-notes/69c936438-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-16",
+    "commit": "1286b93242bdca33fa3d060643fd3f6730976fcd",
+    "blob": "66d1bb0b5adbc3814a3ed30d9fe944e1c354e192",
+    "url": "original-notes/66d1bb0b5-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-16",
+    "commit": "31f7dfff69dfb96e10b87d5a3b55ee46fe3a3efd",
+    "blob": "c348cab96c0c923cfb6b1fe507f5286ebfd8a5d6",
+    "url": "original-notes/c348cab96-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "README.md",
+    "date": "2026-11-17",
+    "commit": "fdb0bdd1650dde8d54de75043f354da704950a87",
+    "blob": "1f0ad7fb6f2ff6ceb040ed8996cdc5502ce5026f",
+    "url": "original-notes/1f0ad7fb6-README.md",
+    "title": "Hex Settlers",
+    "paths": [
+      "README.md"
+    ]
+  },
+  {
+    "file": "CLOUDFLARE_ONLY_DEPLOYMENT.md",
+    "date": "2026-12-05",
+    "commit": "e3d30f23931a8b3c9599031308a83f22048e83ba",
+    "blob": "3a37c8ac90bd6fd13ca98b4d4067cb8afbd54021",
+    "url": "original-notes/3a37c8ac9-CLOUDFLARE_ONLY_DEPLOYMENT.md",
+    "title": "Hex Settlers v49 — Railway-independent Cloudflare deployment (Workers Paid)",
+    "paths": [
+      "CLOUDFLARE_ONLY_DEPLOYMENT.md"
+    ]
+  },
+  {
+    "file": "CLOUDFLARE_ONLY_DEPLOYMENT.md",
+    "date": "2026-12-05",
+    "commit": "ccc85539967e87becbc8e43762546be7155b6f12",
+    "blob": "e86f76a67555c60233283a60ee58b9f530c838b4",
+    "url": "original-notes/e86f76a67-CLOUDFLARE_ONLY_DEPLOYMENT.md",
+    "title": "Hex Settlers v49 — Railway-independent Cloudflare deployment (Workers Paid)",
+    "paths": [
+      "CLOUDFLARE_ONLY_DEPLOYMENT.md"
+    ]
+  }
+]

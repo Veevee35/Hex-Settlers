@@ -1,0 +1,8 @@
+Hex Settlers — mobile split layout v21
+
+Automated tests: 258 passed, 0 failed (node --test).
+JavaScript syntax: passed (node --check public/app.js).
+Chromium smoke tests: 390x844 portrait touch, 844x390 landscape touch,
+1024x768 touch tablet, 1280x800 desktop. Verified vertical splitter,
+mouse/touch pointer resizing, keyboard resizing, sidebar independent
+scrolling and desktop right sidebar retention.

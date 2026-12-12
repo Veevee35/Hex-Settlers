@@ -1,0 +1,641 @@
+ok 1 - scripts\\test-cloudflare-state.cjs
+ok 2 - direct invite bypasses saved ranked selection after login and shows lobby
+ok 3 - without an invitation, ranked/unranked selection remains unchanged
+ok 4 - a saved replay opens the board from menu screens and exiting restores the original screen
+ok 5 - the account orb puts Player Stats and Game Log immediately above Log Out
+ok 6 - account orb actions open stats, live log, or past game logs as appropriate
+ok 7 - WebSocket login honors invite before last-room autorejoin and lobby displays on joined
+ok 8 - production Cloudflare deploy retains custom dashboard variables and pins public Discord Client ID
+ok 9 - login screen supports opting in and choosing all five verified sign-in methods
+ok 10 - unrecognized OAuth identity opens CAPTCHA-protected signup, never silently merges
+ok 11 - version metadata and Discord bundle stay in sync
+ok 12 - active room snapshots omit sockets and previews while preserving game and expert AI state
+ok 13 - legacy room snapshots use their creation time as the last activity fallback
+ok 14 - invalid room records are ignored
+ok 15 - history backup import validates shape, IDs, and retention without losing saved games
+ok 16 - admin dashboard has five tabs, self-only Manage Account, casual four-map rules browser
+ok 17 - admin endpoints protect, export, import, delete and triple-confirm history reset; expose real process diagnostics
+ok 18 - only exact management hostname is privileged, not public domain or workers.dev
+ok 19 - admin-only API and portal stylesheet cannot be served on public domain
+ok 20 - admin host only permits allowed dynamic API families
+ok 21 - worker-first assets, public UI cleanup and independent backend host guard
+ok 22 - AI difficulty selector exposes only easy, medium, hard, and expert
+ok 23 - Expert is accepted by the server as the neural learning AI
+ok 24 - robber scoring targets productive opponents and avoids the AI
+ok 25 - pirate and victim scoring prefer opponent ships and richer hands
+ok 26 - mixed bank basket applies each offered resource own port ratio
+ok 27 - mixed bank basket requires enough of every offered resource
+ok 28 - mixed bank basket must have one incoming card per completed outgoing trade
+ok 29 - mixed bank basket rejects partial port payments
+ok 30 - mixed bank basket cannot give and receive the same resource
+ok 31 - legacy one-resource bank trade actions remain supported for AI and older clients
+ok 32 - force 4 to 1 applies independently to every offered resource
+ok 33 - email diagnostic is guarded by the existing administrator handler and rate limited
+ok 34 - beta inbox displays the sender, provider errors, manual retry and test email control
+ok 35 - all bug and suggestion emails address support@hexsettlers.org and include all report context
+ok 36 - queue remains persistent without email configuration; after setup it sends once
+ok 37 - failure retries with increasing delays, survives restart and requires manual retry when exhausted
+ok 38 - real email capture adapter records correctly formatted notification without network
+ok 39 - reports submitted before the feature upgrade are never mailed retroactively
+ok 40 - provider 403 rejection records readable failure once and does not retry forever
+ok 41 - admin diagnostic sends to fixed support inbox without changing a report
+ok 42 - provider diagnostic redacts API tokens before persistence
+ok 43 - insect feedback button, form, and mobile controls are present once on all player entrypoints
+ok 44 - icon movement, resize, touch long-press, and visibility persistence are implemented independently of gameplay
+ok 45 - report notifications use server-owned recipient and Cloudflare forwarded email secret
+ok 46 - beta visitor and account attribution count distinct users and retain campaign source
+ok 47 - feedback is validated, bounded, and administrative state changes are durable
+ok 48 - beta endpoints are isolated from admin auth and R2 state allowlist
+ok 49 - two failures trigger CAPTCHA; the fifth locks the account for twenty minutes
+ok 50 - password change immediately removes the lock; a successful login resets attempts
+ok 51 - existing-account login state is persisted on record and independent of alias
+ok 52 - unknown identifiers also require CAPTCHA and lock, without storing raw identifiers
+ok 53 - Turnstile verifies success, action, hostname, and five-minute validity
+ok 54 - Turnstile fails closed for offline, expired, rejected or malformed responses
+ok 55 - encrypted OAuth flow distinguishes verified registration from existing-account login
+ok 56 - ranked ballots exclude manual Cartographer but still include Scattered Tiles
+ok 57 - cartographer_4_manual: one timed-out tile does not auto-place the other players' turns
+ok 58 - cartographer_56_manual: one timed-out tile does not auto-place the other players' turns
+ok 59 - official leaderboard ranks by fewest turns, then least elapsed time, then fewer VP
+ok 60 - one complete winning run supplies all three stats, never mixing independent personal bests
+ok 61 - exclude nonwinners, AI, out-of-week games, casual/ranked and vote-finished matches
+ok 62 - missing timing data is explicit and ranks after known time at the same turn count
+ok 63 - reject missing turn count and keep results stable for identical rankings
+ok 64 - challenge page renders four sortable requested headers and official rank labels
+ok 65 - AI count comes from the winning game and does not affect official ranking
+ok 66 - legacy history recovers AI count from snapshot or leaves it unknown
+ok 67 - Challenge weeks rotate Monday 01:00 America/Chicago (CST and CDT)
+ok 68 - All five capacities have legal fixed scenario rules and Balanced Bag
+ok 69 - Seeded challenge generation repeats per map/week and restores Math.random
+ok 70 - Challenge rooms persist their weekly identity and remain private
+ok 71 - Authenticated WebSocket protocol supports challenge discovery and creation
+ok 72 - Challenge Maps expands only this journey view to the browser width
+ok 73 - five scenario tabs show exactly one selected challenge, with accessible selection and arrow-key navigation
+ok 74 - highlight uses the selected map official first-ranked player, not the current table sort
+ok 75 - Discord only when authenticated dedicated Activity request; mobile/desktop otherwise
+ok 76 - per-user client-day tracking deduplicates, prunes and counts across platforms
+ok 77 - admin-only client analytics endpoint and UI tab are wired
+ok 78 - PWA install resources, mobile action, and prebuilt Activity bundle are present
+ok 79 - audio settings expose separate local volumes for your rolls and other players rolls
+ok 80 - legacy dice-roll volume initializes both split roll settings
+ok 81 - audio settings split local and other-player end-turn warnings
+ok 82 - dice-roll broadcasts identify the roller and clients route the sound by local player
+ok 83 - stolen-from audio is configurable and uses the supplied local sound asset
+ok 84 - successful robber, pirate, and monopoly losses send stolen-from audio only to affected players
+ok 85 - winner and loser sounds have independent sliders and local assets
+ok 86 - game-result audio is routed only to the matching winner or loser player
+ok 87 - the initial board fits desktop and phone canvases, including off-center maps
+ok 88 - manual board positioning survives renders and an empty preview is safe
+ok 89 - Seafarers keeps interior sea hexes visible and trims only outer navigation sea
+ok 90 - invite links preserve the serving host, port, and path without copying account-action parameters
+ok 91 - refreshing lobby invite links is synchronous and makes no network requests
+ok 92 - browser networking keeps only one reconnect timer and ignores retired sockets
+ok 93 - browser sends tolerate a socket closing between the ready-state check and send
+ok 94 - lobby room updates do not read game-only state before the preview arrives
+ok 95 - closing an unanswered offer declines once and reopening preserves existing responses
+ok 96 - trade responses refresh an open popup but unchanged timer and network updates preserve its controls
+ok 97 - an unaffordable Accept keeps the offer pending and allows a later retry
+ok 98 - revised offers prompt again, while completed or expired offers cannot be reopened by responders
+ok 99 - revised offers wait for mandatory locked choices and pop up immediately afterward
+ok 100 - spectators and replay viewers cannot trade; paused participants can still view an existing offer
+ok 101 - bursts of board updates paint once per frame, use the latest state, and read layout once
+ok 102 - a failed draw releases frame and layout caches so later updates can recover
+ok 103 - game logs show the latest entries on recovery and preserve manual scrolling during play
+ok 104 - Cloudflare staging and production configs have no Railway proxy and isolate state
+ok 105 - Cloudflare state bootstrap hydrates private R2 JSON and uploaded texture assets
+ok 106 - Cloudflare boot never silently replaces a missing users.json
+ok 107 - Cloudflare state synchronization sends authoritative files to the R2 bridge
+ok 108 - R2 state PUT passes original known-length Request body without TransformStream
+ok 109 - R2 state PUT safely buffers small unknown-length streams into byte arrays
+ok 110 - R2 state PUT rejects oversized declared Content-Length before storage
+ok 111 - R2 state PUT bounds unknown-length uploads without storing them
+ok 112 - Cloudflare Worker routes API, health, and WebSocket requests dynamically
+ok 113 - Cloudflare email bridge rejects requests without its shared secret
+ok 114 - Cloudflare email bridge sends an authorized message with the fixed sender
+ok 115 - Cloudflare email bridge works without any EMAIL_FROM binding
+ok 116 - Cloudflare Worker accepts only its own browser origin
+ok 117 - Cloudflare Worker preserves the route while rewriting trusted proxy headers
+ok 118 - Cloudflare Worker validates the configured upstream protocol
+ok 119 - origin-shield header is injected by Worker, not controlled by requesting player
+ok 120 - Cloudflare static assets receive no-sniff, CSP and no-store headers
+ok 121 - each of the five Daily capacities has a distinct server-side attempt key
+ok 122 - legacy single daily marker consumes only its historical player count
+ok 123 - new reset day starts with five unused attempts, including before 1 AM Central
+ok 124 - server checks and claims daily attempts per map and only rolls back that map
+ok 125 - client renders attempted status from the selected map rather than the whole day
+ok 126 - departing player returns every resource while leaving unrelated state untouched
+ok 127 - departed title holder remains until one active player strictly surpasses the benchmark
+ok 128 - played development card is removed from the hand
+ok 129 - dice algorithm names normalize safely and unknown values fall back to random
+ok 130 - random mode returns an authoritative valid dice pair
+ok 131 - balanced bag contains every dice pair once and the exact 2d6 distribution per cycle
+ok 132 - streak breaker guarantees that a total cannot occur three times consecutively
+ok 133 - probability corrected mode remains valid while favoring an underrepresented tail
+ok 134 - Discord origin accepted only on the dedicated Activity hostname
+ok 135 - iframe CSP relaxed only for Activity hostname
+ok 136 - ticket is bound to account, Discord identity and expiration; tampering fails
+ok 137 - Discord OAuth + identity + bot membership are required
+ok 138 - only the dedicated Activity hostname is an embedded request
+ok 139 - Activity login cookie uses secure partitioning; normal site stays Strict
+ok 140 - Discord Activity instance room association survives state persistence
+ok 141 - the DISTRIBUTED browser bundle initializes inside a Discord frame and can launch OAuth pairing
+ok 142 - Discord CAPTCHA must use the first-party browser; the website still renders normal Turnstile
+ok 143 - Google/GitHub/Cloudflare and registration use the one-use external approval handoff
+ok 144 - Discord deploy ships a verified offline-compiled bundle, with version-stamping intact
+ok 145 - Activity pairing uses two independent random secrets; website receives only the public ID
+ok 146 - Pair request is strictly 10-minute limited and cannot be reused
+ok 147 - Bad, forged, partial, or missing pairing codes never receive approval
+ok 148 - Normal browser cookies remain Strict; Discord cookies have correct proxy Domain and Partitioned flag
+ok 149 - OAuth is enabled in the Activity and always routed to external-browser pairing
+ok 150 - prebuilt Discord bundle is complete and has a matching SHA-256
+ok 151 - Discord handshake waits for a genuine READY message
+ok 152 - Discord commands resolve only matching RPC nonces and valid origins
+ok 153 - Discord invite, external-browser handoff, event subscription and auth commands use the correct RPC command names
+ok 154 - email addresses are normalized, validated, and safely masked
+ok 155 - email is enabled only when a usable delivery transport is configured
+ok 156 - Cloudflare bridge sends a protected HTTPS request
+ok 157 - Resend always uses the locked no-reply@hexsettlers.org sender
+ok 158 - legacy sender environment variables cannot override the locked sender
+ok 159 - direct MX delivery rejects private and documentation network targets
+ok 160 - email capture delivery records a message without external network access
+ok 161 - Resend rejection preserves HTTP status and diagnostic provider message
+ok 162 - staging, production and GitHub Wrangler configs commit the exact fixed sender
+ok 163 - the sender cannot be overridden by blank/legacy/injected environment values
+ok 164 - Cloudflare container and legacy mail bridge enforce the same From address
+ok 165 - friendly robber protects adjacent active players until they exceed 2 VP
+ok 166 - friendly robber also protects sea tiles beside ships owned by active players with 2 VP or fewer
+ok 167 - friendly robber remains opt-in
+ok 168 - automatic thief targeting detects the moving player own buildings and ships
+ok 169 - setup, client targeting, server validation, timeout, and AI paths share friendly robber rules
+ok 170 - settings changes autosave independently of named template storage
+ok 171 - gameplay preserves roll and end turn game action targets outside action bar
+ok 172 - game panels button toggles whole sidebar and mobile exposes three tabs
+ok 173 - mobile action grid and condensed resource strip are present
+ok 174 - current release advances all frontend cache versions
+ok 175 - mobile resources are in a separate persistent element above the divider
+ok 176 - mobile controls occupy real flex rows rather than absolute overlays
+ok 177 - desktop toolbars stop at sidebar and collapsed pause overlay fills empty space
+ok 178 - timer surface drags without a separate grip and preserves bounded movement
+ok 179 - default rules preserve the established game defaults
+ok 180 - Fog Island variants default exploration victory points off
+ok 181 - micro actions use the configured timer, with 15 seconds on Normal
+ok 182 - bank sizing keeps classic, 5-6 player, seafarers, and custom behavior
+ok 183 - Seafarers scenarios award new-land-mass exploration points when enabled
+ok 184 - Test Builder treats both sea and desert as exploration boundaries
+ok 185 - production and discovery Gold choices use the configured micro-action timer
+ok 186 - timed Gold choices auto-pick and both prompts show an untimed message when Off
+ok 187 - session cookies are HTTP-only, same-site, and secure when TLS is trusted
+ok 188 - TLS detection only trusts forwarded protocol when proxy trust is enabled
+ok 189 - JSON body reader parses valid data and rejects invalid or oversized bodies
+ok 190 - roll/end dock is above the measured bottom bar instead of a fixed guess
+ok 191 - top bar reserves space for orb and scale controls while tools scroll
+ok 192 - mobile Build dropdown and proxy buttons are gone, without removing node building actions
+ok 193 - clock drag bounds are calculated from the board and its top and bottom controls
+ok 194 - in-game account orb follows measured top-bar height and remains centered
+ok 195 - Development Cards header reserves a bounded grid column for scale controls
+ok 196 - cache keys agree for CSS, JS and service worker
+ok 197 - desert tiles split Cartographer exploration land masses
+ok 198 - desert remains part of a land mass in scenarios without the special exploration rule
+ok 199 - landing page owns login and account creation requires email verification
+ok 200 - Cartographer and Scattered Tiles keep 6 and 8 off Gold Fields
+ok 201 - authenticated portal offers ranked and unranked paths plus an account menu
+ok 202 - ranked matchmaking is one server-authoritative four-player scenario ballot
+ok 203 - friends persist on accounts and lobby rows support friend requests
+ok 204 - lobby exposes a full rules page next to Create Lobby
+ok 205 - rules guide covers every selectable map and Seafarers scenario
+ok 206 - rules guide documents core game functions and responsive page styling
+ok 207 - Test Builder exposes tile and typed-port tools for both board sizes
+ok 208 - all Seafarers scenarios expose the exploration victory-point toggle
+ok 209 - Cartographer placement highlights treat outer land edges as open ocean
+ok 210 - Fog Island rules describe the enabled exploration settlement bonus
+ok 211 - all game panel and statistics tab scales allow 300% while retaining saved preferences
+ok 212 - mobile selected Resources fills the width and does not repeat its title
+ok 213 - log/dev split moves with pointer or keyboard and persists ratio
+ok 214 - dev card list stays below cost note and can clip/scroll as log expands
+ok 215 - resource icons no longer stop growing at the width of the grid column
+ok 216 - client JS, CSS, and service worker share fresh v31 cache key
+ok 217 - entire clock panel starts pointer drag, including time and action information
+ok 218 - no grip icon is generated and no empty clock header renders on mobile
+ok 219 - clock remains constrained to board space and preserves its position
+ok 220 - friends can enter a username without recipient enumeration
+ok 221 - in-lobby friends get a contextual invite button and receive an actionable invitation
+ok 222 - mobile unranked lobby has a map drawer and eliminates the permanently reserved board
+ok 223 - ranked previews use intrinsic 3:2 dimensions while hidden control rows do not take space
+ok 224 - turn badges use the roll dock and map drawing clips/culls off-canvas terrain
+ok 225 - mobile gameplay exposes a labeled divider between the map and sidebar
+ok 226 - mobile divider supports touch dragging, keyboard resizing, and persistence
+ok 227 - mobile assets are cache-busted together while desktop retains right dock
+ok 228 - neural training ignores hypothetical lookahead games
+ok 229 - neural policy has a Gold-income signal and goal-directed Gold choices
+ok 230 - historical 500-game curriculum trained exactly once per completed game # SKIP Archived training report not bundled
+ok 231 - 5000-game fastest-victory curriculum covers every scenario at full victory targets # SKIP Archived training report not bundled
+ok 232 - fast-victory trajectories are bounded and omitted from serialized game state
+ok 233 - trained neural parameters remain finite and structurally valid
+ok 234 - 13000-game fast-win and denial training records exactly 1000 real victories per standard mode # SKIP Archived training reports not bundled
+ok 235 - the style suite covers every seat count supported by standard lobbies
+ok 236 - the benchmark uses live victory targets for large boards
+ok 237 - two- and three-player Cartographer drafts fill the complete board
+ok 238 - benchmark budgets round up to full seat rotations with a separate seed per scenario
+ok 239 - frozen engine yields identical outcomes and replay actions across worker counts
+ok 240 - a progressive tournament reuses complete rotations and archives a stopped interim
+ok 241 - a worker exit retries the identical match without retrying an engine-reported crash
+ok 242 - promotion requires a credible lead, legal games and matched scenario checks
+ok 243 - evolutionary selection rewards larger margins and faster victories
+ok 244 - continuation keeps compatible learning even when an individual wins screening
+ok 245 - three quarters of the new curriculum play a champion and all learner seats rotate evenly
+ok 246 - a later run reuses only an intact checkpoint tied to its champion and training profile
+ok 247 - the pooled checkpoint combines compatible branches from their common starting model
+ok 248 - NVIDIA CUDA production and bank trades match authoritative JavaScript
+ok 249 - dashboard validates evolutionary parameters before launching children
+ok 250 - model import validates tensor shape and migrates legacy weights
+ok 251 - CUDA-check failure is explicit for an invalid Python executable
+ok 252 - GUI serves locally, forbids cross-origin actions, and rejects invalid jobs
+ok 253 - fast victories and holding rivals away from victory earn higher rewards
+ok 254 - opponent signals track the leader, blocked production, and departed players
+ok 255 - migration and distributed merging preserve old weights and train new opponent inputs
+ok 256 - standard curriculum includes New Shores and 7–8 player scenarios at full victory targets
+ok 257 - winning explored actions become preferred and losing actions become less likely
+ok 258 - phase balancing credits rare opening decisions without raising the total actor step
+ok 259 - policy features ignore hidden deck order, opponent resource kinds and unrevealed terrain
+ok 260 - model import preserves a valid action policy and rejects corrupt policy weights
+ok 261 - learned matchup weights can change a choice only in that scenario and player count
+ok 262 - high-value settlement sites survive the neural state-feature abstraction
+ok 263 - fog exploration is rewarded with extra urgency when expansion is blocked
+ok 264 - road title pursuit and army development investment are rewarded
+ok 265 - candidate priorities scale independently and retain the standard tactical score at 100%
+ok 266 - near-winning leader cannot be handed winning grain or ore
+ok 267 - two points from victory: low-income resources are protected
+ok 268 - a trade that creates an immediate winning settlement is rejected
+ok 269 - non-enabling trades require a substantially larger positive exchange
+ok 270 - local headless training has explicit isolated-only lobby exemptions
+ok 271 - saved-run analytics include all candidates, filter before paging, and export full match records
+ok 272 - in-progress analytics advance only when a generation selection is committed
+ok 273 - fallback prefers other real maps with same player count and avoids attempted maps
+ok 274 - checkpoint cannot silently count stalled, duplicated, or mismatched games
+ok 275 - a full checkpoint resumes without launching a training server or duplicating weights
+ok 276 - old V1.0.52 failed evolutionary run can reuse a completed candidate and resume another checkpoint
+ok 277 - terminal self-play increments and commits model exactly once
+ok 278 - save failure is visible to receipt instead of silently counting a finished game
+ok 279 - non-neural finished game is refused, rather than counted as trained
+ok 280 - local runner asks for the durable training receipt before crediting a win
+ok 281 - CUDA examples come only from saved, finished neural games
+ok 282 - CUDA data append failure invalidates per-game training receipt
+ok 283 - model save failure cannot generate committed CUDA examples
+ok 284 - New Shores 56 randomizes terrain, isolates gold, and locks setup to mainland
+ok 285 - New Shores 78 randomizes terrain, isolates gold, and locks setup to mainland
+ok 286 - OAuth username onboarding accepts only unique allowed usernames, once
+ok 287 - email/password linking preserves all OAuth identities, account ID, history, and friends
+ok 288 - passwordless account cannot add an email login before verified password setup
+ok 289 - ordinary email link leaves existing OAuth links alone when it is not a conversion
+ok 290 - existing password and OAuth link are retained when adding a verified email
+ok 291 - client and server wire OAuth username setup and verified email/password switching
+ok 292 - providers require credentials and a strong shared state secret
+ok 293 - OAuth start sets PKCE and same-site encrypted HttpOnly state cookie
+ok 294 - Google OAuth exchanges the code then verifies identity via provider HTTPS userinfo
+ok 295 - OAuth callback rejects incorrect state, missing session and provider swapping
+ok 296 - GitHub and Cloudflare use stable identity IDs, not matched email addresses
+ok 297 - untrusted redirect destinations are rejected
+ok 298 - public user view lists linked providers without leaking immutable IDs or tokens
+ok 299 - HTML, game server and Cloudflare container expose the end-to-end OAuth integration
+ok 300 - Discord OAuth uses the server-side confidential client flow and verifies immutable Discord ID
+ok 301 - atomic JSON writes leave a complete parseable file
+ok 302 - queued writer preserves write order and flushes the newest value
+ok 303 - coalescing writer persists the latest rapidly-updated snapshot
+ok 304 - coalescing writer defers serialization of a replacement snapshot
+ok 305 - fog_island only allows the pirate on revealed sea tiles
+ok 306 - fog_island_56 only allows the pirate on revealed sea tiles
+ok 307 - fog_island_78 only allows the pirate on revealed sea tiles
+ok 308 - Fog Island starting pirate candidates exclude every unrevealed fog tile
+ok 309 - unrevealed fog also blocks the pirate on a custom map
+ok 310 - map finalization replaces missing or duplicate pirates with exactly one random sea placement
+ok 311 - map finalization keeps Fog Island pirates off unrevealed fog
+ok 312 - map finalization excludes hidden outer-border sea tiles
+ok 313 - gameplay and client targeting use the pirate tile restriction
+ok 314 - player trade rejects every resource when it appears on both sides
+ok 315 - player trade allows multiple resources when the two sides do not overlap
+ok 316 - zero quantities do not create a false player-trade overlap
+ok 317 - port placement finds the requested number of non-adjacent shoreline edges
+ok 318 - port placement randomizes which valid shoreline edges are selected
+ok 319 - port placement returns only the feasible maximum instead of allowing adjacency
+ok 320 - postgame screen keeps its summary heading and actions in separate mobile grid rows
+ok 321 - long names wrap, while tabs and summary content remain scrollable on mobile
+ok 322 - postgame markup preserves main menu, rematch, hide and all result tabs
+ok 323 - all postgame summary tabs use the shared player-card visual system
+ok 324 - summary player cards contain only the requested eight breakdown metrics
+ok 325 - game overview uses larger cards, metric boxes, and readable text
+ok 326 - dice keeps all three views and presents rolls as aligned bar charts
+ok 327 - the Game Tools box is hidden in the lobby but remains available in game
+ok 328 - development-card summaries use full-color game artwork and retain focus controls
+ok 329 - thief and victim see the stolen resource in their game log
+ok 330 - other players and public history retain the private generic steal text
+ok 331 - protocol accepts current gameplay, ranked matchmaking, Test Builder, expert AI, and texture messages
+ok 332 - protocol rejects malformed, unknown, and oversized regular messages
+ok 333 - texture publishing retains the larger established payload allowance
+ok 334 - obsolete custom-grid resizing protocol is rejected
+ok 335 - legacy history without a ranked flag counts toward Unranked and Combined, not Ranked
+ok 336 - ranked ballot is server timed for 30 seconds and permits revision/abstention
+ok 337 - ranked lobby is full width and has a spectator invite, no ordinary lobby controls
+ok 338 - login and game-type screens both expose Terms of Service and Privacy Policy actions
+ok 339 - legal dialog can close and opens the published legal documents
+ok 340 - ranked lobby has viewport layout, compact vote cards and safe small-screen fallback
+ok 341 - ranked scenarios each receive a complete locked ruleset
+ok 342 - ranked ballot protocol and persistence retain options and votes
+ok 343 - ranked matchmaking is one four-player server-owned queue with a three-option ballot
+ok 344 - ranked Back and End Game controls are disabled but available in unranked
+ok 345 - Player Stats exposes Ranked, Unranked, and Combined with independent ratings
+ok 346 - End Game click handler uses spectator detection defined in its own scope
+ok 347 - unranked End Game actions get through the browser when paused but regular actions do not
+ok 348 - End Game modal prompt resets its deduplication when the next room starts a vote at ID 1
+ok 349 - admin closure and every Main Menu destination restore the game-type chooser
+ok 350 - ranked Rematch returns to ready state and never auto-enqueues
+ok 351 - ranked rematch server handler actually detaches only the requester without joining a queue
+ok 352 - all new or invalid ratings default to 1000 without deriving anything from win/loss stats
+ok 353 - four equal ranked players: winner gains 24 and three losers lose 8 each
+ok 354 - five and six player ratings retain the point pool and reward underdog wins
+ok 355 - invalid ranked outcomes cannot change ratings, and AI does not enter the rating pool
+ok 356 - initial migration resets every legacy account once, then never overwrites earned ratings
+ok 357 - only authoritative ranked games update ratings, and results apply only once
+ok 358 - active ranked rooms retain their ranked flag after persistence and restore
+ok 359 - game history includes the ranked flag and per-user rating changes in its saved snapshot
+ok 360 - Player Stats uses ranked rating instead of resource change columns, and summaries show rating changes
+ok 361 - policy defaults reproduce v13 and support detailed gameplay categories
+ok 362 - weighting gives or subtracts points from recorded behaviors without affecting unranked
+ok 363 - rebuild replays ranked in date order and excludes unranked without modifying inputs
+ok 364 - weight parameters are validated against malformed/out of bounds admin input
+ok 365 - ranked matchmaking uses one four-player queue before the scenario ballot
+ok 366 - mobile UI exposes accessible action and panel controls and board aligned prompts
+ok 367 - admin rating endpoints require confirmation, preview hash, and preserve backups
+ok 368 - only a server-confirmed lobby visited in the last five minutes is automatically eligible
+ok 369 - recent lobby record does not carry across accounts or a backwards clock
+ok 370 - completed games are not recorded as recent active lobbies
+ok 371 - uncreated lobby navigation removes stale room and spectator query parameters
+ok 372 - uncreated lobby hides the board and all room-only setup cards instead of drawing a blank map
+ok 373 - direct invitations take priority over auto-rejoin, and old un-timed saved codes cannot auto-rejoin
+ok 374 - pre-game tools are hidden in markup and postgame navigation is player-specific
+ok 375 - pause, play, and voted previous-turn restoration are separate server-authoritative controls
+ok 376 - administrator account merging combines identity data without exposing email addresses
+ok 377 - administrator room management stays server-authorized and surprise maps ignore previews at start
+ok 378 - obsolete public backup artifacts are removed
+ok 379 - daily reset follows first 1 AM Chicago through both DST changes
+ok 380 - daily lobbies only consume their own attempt at actual start
+ok 381 - failed initialization and write errors preserve previously claimed capacities
+ok 382 - conflicting, unreadable and unexpectedly empty account files fail closed
+ok 383 - offline copy resumes from partial files, retains opaque fields and refuses conflicting targets
+ok 384 - viewer projections isolate fog, private rolls, theft, replay and both hand types without mutating the game
+ok 385 - near-win trade decisions never inspect the private hand of another seat
+ok 386 - auto probes once and falls back while explicit CUDA fails closed
+ok 387 - turn snapshots only advance on a new player turn, including paired second player
+ok 388 - undo holds the previous player at the beginning with a fresh timer until Play
+ok 389 - rematch uses one persisted room code and admits others only when clicking
+ok 390 - account orb tracks the adjustable right sidebar and management modal has its own width
+ok 391 - successive rematch actions join first player lobby without moving nonparticipants
+ok 392 - game replay exposes a full-width action scrubber below its other controls
+ok 393 - replay scrubber spans every recorded action and stays synchronized with navigation
+ok 394 - replay patches reconstruct array, object, addition, and deletion changes
+ok 395 - recorded replay materializes every successful game frame without embedding itself
+ok 396 - lobby reconnects stale room state and defers safe lobby messages until rejoined
+ok 397 - other-player texture packs wait for a confirmed room and can be fetched from their lobby row
+ok 398 - Simplified is exposed as a built-in texture pack for every player
+ok 399 - setup highlights exclude ocean and unrevealed-fog-only nodes
+ok 400 - paired extra action turns suppress player-trade composition for every paired map
+ok 401 - bank trades support mixed-resource baskets and add five seconds
+ok 402 - player trades cannot give and receive the same resource
+ok 403 - the center-board YOUR ROLL banner is shown only for the local roll phase
+ok 404 - buy development card is placed in the turn action bar instead of the development-card panel
+ok 405 - robber and pirate placement tiles show clear legal and illegal marks above the board
+ok 406 - Room IDs includes a spectator link that joins directly as a spectator
+ok 407 - placement and extra-turn badges are alongside Roll Dice in the dock, never over the button
+ok 408 - live Dice Stats offers player and probability display choices
+ok 409 - the in-game Rules tab displays the maximum cards for each individual resource
+ok 410 - setup placement turns show a red Your Turn banner near Roll Dice
+ok 411 - new roads, ships, settlements, and cities render 50 percent larger for two seconds
+ok 412 - ships placed during the current action opportunity cannot be moved immediately
+ok 413 - lobby readiness is visible and enforced by the server
+ok 414 - proposed trades stay open while responders can change their response
+ok 415 - discard timers follow the global play timer in unranked games
+ok 416 - Monopoly logs the total and per-player resource breakdown
+ok 417 - the host can select a persisted server-authoritative dice algorithm
+ok 418 - texture packs can be changed from the in-game tools bar
+ok 419 - port artwork is centered by visible pixels instead of inconsistent transparent padding
+ok 420 - ports use the true shoreline normal on every map, including open Scattered Tiles boundaries
+ok 421 - Cartographer/Scattered Tiles number distribution never puts a 6 or 8 on gold
+ok 422 - Back is available to every active player after the first completed turn
+ok 423 - terms and privacy reference the new support mailbox
+ok 424 - change-name changes only display name, allows duplicates and persists admin name after restart
+ok 425 - resource counts render as an accessible overlaid badge above the icon
+ok 426 - desktop collapsed sidebar exposes a draggable, live Resources window
+ok 427 - bottom bar scaling also updates standalone roll and end turn buttons
+ok 428 - v31 has consistent cache bust keys for all deployed entry points
+ok 429 - invalid gold picks are atomic and retrying pays exactly once
+ok 430 - short and empty banks can resolve production and discovery
+ok 431 - a delayed heartbeat gives the socket time to reply, then detects sustained silence
+ok 432 - replay resource filters recover own-roll gold and split bank from player cards only with matching history
+ok 433 - own-roll and trade card counts preserve aggregate hand changes
+ok 434 - resource summary separates actual deltas by source and turn
+ok 435 - Gold Field picks retain their selected cards in a distinct production source
+ok 436 - blocked production is an opportunity loss without changing hand deltas
+ok 437 - robber-blocked tiles count each adjacent settlement and city as lost production
+ok 438 - blocked production recognizes canonical, legacy, and direct resource tile names
+ok 439 - restored games backfill blocked-production buckets for every current player
+ok 440 - legacy resource summaries gain the new loss buckets without losing old data
+ok 441 - resources overview groups the trade filters by direction
+ok 442 - resources overview compares gained and lost resources in separate full-color lanes
+ok 443 - resources overview can display Gold Field production and blocked Gold with the supplied icon
+ok 444 - development purchases count as spent and Monopoly victims use their own loss source
+ok 445 - resource overview uses one shared proportional stack scale that is stable when Gold display changes
+ok 446 - Road Building uses one shared two-placement allowance for a road and a ship
+ok 447 - Road Building allowance is private to its player and restores legacy active games
+ok 448 - server and client apply the shared allowance to ships, roads, and pre-roll placement
+ok 449 - 100 seeded boards retain scores, titles, affordability, spacing and connectivity
+ok 450 - 1000 production and 1000 bank cases retain inventories, blocked losses and gold
+ok 451 - 100-game report rejects short/incomplete runs and mismatched neural accounting
+ok 452 - Full-match validation requires a JavaScript receipt in every game
+ok 453 - fast self-play shares frozen topology and isolates mutable candidate state
+ok 454 - runtime config validates environment values and Railway proxy defaults
+ok 455 - origin checking allows same-host or explicitly configured origins
+ok 456 - proxy address and security headers are only trusted when configured
+ok 457 - the no-room page restores the lobby card before its early return
+ok 458 - every local room exit rebuilds page chrome without reloading
+ok 459 - winning actions and room changes push state to all connected participants
+ok 460 - password hashes remain verifiable without blocking-compatible format changes
+ok 461 - session tokens are stored as hashes and legacy records migrate safely
+ok 462 - sliding-window limiter allows the configured attempts and reports retry time
+ok 463 - ranked queue runs a timed server-owned ballot and locks ranked actions
+ok 464 - unranked End Game with AI opponents waits five seconds and allows the proposer to withdraw
+ok 465 - six-player trades reach hosts and non-hosts promptly with private hands preserved
+ok 466 - every map and scenario preview keeps ports valid and completed Seafarers maps start with a pirate
+ok 467 - Test Builder supports custom port painting on both Seafarers board sizes
+ok 468 - account, lobby, expert tuning, chat, and game-start protocol remains compatible
+ok 469 - accounts, active rooms, expert tuning, and neural model survive a clean restart
+ok 470 - browser authentication uses an HTTP-only cookie for WebSocket sessions
+ok 471 - players can upload, download, and select shared texture packs without giant WebSocket payloads
+ok 472 - compiled TypeScript bootstrap serves the current game entry point
+ok 473 - heartbeat replies and a replacement socket recovers an authenticated lobby without a reconnect war
+ok 474 - built-in Benleethom administrator can list users and securely reset another user password
+ok 475 - ordinary users can manage only themselves, verify recovery email, and reset a forgotten password
+ok 476 - v38 casual maps exclude custom maps and Unranked classic custom maps round-trip
+ok 477 - v38 Unranked Classic 5–6 Custom Map supports six seats, export, and import validation
+ok 478 - switching out of a solo Casual or Unranked lobby deletes the abandoned room
+ok 479 - switching away from shared Unranked elects the longest-present remaining human
+ok 480 - v67 security: anonymous rejoin cannot take an authenticated seat or read a game archive
+ok 481 - v67 security: successful HTTP logins do not reset per-IP rate limits
+ok 482 - v68 security: admin password alone cannot create a management session and TOTP is mandatory
+ok 483 - Cartographer and Scattered Tiles treat the outside of every board boundary as sea
+ok 484 - ordinary land-only edges remain invalid ship edges
+ok 485 - explicit and trimmed sea adjacency remain valid for every Seafarers scenario
+ok 486 - newly placed ships stay locked only for the current normal or paired extra-turn opportunity
+ok 487 - Test Builder places, changes, and removes selected port types on shoreline edges
+ok 488 - Test Builder rejects non-shoreline and directly adjacent ports
+ok 489 - Test Builder removes ports whose edges stop being shoreline
+ok 490 - Simplified is a complete built-in texture pack
+ok 491 - Gold resource icon lives at each texture-pack root
+ok 492 - texture-pack identifiers and asset paths are normalized safely
+ok 493 - successful player trade adds ten seconds to an active timer
+ok 494 - successful bank trade can add five seconds to the active timer
+ok 495 - trade-time bonus requires the initiator's live turn segment
+ok 496 - ratings start at zero, are signed integers, and victory dominates individual awards
+ok 497 - unranked-only replay includes legacy games, accumulates losses below zero, and excludes ranked games
+ok 498 - server migrates historic unranked scores once and does not reset them on restart
+ok 499 - live unranked games update only signed unranked scores exactly once
+ok 500 - profiles and leaderboards expose both ratings and the unranked ladder sorts by its own score
+ok 501 - built-in administrator identity and safe user projection are explicit
+ok 502 - lobby exposes self-service account management and pre-login password recovery
+ok 503 - login and registration each provide the four matching OAuth provider logos and buttons
+ok 504 - four brand icons are local, valid SVG files used in the PWA offline cache
+ok 505 - OAuth buttons use a four-column non-wrapping equal-width grid at every viewport size
+ok 506 - release metadata, cache, and bundled Discord Activity client remain consistent
+ok 507 - friend-only history filters and portable replays stay in Game History, not the in-game sidebar
+ok 508 - v53 casual supports human invitations and keeps matchmaking history untouched
+ok 509 - v34 Classic 4 and Classic 5–6 expose custom map files and an adjustable settings sidebar
+ok 510 - desktop mode choices are 3 columns while mobile choice cards are compact
+ok 511 - casual pre-lobby does not show room code; neither pre-lobby shows game panel splitter
+ok 512 - lobby board resizes by repaint instead of clearing and receives a ResizeObserver
+ok 513 - load settings template sits next to save and invokes the existing apply routine
+ok 514 - replay toolbar is placed below the measured HUD, not under it
+ok 515 - CSS, JS and service worker share the current asset revision
+ok 516 - game type changes use server-acknowledged room exit before choosing new mode
+ok 517 - ranked queue canceled on navigation except Player Stats, Game Log and Friends overlays
+ok 518 - ranked match finding closes browsing overlays and reveals joined ranked room
+ok 519 - mobile mode heading wraps clear of account orb
+ok 520 - turn clock keeps a readable desktop width but shrinks vertically to its content
+ok 521 - clock action message sizes naturally, keeps wraps, and only scrolls for long text
+ok 522 - mobile clock maintains 190px footprint with auto height in portrait and landscape
+ok 523 - updated stylesheet is versioned to invalidate browser cache
+ok 524 - separate admin user and merge tabs route to distinct panels
+ok 525 - the current version appears on both portal pages, and all assets reflect the same build version
+ok 526 - automatic patch increment and rollover, manually changed major resets minor and patch
+ok 527 - Cloudflare Builds stamps each Git commit without a duplicate version-bump push
+ok 528 - version bump stamps page text, both asset URL revisions, service worker, and package metadata
+ok 529 - v48 Classic 7–8 fixed footprint, editable tiles, portable JSON and eight seats
+ok 530 - v40 Seafarers 7–8 custom map and Casual protection
+ok 531 - 7–8 scenario layouts, counts, fog, redraws, upload, editor, and drafts
+ok 532 - v43 unified 7–8 choices auto-change maps at 8 occupied seats, with AI filling and starting both sizes
+ok 533 - v43 lobby only shows one option each and host AI seat picker respects server capacity
+ok 534 - v46 player-count selection caps seats while 7/8 preview variants follow occupied seats
+ok 535 - v44 editor retains painting/ports but removes all custom hex-shape controls
+ok 536 - all expanded Cartographer and Scattered Tiles defaults show 14 VP on the client
+ok 537 - server defaults all expanded Cartographer and Scattered Tiles variants to 14 VP, preserving custom targets
+ok 538 - v47 setup exposes only map family and board-size ranges, with correct underlying modes
+ok 539 - v51 invite link itself acts as the only copy control
+ok 540 - v47 server accepts 7 of 8 and Casual 5–6 ranges after clearing a legacy exact count
+ok 541 - inactivity leases ignore timer broadcasts and favor ongoing connected games
+ok 542 - finished-game room cleanup uses game end time even while state broadcasts occur
+ok 543 - paused games expire two hours after the last human goes offline, including across a restart
+ok 544 - player activity ignores heartbeat, state polling, and preview queries
+ok 545 - restored rooms preserve human activity so old entries cannot resurrect forever
+ok 546 - websocket flooding is rate limited per connection independently
+ok 547 - in-game rules modal resolves scenario labels via same catalog as lobby guide
+ok 548 - configured upstream secret rejects direct API and WebSocket access
+ok 549 - Timer Off disables all server phase deadlines in unranked/casual games
+ok 550 - Game setup order, timer option, AI controls, language entrances and ready colors exist
+ok 551 - 30 supported language options and translated page script load before app
+ok 552 - commit stamper busts browser caches without GitHub bot commits
+ok 553 - timer and exploration switch complete setup positions without removing controls
+ok 554 - desktop map preview toggle is preserved and isolates browser lobby columns from the mobile map drawer
+ok 555 - room code and join link are keyboard accessible click-to-copy buttons
+ok 556 - v52 localizes gameplay vocabulary in every offered language with English fallback
+ok 557 - v52 translates known numeric statuses without changing numbers and never alters arbitrary text
+ok 558 - v52 deployment references the new language pack with GitHub revision cache stamping
+ok 559 - deployed revision increments once, rolls 99 to next minor and resets on major change
+ok 560 - Cloudflare R2 state whitelist permits build version and persists it across worker and Node
+ok 561 - privacy settings survive room serialization and old rooms default to private
+ok 562 - public listing filters by friend access, and direct joining checks before spectator and seat allocation
+ok 563 - casual supports friends and guests but never writes wins or game history
+ok 564 - Journey portal, live engine tutorial, public/private lobby controls and 404 view exist
+ok 565 - changing player count preserves same Seafarers scenario family and resets overrides
+ok 566 - all 29 non-English locales cover the new Journey/navigation labels
+ok 567 - lobby discovery/access WebSocket messages are accepted by the server protocol
+ok 568 - public lobby listing recognizes new protocol, rejects Casual and private matches
+ok 569 - timed nonranked games pause on disconnected turn starts including extra turns; timer Off and ranked do not
+ok 570 - host succession chooses oldest remaining human, and delegated boss permissions persist
+ok 571 - All Games settings, host delegation, lobby leave, and fixed lobby access have connected UI
+ok 572 - public listings include the actual fog-safe map and rules but no private, playing, or Casual rooms
+ok 573 - public lobby browser filters and detail screen are reachable and backed by server data
+ok 574 - Casual offers only built-in texture choices, hiding and disabling custom import/export
+ok 575 - an empty lobby has a contextual Back button visible on desktop and mobile
+ok 576 - Casual Back goes to game types; unranked Back goes to All Games; active lobbies cannot use it
+ok 577 - returning to All Games clears stale exit UI without launching tutorial or restoring a room
+ok 578 - all pre-lobby routes have the shared legal/version/Ko-fi footer
+ok 579 - Game Log side panel has no replay upload/download buttons; Game History retains them
+ok 580 - seven/eight-player desktop summary follows the complete roster in one row
+ok 581 - fill lobby to maximum seats sends fill_ai to the server, including boss permission
+ok 582 - dedicated tutorial room is an accepted WebSocket request with fixed New Shores rules and one AI
+ok 583 - tutorial turns use real game setup and applyAction with server-issued completion
+ok 584 - first-time account can choose an optional live tutorial
+ok 585 - normal lobby entry does not require completing the optional tutorial
+ok 586 - practice room and real progress can restore after restart
+ok 587 - daily/weekly reset at 1 AM Chicago through both DST transitions
+ok 588 - each period shares one supported scenario for all capacities; no Cartographer
+ok 589 - per-period fixed seed produces repeatable maps and restores global RNG
+ok 590 - daily challenge room restores without downgrading to weekly
+ok 591 - daily leaderboard only sees daily results and weekly only sees weekly
+ok 592 - protocol and UI wire daily archive, single attempt, movable tutorial and nested archive filters
+ok 593 - records distinct authenticated users, preserves five-minute concurrency peaks, and restores history
+ok 594 - groups completed game stats by challenge/mode and ignores invalid or incomplete history
+ok 595 - the fog challenge catalog masks tiles and the client never draws numbers on fog
+ok 596 - dedicated admin Game Stats page uses authenticated admin-only reporting and R2 persistence
+ok 597 - Fog Island challenges use live-game textures and never reveal hidden tiles or numbers
+ok 598 - standard mini-maps do not load challenge artwork
+ok 599 - tutorial is opt-in through Casual and no longer blocks other game modes on client or server
+ok 600 - daily and weekly preview renderer shows artwork and port icons; fog stays masked
+ok 601 - Settings is a real Classic game canvas view with no room creation or playable actions
+ok 602 - spectators have no player color; discard shows icons; all right-panel boundaries are draggable and saved
+ok 603 - challenge previews use live-game tile visibility rather than trimming by player count
+ok 604 - 4–8 player live board and challenge thumbnails show identical sea tile IDs
+ok 605 - preview map and in-game map share a deterministic geometry and port source
+ok 606 - drag handles preserve every resource, bank, and dev-card detail in scrollable panes
+ok 607 - startup gate downloads real images and audio and waits for the game renderer
+ok 608 - only the selected challenge map gets generated and cached, across Daily and Weekly
+ok 609 - selected Daily/Weekly maps are requested on demand and obsolete replies ignored
+ok 610 - real-board settings overlay contains only exit and reset controls
+ok 611 - desktop renderer shows all players, personal resource icons, and bank inventory
+ok 612 - spectator still sees public player and bank stats without private cards
+ok 613 - spectator viewing an authorized player hand sees all hand details
+ok 614 - same resource data populates mobile dock and player tab (without assuming desktop DOM)
+ok 615 - live player rosters never refer to a nonexistent roleLabel variable
+ok 616 - V66 tutorial requires seven build/trade tasks, both seven roles and settings
+ok 617 - V66 scripted dice demonstrate real production, AI seven discard and player seven
+ok 618 - V66 server uses real Seafarers build mechanics, player trades, and explicit replay
+ok 619 - V66 mobile and desktop tutorial give separate guidance and replay ignores prior completion
+ok 620 - V66 protocol accepts tutorial replay and completion actions
+ok 621 - mobile HUD does not throw when bank/hand resource dock is pinned outside desktop sidebar
+ok 622 - desktop sidebar still adds all three sliders between the original four panes
+ok 623 - switching layouts removes desktop sliders rather than using a moved mobile reference node
+ok 624 - mobile HUD controls, resources and click targets are preserved
+ok 625 - TOTP matches RFC 6238 SHA1 vectors and rejects a reused time step
+ok 626 - TOTP enrollment issues random secrets and standard authenticator URIs
+ok 627 - Cloudflare identity ignores a forged XFF and uses only edge client IP
+ok 628 - legacy anonymous rejoin and reset-on-success limiter paths are absent
+ok 629 - GitHub auto-deploy Docker image does not use a build-time container process
+ok 630 - root node_modules is included in Docker context; secrets and runtime data are excluded
+ok 631 - container data directory is created with ownership node and startup still restores R2 state
+ok 632 - container configuration retains production Worker name and R2 bucket
+ok 633 - container receives the exact npm-locked websocket dependency
+# tests 633
+# suites 0
+# pass 630
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 0
+# duration_ms 32589.7473

@@ -1,0 +1,10 @@
+**********************************************************************
+** Visual Studio 2022 Developer Command Prompt v17.14.46
+** Copyright (c) 2025 Microsoft Corporation
+**********************************************************************
+[vcvarsall.bat] Environment initialized for: 'x64'
+hex_exact_cuda.cu
+tmpxft_00006070_00000000-7_hex_exact_cuda.cudafe1.cpp
+[exact-parity] PASS 500 randomized cuda comparisons against server.js production and bank_trade
+[exact-parity] Coverage: authoritative production and normalized bank-trade mutation subsets only. No whole-game parity claim.
+Native CUDA kernel compiled and passed 500 authoritative JavaScript parity cases.

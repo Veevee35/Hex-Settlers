@@ -48,7 +48,7 @@ test('the host can select a persisted server-authoritative dice algorithm', () =
   assert.match(appJs, /diceAlgorithm: normalizeDiceAlgorithmClient\(ui\.diceAlgorithmSelect\?\.value\)/);
   assert.match(serverJs, /next\.diceAlgorithm = normalizeDiceAlgorithm/);
   assert.match(serverJs, /rollDiceWithAlgorithm\(game\)/);
-  assert.match(serverJs, /diceAlgorithmState: undefined/);
+  assert.match(fs.readFileSync(path.join(root,'server/viewer-state.js'),'utf8'), /delete state\.diceAlgorithmState/);
 });
 
 test('texture packs can be changed from the in-game tools bar', () => {

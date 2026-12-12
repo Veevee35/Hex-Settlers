@@ -1,0 +1,59 @@
+{
+  "id": "c7ce534e-8d74-4a28-acfd-755bbc4aa29b",
+  "durationMs": 4992,
+  "games": 245,
+  "completed": 241,
+  "wins": 233,
+  "winRate": {
+    "estimate": 0.9510204081632652,
+    "low": 0.800235793563499,
+    "high": 1,
+    "blocks": 49
+  },
+  "equalPolicyWinRate": 0.20000000000000023,
+  "meanPlace": 1.033195020746888,
+  "meanVp": 13.033195020746888,
+  "turnsToWin": 134.0343347639485,
+  "invalidActions": 0,
+  "outcomes": {
+    "completed": 241,
+    "turn-limit": 4
+  },
+  "strategy": {
+    "fogReveals": 0.1037344398340249,
+    "settlementPips": 50.385892116182575,
+    "nearWinThiefTargets": 0.03734439834024896,
+    "nearWinTradePartners": 0,
+    "newSettlementSites": 6.83402489626556,
+    "routesOpeningSites": 6.83402489626556,
+    "turnsPassingAffordableSettlement": 0.06639004149377593,
+    "nearWinRobberBlocks": 0.03319502074688797,
+    "longestRoadClaims": 0.7468879668049793,
+    "largestArmyClaims": 0.6929460580912863,
+    "firstCityTurn": 53.33771929824562,
+    "firstDevelopmentTurn": 24.558823529411764,
+    "longestRoadLength": 7.4896265560165975,
+    "army": 4.481327800829876,
+    "builds.road": 9.639004149377593,
+    "builds.ship": 2.8340248962655603,
+    "builds.ship_move": 0,
+    "builds.settlement": 5.551867219917012,
+    "builds.city": 2.87551867219917,
+    "bankTrades": 6.796680497925311,
+    "playerTrades": 0,
+    "developmentBought": 8.390041493775934,
+    "developmentPlayed": 8.307053941908714,
+    "produced": 155.43153526970954,
+    "blockedProduction": 27.79253112033195,
+    "discarded": 60.892116182572614,
+    "unspent": 8.692946058091286,
+    "vpPerProducedCard": 0.11239840024695556,
+    "fogPerShip": 0.029244335911002575
+  },
+  "technical": {
+    "meanDecisionMs": 0.11297169432393063,
+    "maxDecisionMs": 8.193199999999933,
+    "peakWorkerRssBytes": 254205952,
+    "workerCpuMs": 25702
+  }
+}

@@ -114,7 +114,7 @@ export class HexGameContainer extends Container {
   defaultPort = 3000;
   // Keep ongoing WebSocket games alive. Idle containers can stop and rehydrate
   // from R2 on the next request. Do not let two copies run against the same data.
-  sleepAfter = '2m';
+  sleepAfter = '1m';
   // Startup probe is internal to the container. Public /health still requires
   // the trusted Worker header; /ready never accepts game actions.
   pingEndpoint = 'localhost/ready';
@@ -146,6 +146,7 @@ export class HexGameContainer extends Container {
       DISCORD_CLIENT_SECRET: String(env.DISCORD_CLIENT_SECRET || ''),
       DISCORD_BOT_TOKEN: String(env.DISCORD_BOT_TOKEN || ''),
       RESEND_API_KEY: String(env.RESEND_API_KEY || ''),
+      REQUIRE_EXISTING_USERS: String(env.REQUIRE_EXISTING_USERS || '0'),
       ALLOW_EMPTY_DATABASE: String(env.ALLOW_EMPTY_DATABASE || '0'),
     };
   }
@@ -184,7 +185,7 @@ export default {
     const url = new URL(request.url);
     const adminHost = isAdminHost(request);
     const path = url.pathname;
-    // Every asset request hits this Worker first. Never expose dashboard-only
+    // Only public media bypass the Worker. Never expose dashboard-only
     // assets or management APIs from the public game or workers.dev host.
     if (!adminHost && (isAdminApiPath(path) || isPrivatePortalAsset(path))) {
       return hardened(new Response('Not found', { status: 404 }), request);
@@ -224,7 +225,7 @@ export default {
       headers.set('X-Forwarded-Host', url.host);
       // The one Durable Object hosts the one authoritative Node process. It is
       // not a load balancer: 2 containers would split rooms and damage state.
-     const backend = getContainer(env.HEX_BACKEND, 'hex-settlers-primary');
+      const backend = getContainer(env.HEX_BACKEND, 'hex-settlers-primary');
 
 await backend.startAndWaitForPorts({
   ports: 3000,

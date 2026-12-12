@@ -46,7 +46,7 @@ test('groups completed game stats by challenge/mode and ignores invalid or incom
 });
 
 test('the fog challenge catalog masks tiles and the client never draws numbers on fog', () => {
-  const server = text('server.js'), app = text('public/app.js');
+  const server = text('server/board-preview.js'), app = text('public/app.js');
   assert.match(server,/type: tile\.fog && !tile\.revealed \? 'unexplored' : String\(tile\.type \|\| 'sea'\)/);
   assert.match(server,/number: tile\.fog && !tile\.revealed \? null/);
   assert.match(app,/const faceDown = \(tile\.fog === true && tile\.revealed !== true\) \|\| tile\.type === 'unexplored'/);

@@ -45,6 +45,6 @@ test('container configuration retains production Worker name and R2 bucket', () 
 });
 
 test('container receives the exact npm-locked websocket dependency', () => {
-  assert.equal(pkg.dependencies.ws, '8.22.2');
+  assert.equal(pkg.dependencies.ws, '8.23.2');
   assert.equal(lock.packages['node_modules/ws'].version, pkg.dependencies.ws);
 });

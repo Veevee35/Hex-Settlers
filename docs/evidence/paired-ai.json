@@ -1,0 +1,968 @@
+{
+  "seed": "neural-remaster-1",
+  "model": "0837be76e96000a2bd5bf77e5af6565a2512a34c7e83eaa4d80818eff3b911b5",
+  "opponent": "rules",
+  "baseline": {
+    "engineHash": "46bbf02929a5c250d3b8af6e7ffd43b857b1cbf7b370f487e949a915c15e3259",
+    "durationMs": 12831,
+    "summary": {
+      "games": 245,
+      "completed": 245,
+      "wins": 95,
+      "winRate": {
+        "estimate": 0.38775510204081615,
+        "low": 0.23697048744105,
+        "high": 0.5385397166405823,
+        "blocks": 49
+      },
+      "equalPolicyWinRate": 0.20000000000000023,
+      "meanPlace": 2.1714285714285713,
+      "meanVp": 10.36734693877551,
+      "turnsToWin": 122.42105263157895,
+      "invalidActions": 0,
+      "outcomes": {
+        "completed": 245
+      },
+      "strategy": {
+        "fogReveals": 0.3142857142857143,
+        "settlementPips": 34.17142857142857,
+        "nearWinThiefTargets": 0.4122448979591837,
+        "nearWinTradePartners": 0.11428571428571428,
+        "newSettlementSites": 8.110204081632654,
+        "routesOpeningSites": 8.110204081632654,
+        "turnsPassingAffordableSettlement": 0,
+        "nearWinRobberBlocks": 0.47346938775510206,
+        "longestRoadClaims": 0.889795918367347,
+        "largestArmyClaims": 0.3510204081632653,
+        "firstCityTurn": 65.95854922279793,
+        "firstDevelopmentTurn": 16.1701244813278,
+        "longestRoadLength": 8.938775510204081,
+        "army": 3.293877551020408,
+        "builds.road": 6.7877551020408164,
+        "builds.ship": 4.946938775510204,
+        "builds.ship_move": 11.359183673469389,
+        "builds.settlement": 5.044897959183674,
+        "builds.city": 2.1714285714285713,
+        "bankTrades": 4.644897959183673,
+        "playerTrades": 10.893877551020408,
+        "developmentBought": 5.828571428571428,
+        "developmentPlayed": 5.795918367346939,
+        "produced": 97.66938775510204,
+        "blockedProduction": 10.077551020408164,
+        "discarded": 16.6,
+        "unspent": 6.738775510204082,
+        "vpPerProducedCard": 0.11666422438839723,
+        "fogPerShip": 0.08788614409916186
+      },
+      "technical": {
+        "meanDecisionMs": 0.25286053117879903,
+        "maxDecisionMs": 11.887099999999919,
+        "peakWorkerRssBytes": 252809216,
+        "workerCpuMs": 63045
+      }
+    },
+    "byScenario": {
+      "classic_2p": {
+        "wins": 0,
+        "completed": 2,
+        "games": 2
+      },
+      "classic_3p": {
+        "wins": 2,
+        "completed": 3,
+        "games": 3
+      },
+      "classic": {
+        "wins": 3,
+        "completed": 4,
+        "games": 4
+      },
+      "classic56_5p": {
+        "wins": 0,
+        "completed": 5,
+        "games": 5
+      },
+      "classic56": {
+        "wins": 4,
+        "completed": 6,
+        "games": 6
+      },
+      "classic78_7p": {
+        "wins": 0,
+        "completed": 7,
+        "games": 7
+      },
+      "classic78": {
+        "wins": 4,
+        "completed": 8,
+        "games": 8
+      },
+      "four_islands_2p": {
+        "wins": 0,
+        "completed": 2,
+        "games": 2
+      },
+      "four_islands_3p": {
+        "wins": 0,
+        "completed": 3,
+        "games": 3
+      },
+      "four_islands": {
+        "wins": 1,
+        "completed": 4,
+        "games": 4
+      },
+      "six_islands_5p": {
+        "wins": 1,
+        "completed": 5,
+        "games": 5
+      },
+      "six_islands": {
+        "wins": 3,
+        "completed": 6,
+        "games": 6
+      },
+      "eight_islands_78_7p": {
+        "wins": 3,
+        "completed": 7,
+        "games": 7
+      },
+      "eight_islands_78": {
+        "wins": 6,
+        "completed": 8,
+        "games": 8
+      },
+      "through_the_desert_2p": {
+        "wins": 2,
+        "completed": 2,
+        "games": 2
+      },
+      "through_the_desert_3p": {
+        "wins": 1,
+        "completed": 3,
+        "games": 3
+      },
+      "through_the_desert": {
+        "wins": 1,
+        "completed": 4,
+        "games": 4
+      },
+      "heading_for_new_shores_56_5p": {
+        "wins": 2,
+        "completed": 5,
+        "games": 5
+      },
+      "heading_for_new_shores_56": {
+        "wins": 1,
+        "completed": 6,
+        "games": 6
+      },
+      "through_the_desert_78_7p": {
+        "wins": 3,
+        "completed": 7,
+        "games": 7
+      },
+      "through_the_desert_78": {
+        "wins": 4,
+        "completed": 8,
+        "games": 8
+      },
+      "fog_island_2p": {
+        "wins": 1,
+        "completed": 2,
+        "games": 2
+      },
+      "fog_island_3p": {
+        "wins": 2,
+        "completed": 3,
+        "games": 3
+      },
+      "fog_island": {
+        "wins": 1,
+        "completed": 4,
+        "games": 4
+      },
+      "through_the_desert_56_5p": {
+        "wins": 3,
+        "completed": 5,
+        "games": 5
+      },
+      "through_the_desert_56": {
+        "wins": 2,
+        "completed": 6,
+        "games": 6
+      },
+      "fog_island_78_7p": {
+        "wins": 4,
+        "completed": 7,
+        "games": 7
+      },
+      "fog_island_78": {
+        "wins": 4,
+        "completed": 8,
+        "games": 8
+      },
+      "heading_for_new_shores_2p": {
+        "wins": 1,
+        "completed": 2,
+        "games": 2
+      },
+      "heading_for_new_shores_3p": {
+        "wins": 0,
+        "completed": 3,
+        "games": 3
+      },
+      "heading_for_new_shores": {
+        "wins": 4,
+        "completed": 4,
+        "games": 4
+      },
+      "fog_island_56_5p": {
+        "wins": 2,
+        "completed": 5,
+        "games": 5
+      },
+      "fog_island_56": {
+        "wins": 2,
+        "completed": 6,
+        "games": 6
+      },
+      "heading_for_new_shores_78_7p": {
+        "wins": 1,
+        "completed": 7,
+        "games": 7
+      },
+      "heading_for_new_shores_78": {
+        "wins": 4,
+        "completed": 8,
+        "games": 8
+      },
+      "cartographer_4_manual_2p": {
+        "wins": 1,
+        "completed": 2,
+        "games": 2
+      },
+      "cartographer_4_manual_3p": {
+        "wins": 1,
+        "completed": 3,
+        "games": 3
+      },
+      "cartographer_4_manual": {
+        "wins": 1,
+        "completed": 4,
+        "games": 4
+      },
+      "cartographer_56_manual_5p": {
+        "wins": 3,
+        "completed": 5,
+        "games": 5
+      },
+      "cartographer_56_manual": {
+        "wins": 0,
+        "completed": 6,
+        "games": 6
+      },
+      "cartographer_78_7p": {
+        "wins": 4,
+        "completed": 7,
+        "games": 7
+      },
+      "cartographer_78": {
+        "wins": 1,
+        "completed": 8,
+        "games": 8
+      },
+      "cartographer_4_random_2p": {
+        "wins": 1,
+        "completed": 2,
+        "games": 2
+      },
+      "cartographer_4_random_3p": {
+        "wins": 1,
+        "completed": 3,
+        "games": 3
+      },
+      "cartographer_4_random": {
+        "wins": 3,
+        "completed": 4,
+        "games": 4
+      },
+      "cartographer_56_random_5p": {
+        "wins": 0,
+        "completed": 5,
+        "games": 5
+      },
+      "cartographer_56_random": {
+        "wins": 3,
+        "completed": 6,
+        "games": 6
+      },
+      "scattered_tiles_78_7p": {
+        "wins": 2,
+        "completed": 7,
+        "games": 7
+      },
+      "scattered_tiles_78": {
+        "wins": 2,
+        "completed": 8,
+        "games": 8
+      }
+    }
+  },
+  "candidate": {
+    "engineHash": "cfdb5060e1a47c2467a41a09d99663b418f6c99471e7f4911e329feb81a9cd84",
+    "durationMs": 12659,
+    "summary": {
+      "games": 245,
+      "completed": 245,
+      "wins": 97,
+      "winRate": {
+        "estimate": 0.3959183673469386,
+        "low": 0.24513375274717245,
+        "high": 0.5467029819467047,
+        "blocks": 49
+      },
+      "equalPolicyWinRate": 0.20000000000000023,
+      "meanPlace": 2.163265306122449,
+      "meanVp": 10.375510204081632,
+      "turnsToWin": 122,
+      "invalidActions": 0,
+      "outcomes": {
+        "completed": 245
+      },
+      "strategy": {
+        "fogReveals": 0.3142857142857143,
+        "settlementPips": 34.159183673469386,
+        "nearWinThiefTargets": 0.4122448979591837,
+        "nearWinTradePartners": 0.11020408163265306,
+        "newSettlementSites": 8.073469387755102,
+        "routesOpeningSites": 8.073469387755102,
+        "turnsPassingAffordableSettlement": 0,
+        "nearWinRobberBlocks": 0.4775510204081633,
+        "longestRoadClaims": 0.8816326530612245,
+        "largestArmyClaims": 0.3510204081632653,
+        "firstCityTurn": 65.90155440414507,
+        "firstDevelopmentTurn": 16.1701244813278,
+        "longestRoadLength": 8.902040816326531,
+        "army": 3.293877551020408,
+        "builds.road": 6.7877551020408164,
+        "builds.ship": 4.914285714285715,
+        "builds.ship_move": 11.371428571428572,
+        "builds.settlement": 5.040816326530612,
+        "builds.city": 2.183673469387755,
+        "bankTrades": 4.669387755102041,
+        "playerTrades": 10.8,
+        "developmentBought": 5.828571428571428,
+        "developmentPlayed": 5.795918367346939,
+        "produced": 97.67755102040816,
+        "blockedProduction": 10.048979591836735,
+        "discarded": 16.693877551020407,
+        "unspent": 6.726530612244898,
+        "vpPerProducedCard": 0.11679983706430544,
+        "fogPerShip": 0.08840927590927591
+      },
+      "technical": {
+        "meanDecisionMs": 0.2484713795909794,
+        "maxDecisionMs": 13.84230000000025,
+        "peakWorkerRssBytes": 262778880,
+        "workerCpuMs": 62504
+      }
+    },
+    "byScenario": {
+      "classic_2p": {
+        "wins": 0,
+        "completed": 2,
+        "games": 2
+      },
+      "classic_3p": {
+        "wins": 2,
+        "completed": 3,
+        "games": 3
+      },
+      "classic": {
+        "wins": 3,
+        "completed": 4,
+        "games": 4
+      },
+      "classic56_5p": {
+        "wins": 0,
+        "completed": 5,
+        "games": 5
+      },
+      "classic56": {
+        "wins": 4,
+        "completed": 6,
+        "games": 6
+      },
+      "classic78_7p": {
+        "wins": 0,
+        "completed": 7,
+        "games": 7
+      },
+      "classic78": {
+        "wins": 4,
+        "completed": 8,
+        "games": 8
+      },
+      "four_islands_2p": {
+        "wins": 0,
+        "completed": 2,
+        "games": 2
+      },
+      "four_islands_3p": {
+        "wins": 0,
+        "completed": 3,
+        "games": 3
+      },
+      "four_islands": {
+        "wins": 1,
+        "completed": 4,
+        "games": 4
+      },
+      "six_islands_5p": {
+        "wins": 2,
+        "completed": 5,
+        "games": 5
+      },
+      "six_islands": {
+        "wins": 3,
+        "completed": 6,
+        "games": 6
+      },
+      "eight_islands_78_7p": {
+        "wins": 4,
+        "completed": 7,
+        "games": 7
+      },
+      "eight_islands_78": {
+        "wins": 6,
+        "completed": 8,
+        "games": 8
+      },
+      "through_the_desert_2p": {
+        "wins": 2,
+        "completed": 2,
+        "games": 2
+      },
+      "through_the_desert_3p": {
+        "wins": 1,
+        "completed": 3,
+        "games": 3
+      },
+      "through_the_desert": {
+        "wins": 1,
+        "completed": 4,
+        "games": 4
+      },
+      "heading_for_new_shores_56_5p": {
+        "wins": 2,
+        "completed": 5,
+        "games": 5
+      },
+      "heading_for_new_shores_56": {
+        "wins": 1,
+        "completed": 6,
+        "games": 6
+      },
+      "through_the_desert_78_7p": {
+        "wins": 3,
+        "completed": 7,
+        "games": 7
+      },
+      "through_the_desert_78": {
+        "wins": 4,
+        "completed": 8,
+        "games": 8
+      },
+      "fog_island_2p": {
+        "wins": 1,
+        "completed": 2,
+        "games": 2
+      },
+      "fog_island_3p": {
+        "wins": 2,
+        "completed": 3,
+        "games": 3
+      },
+      "fog_island": {
+        "wins": 1,
+        "completed": 4,
+        "games": 4
+      },
+      "through_the_desert_56_5p": {
+        "wins": 3,
+        "completed": 5,
+        "games": 5
+      },
+      "through_the_desert_56": {
+        "wins": 2,
+        "completed": 6,
+        "games": 6
+      },
+      "fog_island_78_7p": {
+        "wins": 4,
+        "completed": 7,
+        "games": 7
+      },
+      "fog_island_78": {
+        "wins": 4,
+        "completed": 8,
+        "games": 8
+      },
+      "heading_for_new_shores_2p": {
+        "wins": 1,
+        "completed": 2,
+        "games": 2
+      },
+      "heading_for_new_shores_3p": {
+        "wins": 0,
+        "completed": 3,
+        "games": 3
+      },
+      "heading_for_new_shores": {
+        "wins": 4,
+        "completed": 4,
+        "games": 4
+      },
+      "fog_island_56_5p": {
+        "wins": 2,
+        "completed": 5,
+        "games": 5
+      },
+      "fog_island_56": {
+        "wins": 2,
+        "completed": 6,
+        "games": 6
+      },
+      "heading_for_new_shores_78_7p": {
+        "wins": 1,
+        "completed": 7,
+        "games": 7
+      },
+      "heading_for_new_shores_78": {
+        "wins": 4,
+        "completed": 8,
+        "games": 8
+      },
+      "cartographer_4_manual_2p": {
+        "wins": 1,
+        "completed": 2,
+        "games": 2
+      },
+      "cartographer_4_manual_3p": {
+        "wins": 1,
+        "completed": 3,
+        "games": 3
+      },
+      "cartographer_4_manual": {
+        "wins": 1,
+        "completed": 4,
+        "games": 4
+      },
+      "cartographer_56_manual_5p": {
+        "wins": 3,
+        "completed": 5,
+        "games": 5
+      },
+      "cartographer_56_manual": {
+        "wins": 0,
+        "completed": 6,
+        "games": 6
+      },
+      "cartographer_78_7p": {
+        "wins": 4,
+        "completed": 7,
+        "games": 7
+      },
+      "cartographer_78": {
+        "wins": 1,
+        "completed": 8,
+        "games": 8
+      },
+      "cartographer_4_random_2p": {
+        "wins": 1,
+        "completed": 2,
+        "games": 2
+      },
+      "cartographer_4_random_3p": {
+        "wins": 1,
+        "completed": 3,
+        "games": 3
+      },
+      "cartographer_4_random": {
+        "wins": 3,
+        "completed": 4,
+        "games": 4
+      },
+      "cartographer_56_random_5p": {
+        "wins": 0,
+        "completed": 5,
+        "games": 5
+      },
+      "cartographer_56_random": {
+        "wins": 3,
+        "completed": 6,
+        "games": 6
+      },
+      "scattered_tiles_78_7p": {
+        "wins": 2,
+        "completed": 7,
+        "games": 7
+      },
+      "scattered_tiles_78": {
+        "wins": 2,
+        "completed": 8,
+        "games": 8
+      }
+    }
+  },
+  "paired": {
+    "games": 245,
+    "winRateDelta": {
+      "estimate": 0.008163265306122448,
+      "low": -0.29340596389340984,
+      "high": 0.3097324945056547,
+      "blocks": 49
+    },
+    "byScenario": {
+      "classic_2p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "classic_3p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "classic": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "classic56_5p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "classic56": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "classic78_7p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "classic78": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "four_islands_2p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "four_islands_3p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "four_islands": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "six_islands_5p": {
+        "estimate": 0.2,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "six_islands": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "eight_islands_78_7p": {
+        "estimate": 0.14285714285714285,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "eight_islands_78": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "through_the_desert_2p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "through_the_desert_3p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "through_the_desert": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "heading_for_new_shores_56_5p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "heading_for_new_shores_56": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "through_the_desert_78_7p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "through_the_desert_78": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "fog_island_2p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "fog_island_3p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "fog_island": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "through_the_desert_56_5p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "through_the_desert_56": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "fog_island_78_7p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "fog_island_78": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "heading_for_new_shores_2p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "heading_for_new_shores_3p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "heading_for_new_shores": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "fog_island_56_5p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "fog_island_56": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "heading_for_new_shores_78_7p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "heading_for_new_shores_78": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "cartographer_4_manual_2p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "cartographer_4_manual_3p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "cartographer_4_manual": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "cartographer_56_manual_5p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "cartographer_56_manual": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "cartographer_78_7p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "cartographer_78": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "cartographer_4_random_2p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "cartographer_4_random_3p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "cartographer_4_random": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "cartographer_56_random_5p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "cartographer_56_random": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "scattered_tiles_78_7p": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      },
+      "scattered_tiles_78": {
+        "estimate": 0,
+        "low": -1,
+        "high": 1,
+        "blocks": 1
+      }
+    },
+    "byPlayerCount": {
+      "2": {
+        "estimate": 0,
+        "low": -0.7408103670980853,
+        "high": 0.7408103670980853,
+        "blocks": 7
+      },
+      "3": {
+        "estimate": 0,
+        "low": -0.7408103670980853,
+        "high": 0.7408103670980853,
+        "blocks": 7
+      },
+      "4": {
+        "estimate": 0,
+        "low": -0.7408103670980853,
+        "high": 0.7408103670980853,
+        "blocks": 7
+      },
+      "5": {
+        "estimate": 0.02857142857142857,
+        "low": -0.7122389385266568,
+        "high": 0.7693817956695139,
+        "blocks": 7
+      },
+      "6": {
+        "estimate": 0,
+        "low": -0.7408103670980853,
+        "high": 0.7408103670980853,
+        "blocks": 7
+      },
+      "7": {
+        "estimate": 0.02040816326530612,
+        "low": -0.7204022038327792,
+        "high": 0.7612185303633915,
+        "blocks": 7
+      },
+      "8": {
+        "estimate": 0,
+        "low": -0.7408103670980853,
+        "high": 0.7408103670980853,
+        "blocks": 7
+      }
+    }
+  }
+}

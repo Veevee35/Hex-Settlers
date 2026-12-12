@@ -1,0 +1,5 @@
+# Free tier limits
+
+The released deployment needs [Containers](https://developers.cloudflare.com/containers/platform/pricing/) and therefore Workers Paid even when idle. Idle instances can sleep after a minute without activity. An open game can keep the process awake. Other account usage can consume included allowances.
+
+An alternative using SQLite-backed Durable Objects would need to fit the following limits. [Workers Free](https://developers.cloudflare.com/workers/platform/pricing/) permits 100,000 requests per day with 10 ms CPU per invocation. [Durable Objects Free](https://developers.cloudflare.com/durable-objects/platform/pricing/) permits 100,000 requests and 13,000 GB-seconds per day, five million row reads and 100,000 writes per day and 5 GB total. [R2](https://developers.cloudflare.com/r2/platform/pricing/) has separate billing and overages. Free observability ingestion stops after [0.5 GB a day](https://developers.cloudflare.com/observability/pricing/). Treat zeroes in the [model](HOSTING_COST_ANALYSIS.md) as conditional estimates. There is no tested free deployment here.

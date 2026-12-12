@@ -1,0 +1,1046 @@
+{
+  "kind": "JavaScript-complete-matches",
+  "ok": true,
+  "completed": 100,
+  "scenariosCovered": 19,
+  "playerCounts": [
+    4,
+    6,
+    8
+  ],
+  "byMap": {
+    "classic": 6,
+    "classic56": 6,
+    "four_islands": 6,
+    "through_the_desert": 6,
+    "fog_island": 6,
+    "heading_for_new_shores": 5,
+    "cartographer_4_manual": 5,
+    "cartographer_4_random": 5,
+    "six_islands": 5,
+    "heading_for_new_shores_56": 5,
+    "through_the_desert_56": 5,
+    "fog_island_56": 5,
+    "cartographer_56_manual": 5,
+    "cartographer_56_random": 5,
+    "classic78": 4,
+    "eight_islands_78": 6,
+    "through_the_desert_78": 5,
+    "fog_island_78": 5,
+    "heading_for_new_shores_78": 5
+  },
+  "averageVictoryTurn": 101.29,
+  "replacements": 1,
+  "accelerator": "cpu",
+  "elapsedSeconds": 85.7868123,
+  "timestamp": "2026-12-12T03:46:26.799Z",
+  "games": [
+    {
+      "mapId": "classic",
+      "sessionIndex": 0,
+      "players": 4,
+      "winnerVp": 10,
+      "victoryPointsToWin": 10,
+      "turnNumber": 66,
+      "modelTrainedGames": 1008531,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "classic56",
+      "sessionIndex": 1,
+      "players": 6,
+      "winnerVp": 10,
+      "victoryPointsToWin": 10,
+      "turnNumber": 93,
+      "modelTrainedGames": 1008532,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "four_islands",
+      "sessionIndex": 2,
+      "players": 4,
+      "winnerVp": 13,
+      "victoryPointsToWin": 13,
+      "turnNumber": 120,
+      "modelTrainedGames": 1008533,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "through_the_desert",
+      "sessionIndex": 3,
+      "players": 4,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 113,
+      "modelTrainedGames": 1008534,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "fog_island",
+      "sessionIndex": 4,
+      "players": 4,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 98,
+      "modelTrainedGames": 1008535,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "heading_for_new_shores",
+      "sessionIndex": 5,
+      "players": 4,
+      "winnerVp": 15,
+      "victoryPointsToWin": 14,
+      "turnNumber": 129,
+      "modelTrainedGames": 1008537,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "cartographer_4_manual",
+      "sessionIndex": 6,
+      "players": 4,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 99,
+      "modelTrainedGames": 1008536,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "cartographer_4_random",
+      "sessionIndex": 7,
+      "players": 4,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 125,
+      "modelTrainedGames": 1008538,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "six_islands",
+      "sessionIndex": 8,
+      "players": 6,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 106,
+      "modelTrainedGames": 1008539,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "heading_for_new_shores_56",
+      "sessionIndex": 9,
+      "players": 6,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 97,
+      "modelTrainedGames": 1008540,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "through_the_desert_56",
+      "sessionIndex": 10,
+      "players": 6,
+      "winnerVp": 15,
+      "victoryPointsToWin": 14,
+      "turnNumber": 124,
+      "modelTrainedGames": 1008541,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "fog_island_56",
+      "sessionIndex": 11,
+      "players": 6,
+      "winnerVp": 13,
+      "victoryPointsToWin": 12,
+      "turnNumber": 113,
+      "modelTrainedGames": 1008542,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "cartographer_56_manual",
+      "sessionIndex": 12,
+      "players": 6,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 70,
+      "modelTrainedGames": 1008543,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "cartographer_56_random",
+      "sessionIndex": 13,
+      "players": 6,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 99,
+      "modelTrainedGames": 1008544,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "eight_islands_78",
+      "sessionIndex": 14,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 117,
+      "modelTrainedGames": 1008555,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "eight_islands_78",
+      "sessionIndex": 15,
+      "players": 8,
+      "winnerVp": 15,
+      "victoryPointsToWin": 14,
+      "turnNumber": 119,
+      "modelTrainedGames": 1008545,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "through_the_desert_78",
+      "sessionIndex": 16,
+      "players": 8,
+      "winnerVp": 16,
+      "victoryPointsToWin": 14,
+      "turnNumber": 174,
+      "modelTrainedGames": 1008546,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "fog_island_78",
+      "sessionIndex": 17,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 102,
+      "modelTrainedGames": 1008547,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "heading_for_new_shores_78",
+      "sessionIndex": 18,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 135,
+      "modelTrainedGames": 1008548,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "classic",
+      "sessionIndex": 19,
+      "players": 4,
+      "winnerVp": 11,
+      "victoryPointsToWin": 10,
+      "turnNumber": 70,
+      "modelTrainedGames": 1008549,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "classic56",
+      "sessionIndex": 20,
+      "players": 6,
+      "winnerVp": 10,
+      "victoryPointsToWin": 10,
+      "turnNumber": 85,
+      "modelTrainedGames": 1008550,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "four_islands",
+      "sessionIndex": 21,
+      "players": 4,
+      "winnerVp": 14,
+      "victoryPointsToWin": 13,
+      "turnNumber": 161,
+      "modelTrainedGames": 1008551,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "through_the_desert",
+      "sessionIndex": 22,
+      "players": 4,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 92,
+      "modelTrainedGames": 1008552,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "fog_island",
+      "sessionIndex": 23,
+      "players": 4,
+      "winnerVp": 13,
+      "victoryPointsToWin": 12,
+      "turnNumber": 100,
+      "modelTrainedGames": 1008553,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "heading_for_new_shores",
+      "sessionIndex": 24,
+      "players": 4,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 113,
+      "modelTrainedGames": 1008554,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "cartographer_4_manual",
+      "sessionIndex": 25,
+      "players": 4,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 96,
+      "modelTrainedGames": 1008556,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "cartographer_4_random",
+      "sessionIndex": 26,
+      "players": 4,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 104,
+      "modelTrainedGames": 1008557,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "six_islands",
+      "sessionIndex": 27,
+      "players": 6,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 107,
+      "modelTrainedGames": 1008559,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "heading_for_new_shores_56",
+      "sessionIndex": 28,
+      "players": 6,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 89,
+      "modelTrainedGames": 1008558,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "through_the_desert_56",
+      "sessionIndex": 29,
+      "players": 6,
+      "winnerVp": 15,
+      "victoryPointsToWin": 14,
+      "turnNumber": 105,
+      "modelTrainedGames": 1008561,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "fog_island_56",
+      "sessionIndex": 30,
+      "players": 6,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 57,
+      "modelTrainedGames": 1008560,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "cartographer_56_manual",
+      "sessionIndex": 31,
+      "players": 6,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 112,
+      "modelTrainedGames": 1008563,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "cartographer_56_random",
+      "sessionIndex": 32,
+      "players": 6,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 76,
+      "modelTrainedGames": 1008562,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "classic78",
+      "sessionIndex": 33,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 116,
+      "modelTrainedGames": 1008565,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "eight_islands_78",
+      "sessionIndex": 34,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 92,
+      "modelTrainedGames": 1008564,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "through_the_desert_78",
+      "sessionIndex": 35,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 152,
+      "modelTrainedGames": 1008567,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "fog_island_78",
+      "sessionIndex": 36,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 64,
+      "modelTrainedGames": 1008566,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "heading_for_new_shores_78",
+      "sessionIndex": 37,
+      "players": 8,
+      "winnerVp": 15,
+      "victoryPointsToWin": 14,
+      "turnNumber": 193,
+      "modelTrainedGames": 1008569,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "classic",
+      "sessionIndex": 38,
+      "players": 4,
+      "winnerVp": 10,
+      "victoryPointsToWin": 10,
+      "turnNumber": 99,
+      "modelTrainedGames": 1008568,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "classic56",
+      "sessionIndex": 39,
+      "players": 6,
+      "winnerVp": 10,
+      "victoryPointsToWin": 10,
+      "turnNumber": 67,
+      "modelTrainedGames": 1008570,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "four_islands",
+      "sessionIndex": 40,
+      "players": 4,
+      "winnerVp": 13,
+      "victoryPointsToWin": 13,
+      "turnNumber": 96,
+      "modelTrainedGames": 1008571,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "through_the_desert",
+      "sessionIndex": 41,
+      "players": 4,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 117,
+      "modelTrainedGames": 1008572,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "fog_island",
+      "sessionIndex": 42,
+      "players": 4,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 71,
+      "modelTrainedGames": 1008573,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "heading_for_new_shores",
+      "sessionIndex": 43,
+      "players": 4,
+      "winnerVp": 16,
+      "victoryPointsToWin": 14,
+      "turnNumber": 119,
+      "modelTrainedGames": 1008574,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "cartographer_4_manual",
+      "sessionIndex": 44,
+      "players": 4,
+      "winnerVp": 13,
+      "victoryPointsToWin": 12,
+      "turnNumber": 95,
+      "modelTrainedGames": 1008575,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "cartographer_4_random",
+      "sessionIndex": 45,
+      "players": 4,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 103,
+      "modelTrainedGames": 1008576,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "six_islands",
+      "sessionIndex": 46,
+      "players": 6,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 90,
+      "modelTrainedGames": 1008577,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "heading_for_new_shores_56",
+      "sessionIndex": 47,
+      "players": 6,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 93,
+      "modelTrainedGames": 1008578,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "through_the_desert_56",
+      "sessionIndex": 48,
+      "players": 6,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 135,
+      "modelTrainedGames": 1008579,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "fog_island_56",
+      "sessionIndex": 49,
+      "players": 6,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 77,
+      "modelTrainedGames": 1008580,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "cartographer_56_manual",
+      "sessionIndex": 50,
+      "players": 6,
+      "winnerVp": 14,
+      "victoryPointsToWin": 12,
+      "turnNumber": 95,
+      "modelTrainedGames": 1008582,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "cartographer_56_random",
+      "sessionIndex": 51,
+      "players": 6,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 85,
+      "modelTrainedGames": 1008581,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "classic78",
+      "sessionIndex": 52,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 88,
+      "modelTrainedGames": 1008583,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "eight_islands_78",
+      "sessionIndex": 53,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 84,
+      "modelTrainedGames": 1008584,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "through_the_desert_78",
+      "sessionIndex": 54,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 152,
+      "modelTrainedGames": 1008586,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "fog_island_78",
+      "sessionIndex": 55,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 107,
+      "modelTrainedGames": 1008585,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "heading_for_new_shores_78",
+      "sessionIndex": 56,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 127,
+      "modelTrainedGames": 1008588,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "classic",
+      "sessionIndex": 57,
+      "players": 4,
+      "winnerVp": 10,
+      "victoryPointsToWin": 10,
+      "turnNumber": 69,
+      "modelTrainedGames": 1008587,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "classic56",
+      "sessionIndex": 58,
+      "players": 6,
+      "winnerVp": 10,
+      "victoryPointsToWin": 10,
+      "turnNumber": 76,
+      "modelTrainedGames": 1008589,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "four_islands",
+      "sessionIndex": 59,
+      "players": 4,
+      "winnerVp": 13,
+      "victoryPointsToWin": 13,
+      "turnNumber": 96,
+      "modelTrainedGames": 1008590,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "through_the_desert",
+      "sessionIndex": 60,
+      "players": 4,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 155,
+      "modelTrainedGames": 1008591,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "fog_island",
+      "sessionIndex": 61,
+      "players": 4,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 106,
+      "modelTrainedGames": 1008592,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "heading_for_new_shores",
+      "sessionIndex": 62,
+      "players": 4,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 68,
+      "modelTrainedGames": 1008593,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "cartographer_4_manual",
+      "sessionIndex": 63,
+      "players": 4,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 95,
+      "modelTrainedGames": 1008594,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "cartographer_4_random",
+      "sessionIndex": 64,
+      "players": 4,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 92,
+      "modelTrainedGames": 1008595,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "six_islands",
+      "sessionIndex": 65,
+      "players": 6,
+      "winnerVp": 15,
+      "victoryPointsToWin": 14,
+      "turnNumber": 111,
+      "modelTrainedGames": 1008596,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "heading_for_new_shores_56",
+      "sessionIndex": 66,
+      "players": 6,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 103,
+      "modelTrainedGames": 1008597,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "through_the_desert_56",
+      "sessionIndex": 67,
+      "players": 6,
+      "winnerVp": 15,
+      "victoryPointsToWin": 14,
+      "turnNumber": 126,
+      "modelTrainedGames": 1008599,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "fog_island_56",
+      "sessionIndex": 68,
+      "players": 6,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 91,
+      "modelTrainedGames": 1008598,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "cartographer_56_manual",
+      "sessionIndex": 69,
+      "players": 6,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 52,
+      "modelTrainedGames": 1008600,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "cartographer_56_random",
+      "sessionIndex": 70,
+      "players": 6,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 83,
+      "modelTrainedGames": 1008601,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "classic78",
+      "sessionIndex": 71,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 84,
+      "modelTrainedGames": 1008602,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "eight_islands_78",
+      "sessionIndex": 72,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 105,
+      "modelTrainedGames": 1008603,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "through_the_desert_78",
+      "sessionIndex": 73,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 153,
+      "modelTrainedGames": 1008604,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "fog_island_78",
+      "sessionIndex": 74,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 125,
+      "modelTrainedGames": 1008605,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "heading_for_new_shores_78",
+      "sessionIndex": 75,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 93,
+      "modelTrainedGames": 1008607,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "classic",
+      "sessionIndex": 76,
+      "players": 4,
+      "winnerVp": 10,
+      "victoryPointsToWin": 10,
+      "turnNumber": 79,
+      "modelTrainedGames": 1008606,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "classic56",
+      "sessionIndex": 77,
+      "players": 6,
+      "winnerVp": 10,
+      "victoryPointsToWin": 10,
+      "turnNumber": 88,
+      "modelTrainedGames": 1008608,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "four_islands",
+      "sessionIndex": 78,
+      "players": 4,
+      "winnerVp": 13,
+      "victoryPointsToWin": 13,
+      "turnNumber": 88,
+      "modelTrainedGames": 1008609,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "through_the_desert",
+      "sessionIndex": 79,
+      "players": 4,
+      "winnerVp": 16,
+      "victoryPointsToWin": 14,
+      "turnNumber": 108,
+      "modelTrainedGames": 1008611,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "fog_island",
+      "sessionIndex": 80,
+      "players": 4,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 69,
+      "modelTrainedGames": 1008610,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "heading_for_new_shores",
+      "sessionIndex": 81,
+      "players": 4,
+      "winnerVp": 15,
+      "victoryPointsToWin": 14,
+      "turnNumber": 136,
+      "modelTrainedGames": 1008613,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "cartographer_4_manual",
+      "sessionIndex": 82,
+      "players": 4,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 92,
+      "modelTrainedGames": 1008612,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "cartographer_4_random",
+      "sessionIndex": 83,
+      "players": 4,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 75,
+      "modelTrainedGames": 1008614,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "six_islands",
+      "sessionIndex": 84,
+      "players": 6,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 101,
+      "modelTrainedGames": 1008615,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "heading_for_new_shores_56",
+      "sessionIndex": 85,
+      "players": 6,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 101,
+      "modelTrainedGames": 1008616,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "through_the_desert_56",
+      "sessionIndex": 86,
+      "players": 6,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 110,
+      "modelTrainedGames": 1008618,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "fog_island_56",
+      "sessionIndex": 87,
+      "players": 6,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 77,
+      "modelTrainedGames": 1008617,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "cartographer_56_manual",
+      "sessionIndex": 88,
+      "players": 6,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 94,
+      "modelTrainedGames": 1008620,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "cartographer_56_random",
+      "sessionIndex": 89,
+      "players": 6,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 75,
+      "modelTrainedGames": 1008619,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "classic78",
+      "sessionIndex": 90,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 120,
+      "modelTrainedGames": 1008621,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "eight_islands_78",
+      "sessionIndex": 91,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 116,
+      "modelTrainedGames": 1008622,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "through_the_desert_78",
+      "sessionIndex": 92,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 136,
+      "modelTrainedGames": 1008624,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "fog_island_78",
+      "sessionIndex": 93,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 92,
+      "modelTrainedGames": 1008623,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "heading_for_new_shores_78",
+      "sessionIndex": 94,
+      "players": 8,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 99,
+      "modelTrainedGames": 1008626,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "classic",
+      "sessionIndex": 95,
+      "players": 4,
+      "winnerVp": 10,
+      "victoryPointsToWin": 10,
+      "turnNumber": 64,
+      "modelTrainedGames": 1008625,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "classic56",
+      "sessionIndex": 96,
+      "players": 6,
+      "winnerVp": 10,
+      "victoryPointsToWin": 10,
+      "turnNumber": 66,
+      "modelTrainedGames": 1008627,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "four_islands",
+      "sessionIndex": 97,
+      "players": 4,
+      "winnerVp": 13,
+      "victoryPointsToWin": 13,
+      "turnNumber": 89,
+      "modelTrainedGames": 1008628,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "through_the_desert",
+      "sessionIndex": 98,
+      "players": 4,
+      "winnerVp": 14,
+      "victoryPointsToWin": 14,
+      "turnNumber": 98,
+      "modelTrainedGames": 1008629,
+      "rules": "javascript"
+    },
+    {
+      "mapId": "fog_island",
+      "sessionIndex": 99,
+      "players": 4,
+      "winnerVp": 12,
+      "victoryPointsToWin": 12,
+      "turnNumber": 90,
+      "modelTrainedGames": 1008630,
+      "rules": "javascript"
+    }
+  ],
+  "scenariosReplaced": [
+    {
+      "game": 15,
+      "requested": "classic78",
+      "trained": "eight_islands_78"
+    }
+  ]
+}

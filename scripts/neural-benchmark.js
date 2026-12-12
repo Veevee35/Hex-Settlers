@@ -204,7 +204,7 @@ function createBenchmarkWorkers(scratch, workers = DEFAULT_WORKERS, launchWorker
           cwd: ROOT, silent: true, windowsHide: true, execArgv: [],
           env: { ...process.env, HOST: '127.0.0.1', DATA_DIR: scratch, RAILWAY_VOLUME_MOUNT_PATH: '', NODE_ENV: 'test',
             AI_FAST: '1', AI_TRAINING: '1', HEX_TRAINING_MANAGED: '1', HEX_BENCHMARK_WORKER: '1',
-            HEX_TRAINING_FAST: '1', HEX_TRAINING_RULES: 'javascript', NEURAL_AI_PRIORITIES: '',
+            HEX_TRAINING_FAST: '1', NEURAL_AI_PRIORITIES: '',
             HEX_BUILTIN_ADMIN_ENABLED: '0', CLOUDFLARE_STATE_ENDPOINT: '', HEX_UPSTREAM_SHARED_SECRET: '',
             HEX_ADMIN_HOST: '', HEX_TRUST_PROXY: '0', HEX_EMAIL_MODE: 'none' },
         });
@@ -265,7 +265,7 @@ async function runBenchmark(options) {
   await fs.mkdir(scratch, { recursive: true });
   const engineHash = await engineFingerprint();
   let revision = null;
-  try { revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8', windowsHide: true }).trim(); } catch (_) {}
+  try { revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8', windowsHide: true, stdio: ['ignore','pipe','ignore'] }).trim(); } catch (_) {}
   const results = Array(schedule.length);
   if (prefix) {
     const { report, matches } = prefix;

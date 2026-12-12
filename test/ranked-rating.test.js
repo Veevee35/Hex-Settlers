@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const { test } = require('node:test');
 const root = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
-const client = fs.readFileSync(path.join(root, 'public/app.js'), 'utf8');
+const client = fs.readFileSync(path.join(root, 'public/app.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'public/postgame.js'), 'utf8');
 const { rankedRating, calculateRankedChanges } = require('../server/ranked-rating');
 const { computePolicyRatingChanges, DEFAULT_RATING_POLICY } = require('../server/rating-policy');
 const { calculateUnrankedChanges } = require('../server/unranked-rating');
@@ -62,6 +62,7 @@ test('initial migration resets every legacy account once, then never overwrites 
   let saves = 0;
   const ctx = vm.createContext({
     fs: { existsSync: () => true, readFileSync: () => JSON.stringify(stored) },
+    parseAccounts: require('../server/account-snapshot').parseAccounts,
     USERS_DB: {}, USERS_DB_PATH: 'users.json', RANKED_RATING_SEASON: 1, INITIAL_RANKED_RATING: 1000,
     hashSessionToken: (token) => token, console,
     saveUsersDb: () => { saves++; stored = JSON.parse(JSON.stringify(ctx.USERS_DB)); },

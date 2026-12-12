@@ -11,7 +11,7 @@ const { TRAINING_OBJECTIVE } = require('../server/neural-objective');
 const { defaultVictoryPointsToWin } = require('../server/victory-target');
 const { atomicWriteJson } = require('./training-file');
 const { fallbackMap, trainingAnchorSeat, validateCheckpoint } = require('./training-recovery');
-const { ensureCuda, refine } = require('./neural-gpu');
+const { selectAccelerator, refine } = require('./neural-gpu');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const MODEL_PATH = path.resolve(process.env.MODEL_PATH || path.join(PROJECT_ROOT, 'neural_ai_model.json'));
@@ -25,14 +25,13 @@ const VP_TO_WIN_OVERRIDE = VP_TO_WIN_RAW && Number.isFinite(VP_TO_WIN_PARSED) ? 
 const GAME_TIMEOUT_MS = Math.max(20_000, Math.floor(Number(process.env.GAME_TIMEOUT_MS || 240_000)));
 const KEEP_TEMP = String(process.env.KEEP_TRAINING_TEMP || '').toLowerCase() === '1';
 const RESUME_TRAINING = process.env.RESUME_TRAINING === '1';
-const NATIVE_SELF_PLAY = process.env.HEX_TRAINING_RULES === 'cpp';
 const ANCHOR_MODEL = process.env.TRAINING_ANCHOR_MODEL || '';
 const STYLE_CURRICULUM = process.env.TRAINING_STYLE_POLICY === '1';
 const LEARNING_LOOP = Number(process.env.TRAINING_LEARNING_LOOP || 0);
-const GPU_TRAINING = String(process.env.TRAINING_ACCELERATOR || 'cpu').toLowerCase() === 'cuda';
+let GPU_TRAINING = false;
 // A candidate's matches share one event loop and one online model.
-const CONCURRENCY = NATIVE_SELF_PLAY ? REQUESTED_CONCURRENCY : Math.min(2, REQUESTED_CONCURRENCY);
-const BATCH_SIZE = NATIVE_SELF_PLAY ? REQUESTED_BATCH_SIZE : Math.min(50, REQUESTED_BATCH_SIZE);
+const CONCURRENCY = Math.min(2, REQUESTED_CONCURRENCY);
+const BATCH_SIZE = Math.min(50, REQUESTED_BATCH_SIZE);
 const CONTROL_FILE = String(process.env.TRAINING_CONTROL_FILE || '').trim();
 let supervisorPaused = false;
 function isPauseRequested() {
@@ -466,11 +465,7 @@ async function runOneGame(port, token, item, signal) {
       modelTrainedGames: Number(receipt.trainedGames),
       ...(receipt.policyDecisions ? { policyDecisions: Number(receipt.policyDecisions) } : {}),
       gameId: state.id,
-      nativeScoringCalls: Number(receipt.nativeScoringCalls || 0),
-      nativeRouteCalls: Number(receipt.nativeRouteCalls || 0),
-      nativeProductionCalls: Number(receipt.nativeProductionCalls || 0),
-      nativeBankTradeCalls: Number(receipt.nativeBankTradeCalls || 0),
-      nativeArmyCalls: Number(receipt.nativeArmyCalls || 0),
+      rules: receipt.rules,
       sessionIndex: item.sessionIndex,
       curriculumIndex: item.curriculumIndex,
       mapId: item.map.id,
@@ -602,10 +597,10 @@ function summarize(results) {
 
 async function main() {
   if (!fs.existsSync(MODEL_PATH)) throw new Error(`Model not found: ${MODEL_PATH}`);
-  if (NATIVE_SELF_PLAY) require('../server/native-rules');
+  const info = await selectAccelerator(String(process.env.TRAINING_ACCELERATOR || 'cpu').toLowerCase());
+  GPU_TRAINING = Boolean(info);
   if (GPU_TRAINING) {
-    const info = await ensureCuda();
-    console.log(`[cuda] available: ${info.device} (torch ${info.torch}); running ${NATIVE_SELF_PLAY ? 'native-assisted' : 'JavaScript'} self-play + CUDA minibatch refinement`);
+    console.log(`[cuda] available: ${info.device} (torch ${info.torch}); running JavaScript self-play + CUDA minibatch refinement`);
   }
   const started = performance.now();
   const startingModel = readModel(MODEL_PATH);
@@ -620,7 +615,7 @@ async function main() {
   let results = [];
   let latestModel = startingModel;
   let mapHealth = {};
-  const rules = NATIVE_SELF_PLAY ? 'cpp-assisted' : 'javascript';
+  const rules = 'javascript';
   const gpuBatches = [];
   console.log(`[train] ${rules}: up to ${CONCURRENCY} concurrent games per candidate (requested ${REQUESTED_CONCURRENCY}); checkpoint every ${BATCH_SIZE} games (requested ${REQUESTED_BATCH_SIZE})`);
   if (RESUME_TRAINING && fs.existsSync(checkpointPath)) {
@@ -746,7 +741,6 @@ async function main() {
       mapSet: MAP_SET,
       accelerator: GPU_TRAINING ? 'cuda' : 'cpu',
       rules, gpuBatches,
-      nativeProduction: NATIVE_SELF_PLAY && results.every(game => game.nativeProductionCalls > 0),
       elapsedSeconds: (performance.now() - started) / 1000,
       mapsCovered: MAPS.map((map) => map.id),
       scenariosReplaced: results.filter(game => game.requestedMapId).map(game => ({ game: game.sessionIndex + 1, requested: game.requestedMapId, trained: game.mapId })),

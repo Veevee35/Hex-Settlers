@@ -127,7 +127,7 @@ test('live Dice Stats offers player and probability display choices', () => {
   assert.match(appJs, /\{ value: 'percentages', label: 'Percentages vs probability' \}/);
   assert.match(appJs, /DICE_ROLL_PROBABILITIES/);
   assert.match(appJs, /Expected values use the standard probability of two six-sided dice/);
-  assert.match(serverJs, /Dice results are public game information[\s\S]*?\['turnTimes', 'resources', 'builds', 'trades', 'dev', 'actions'\]/);
+  assert.match(fs.readFileSync(path.join(root,'server/viewer-state.js'),'utf8'), /Dice results are public game information[\s\S]*?\['turnTimes', 'resources', 'builds', 'trades', 'dev', 'actions'\]/);
 });
 
 test('the in-game Rules tab displays the maximum cards for each individual resource', () => {

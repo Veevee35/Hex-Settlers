@@ -22,7 +22,7 @@ const SHARDS = Math.max(1, Math.min(GENERATION_GAMES, Math.floor(Number(process.
 const BATCH_SIZE = Math.max(1, Math.floor(Number(process.env.BATCH_SIZE || 100)));
 const CONCURRENCY = Math.max(1, Math.floor(Number(process.env.CONCURRENCY || 3)));
 const MAP_SET = process.env.MAP_SET || 'standard';
-const RULES = process.env.HEX_TRAINING_RULES === 'cpp' ? 'cpp' : 'javascript';
+const RULES = 'javascript';
 const VICTORY_POINTS = Number(process.env.VP_TO_WIN || 0);
 const MAX_TURNS = Number(process.env.MAX_TRAINING_TURNS || 900);
 const BENCHMARK_GAMES = Number(process.env.BENCHMARK_GAMES ?? PROFILES.release);

@@ -35,7 +35,10 @@ test('admin host only permits allowed dynamic API families', () => {
 
 test('worker-first assets, public UI cleanup and independent backend host guard', () => {
   for (const file of ['wrangler.jsonc', 'wrangler.container.staging.jsonc', 'wrangler.container.production.jsonc']) {
-    assert.match(read(file), /"run_worker_first": true/);
+    const routes = JSON.parse(read(file)).assets.run_worker_first;
+    assert.deepEqual(routes,['/*','!/assets/*','!/icons/*','!/texture-packs/*','!/art/*']);
+    for (const asset of ['/admin-portal.css','/api/admin/rooms','/index.html'])
+      assert.ok(!routes.some(r=>r.startsWith('!') && asset.startsWith(r.slice(1,-1))));
   }
   assert.doesNotMatch(read('public/index.html'), /id="adminManagementBtn"/);
   assert.match(read('public/app.js'), /IS_ADMIN_PORTAL/);

@@ -1,0 +1,13 @@
+Hex Settlers validation results
+
+Change: Keep Resources Overview stack heights stable when Gold display is toggled and scale every gained/lost stack proportionally against the same match-wide maximum.
+
+Validation command:
+  npm run check
+
+Result:
+  126 tests passed
+  0 tests failed
+  TypeScript bootstrap compiled successfully
+  server.js syntax check passed
+  public/app.js syntax check passed

@@ -1,6 +1,6 @@
 {
   "name": "hex-settlers",
-  "version": "1.0.55",
+  "version": "1.0.56",
   "private": true,
   "description": "Online hex-settlement strategy game with classic and seafaring maps, multiplayer, and AI opponents.",
   "main": "dist/server.js",
@@ -9,9 +9,9 @@
     "start:legacy": "node server.js",
     "build": "tsc -p tsconfig.bootstrap.json && npm run build:discord",
     "build:bootstrap": "tsc -p tsconfig.bootstrap.json",
-    "test": "node --test",
+    "test": "node scripts/suite.cjs",
     "test:integration": "node --test test/server.integration.test.js",
-    "check": "tsc -p tsconfig.bootstrap.json && node --test && node --check server.js && node --check public/app.js",
+    "check": "tsc -p tsconfig.bootstrap.json && node scripts/suite.cjs && node --check server.js && node --check public/app.js && node --check public/table.js && node --check public/postgame.js && node scripts/verify-discord-bundle.cjs",
     "electron:start": "npm --prefix desktop run start",
     "electron:dist": "npm --prefix desktop run dist --",
     "build:discord": "node scripts/build-discord.cjs && node scripts/verify-discord-bundle.cjs",
@@ -23,17 +23,28 @@
     "train:neural:evolutionary": "node scripts/train_neural_ai_evolutionary.js",
     "test:neural": "node --test test/neural-strategy.test.js test/neural-trainer-recovery.test.js test/neural-training-commit.test.js test/neural-gpu-gui.test.js",
     "test:games:100": "node scripts/validate_100_full_games.js",
-    "test:cpp:parity": "node native/hex-core/core_parity.js --count 1000",
-    "train:neural:gui": "node scripts/neural_trainer_gui.js"
-  },
-  "dependencies": {
-    "ws": "8.22.2"
+    "train:neural:gui": "node scripts/neural_trainer_gui.js",
+    "dev": "node server.js",
+    "test:rooms": "node scripts/room-load.cjs",
+    "test:browser": "node scripts/screens.cjs",
+    "test:matrix": "node scripts/seeded-release.cjs",
+    "state:copy": "node scripts/copy-state.cjs",
+    "release:zip": "node scripts/release.cjs",
+    "check:edge": "node scripts/test-cloudflare-state.cjs",
+    "build:frontend": "npm run build:discord",
+    "dry:production": "node cloudflare/node_modules/wrangler/bin/wrangler.js deploy --config wrangler.container.production.jsonc --dry-run --containers-rollout none",
+    "dry:staging": "node cloudflare/node_modules/wrangler/bin/wrangler.js deploy --config wrangler.container.staging.jsonc --dry-run --containers-rollout none",
+    "pretest": "npm run build:bootstrap",
+    "pretest:integration": "npm run build:bootstrap"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
     "openskill": "4.1.1",
-    "typescript": "^5.9.3"
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "ws": "8.23.2"
   }
 }

@@ -23,7 +23,9 @@ function createWindow() {
   });
 
   win.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
+    if (URL.canParse(url) && new URL(url).protocol === 'https:') {
+      shell.openExternal(url).catch(() => {});
+    }
     return { action: 'deny' };
   });
 

@@ -1,6 +1,5 @@
 // Hex Settlers exact CUDA port / production slice v1.
-// The same per-game function is compiled by a native C++ reference executable
-// and by NVCC. One CUDA thread owns one independent game. This does NOT
+// Compiled by NVCC. One CUDA thread owns one independent game. This does NOT
 // implement the whole server's turn transition system.
 #ifndef HEX_EXACT_COMMON_H
 #define HEX_EXACT_COMMON_H

@@ -8,7 +8,6 @@ const CITY = { grain: 2, ore: 3 };
 const SETTLEMENT = { brick: 1, lumber: 1, wool: 1, grain: 1 };
 const DEVELOPMENT = { wool: 1, grain: 1, ore: 1 };
 const clamp = (number, lo, hi) => Math.max(lo, Math.min(hi, Number(number) || 0));
-const enough = (resources, cost) => Object.entries(cost).every(([k, n]) => Number(resources?.[k] || 0) >= n);
 
 function strategicNeuralBonus({ kind, siteScore = 0, fogRevealed = 0, availableSpots = 0,
   newlyAvailableSpots = 0, routeLengthBefore = 0, routeLengthAfter = 0,
@@ -48,19 +47,9 @@ function riskyOpponentTrade({ player, proposer, trade, victoryTarget = 10, incom
   const give = trade?.request || {}; // Our resources, received by the proposer.
   const requestedKinds = RESOURCE_KINDS.filter(k => Number(give[k] || 0) > 0);
   if (!requestedKinds.length) return false;
-  const proposerBefore = proposer.resources || {};
-  const proposerAfter = { ...proposerBefore };
-  for (const kind of RESOURCE_KINDS) {
-    proposerAfter[kind] = Number(proposerBefore[kind] || 0)
-      + Number(trade.request?.[kind] || 0) - Number(trade.offer?.[kind] || 0);
-  }
-  // Never supply the resource that directly completes a potential winning build.
-  const createsWinningBuild = [
-    [CITY, proposerCanCity],
-    [SETTLEMENT, proposerCanSettle],
-    [DEVELOPMENT, devDeckSize > 0],
-  ].some(([cost, enabled]) => enabled && !enough(proposerBefore, cost) && enough(proposerAfter, cost));
-  if (createsWinningBuild) return true;
+  // Evaluate credible builds from public board access and requested cards.
+  if (requestedKinds.some(k => (proposerCanCity && CITY[k]) ||
+      (proposerCanSettle && SETTLEMENT[k]) || (devDeckSize > 0 && DEVELOPMENT[k]))) return true;
   // At one VP, the value of an extra card (including a hidden VP dev card) is
   // too dangerous to assume a favorable-looking trade is safe.
   if (remaining <= 1) return true;

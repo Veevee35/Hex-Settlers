@@ -706,3 +706,154 @@ body.uncreated-lobby #lobbyCard>.lobbyCardHeading {padding-bottom:8px;border-bot
   }
   body.in-game .mobilePanelTab { min-height: 32px; }
 }
+/* Harbor theme. Keep the sizing and anchoring rules of configurable HUDs. */
+:root {
+  --bg:#071e27; --panel:#0b2932; --card:#10343c; --line:#41646a;
+  --btn:#163e46; --btn2:#18353c; --text:#fff6dd; --muted:#bfd3d1;
+  --gold:#f2ca80; --accent:#81dfd0; --radius:12px;
+  --display:Georgia,"Times New Roman",serif;
+  --shadow:0 12px 34px #02151d66; --focus:3px solid #ffdb8b;
+  --gap:12px; --ease:160ms ease-out; --raised:0 20px 60px #00151c80;
+  --brick:#dc7544; --lumber:#4e996b; --wool:#b0cf69; --grain:#f3c65e; --ore:#a3b7cf;
+}
+body .portalScreen .portalBackdrop, body .gameBootLoader {
+  background:linear-gradient(180deg,#04151912 20%,#001a24a6 100%),url('/art/v1/harbor.webp') center/cover no-repeat #113d45;
+}
+body .portalScreen .portalBackdrop::after { content:none; }
+.portalScreen .portalCard,.portalOverlay .portalCard,.modal .modalBox,
+body .gameBootCard,body .accountMenu,body #tutorialGuide,body .card,body .friendRow {
+  color:var(--text); background:#092831f7; border:1px solid #b69a64;
+  box-shadow:inset 0 0 0 4px #092831,inset 0 0 0 5px #e7c48030,var(--raised);
+  border-radius:var(--radius);
+}
+body .portalCard :is(h1,h2),body .gameBootCard h1,.modalTitle,#tutorialGuide h2,
+body .card h2,body .cardTitleRow h2,.pgSectionTitle,body .modeChoice strong {
+  font-family:var(--display);color:#fff2cb;font-weight:700;letter-spacing:.005em;
+}
+.portalScreen .portalCard h1 {font-size:clamp(25px,2.9vw,40px);text-wrap:balance;}
+body :is(.portalLead,.modeChoice span,.label,.smallNote){color:var(--muted);}
+body :is(.input,select.input,textarea.input){border-color:#4d7173;background:#071f27;border-radius:7px;}
+body :is(.btn,.adminTab,.rulesTab,.pgTab,.pgSubTab,.mobileControlBtn) {
+  border-radius:7px; background:#153942; border-color:#44676b;
+  transition:background var(--ease),border-color var(--ease),box-shadow var(--ease);
+}
+body :is(.btn.primary,.adminTab.active,.rulesTab.active,.pgTab.active,.pgSubTab.active),
+body #rollDockBtn:not(:disabled),body #endDockBtn:not(:disabled) {
+  color:#272010; background:#efc377; border-color:#ffdb92;
+  box-shadow:inset 0 1px #ffe9ab,0 2px 0 #7a5124;
+}
+body .btn.primary:not(:disabled):hover {color:#161f22;background:#ffdb93;border-color:#ffe6b6;}
+body :is(button,a,select,input,textarea,[tabindex]):focus-visible {outline:var(--focus);outline-offset:2px;}
+#playModeScreen .modePortalCard {width:min(910px,100%);padding:clamp(20px,3vw,36px);}
+#playModeScreen .modeLogo {width:88px;margin-bottom:8px;}
+#playModeScreen .modeChoices {gap:var(--gap);margin-top:22px;}
+#playModeScreen .modeChoice,body .journeyOptions .modeChoice {
+  position:relative; background:#123841;border:1px solid #53706c;
+  border-radius:9px; padding:18px; text-align:left; justify-content:flex-start;
+}
+#playModeScreen .modeChoice::before {
+  display:block;content:"";width:53px;height:53px;background:var(--emblem) center/contain no-repeat;
+  filter:drop-shadow(0 3px 3px #0006);margin-bottom:6px;
+}
+#rankedModeBtn {--emblem:url('/icons/terrain/crown.webp')}
+#unrankedModeBtn {--emblem:url('/icons/terrain/map.webp')}
+#casualModeBtn {--emblem:url('/icons/terrain/voyage.webp')}
+#playModeScreen .modeChoice:is(:hover,:focus-visible),.journeyOptions .modeChoice:is(:hover,:focus-visible) {
+  border-color:var(--gold);background:#184a50;
+}
+.portalScreen :is(.portalLegalLink,.appVersion) {color:white;text-shadow:0 1px 3px black;}
+#app .boardWrap,#app .boardWrap #board {
+  background:radial-gradient(ellipse at 40% 48%,#1c5a62,#0b3846 66%,#062531);
+}
+body.in-game :is(#rightSidebar,#rightSidebarInner,.turnBar,.actionBar) {
+  background:#092630; border-color:var(--line);
+}
+body.in-game :is(#resourcesCard,#devCard,#logCard,#rightSidebarResourcesDock) {
+  background:#0c2c35; border-color:var(--line);box-shadow:none;
+}
+body.in-game .resSummaryRow {background:#09232b;}
+body.in-game #tutorialGuide {border-color:#d2ac62;}
+.tableStatus{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;}
+@media (max-width:700px) {
+  #authLanding .authPortalIntro .portalLogo {width:94px;margin:0 auto 8px;}
+  #authLanding.portalScreen {padding-top:calc(68px + var(--safe-top));}
+  #authLanding .authPortalCard {padding:20px;}
+  #playModeScreen .modeChoices {grid-template-columns:1fr;gap:9px;margin-top:14px;}
+  #playModeScreen .modeChoice {padding:12px 12px 12px 67px;min-height:74px;gap:3px;}
+  #playModeScreen .modeChoice::before {position:absolute;left:10px;top:calc(50% - 23px);width:46px;height:46px;}
+  #playModeScreen .modeLogo {width:64px;}
+  .portalScreen .btn, .portalOverlay .btn,.modalActions .btn{min-height:44px;}
+  .portalScreen .input,.portalOverlay .input{font-size:16px;min-height:44px;}
+}
+@media (max-height:680px) {
+  #playModeScreen .modePortalCard {padding:13px;}
+  #playModeScreen .modeLogo {width:46px;}
+  #playModeScreen .modeChoice::before {width:36px;height:36px;}
+  #playModeScreen .modeChoice {min-height:0;}
+  #playModeScreen .modeChoices {margin-top:9px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after{transition-duration:0s!important;animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;}
+  #playModeScreen .modeChoice:hover,.journeyOptions .modeChoice:hover {transform:none;}
+}
+
+body.in-game #tutorialGuide {top:auto;bottom:62px;}
+body.in-game #tutorialGuide[style*="left:"] {bottom:auto;}
+body.in-game #tutorialGuide.folded {padding:5px 10px;}
+#tutorialGuide.folded > :not(.tutorialGuideHeader) {display:none;}
+#tutorialGuide #foldGuide {padding:0;min-width:38px;min-height:36px;font-size:20px;touch-action:manipulation;}
+body.live-tutorial-mobile.in-game #tutorialGuide {bottom:6px;top:auto;max-height:38dvh;}
+body.live-tutorial-mobile.in-game #tutorialGuide[style*="left:"] {bottom:auto;}
+body.live-tutorial-mobile.in-game .tutorialGuide .tutorialGuideActions {background:var(--panel);}
+@media (max-height:500px) {body.live-tutorial-mobile.in-game #tutorialGuide {max-height:68dvh;}}
+
+@media (max-width:520px) and (orientation:portrait) {
+  body.in-game #app .hudBottomLeft .hudBtns {
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:auto!important;
+    grid-auto-rows:minmax(41px,auto);gap:4px!important;
+  }
+  body.in-game #app .hudBottomLeft .hudBtns .btn {
+    min-width:0!important;min-height:42px!important;padding:3px!important;white-space:normal;overflow-wrap:anywhere;
+  }
+  body.in-game .mobilePinnedResources {max-height:max(110px,15dvh)!important;}
+  #playModeScreen .modePortalCard {margin-block:auto;}
+}
+
+@media (max-width:520px) and (orientation:portrait) {
+  body.in-game #app .hudBottomLeft .hudBtns #backTurnBtn {grid-column:4;grid-row:1;}
+  body.in-game .mobilePinnedResources .rightSidebarResourceDock {padding-block:2px!important;}
+}
+body.live-tutorial-mobile.in-game #tutorialGuide.folded:not([style*="left:"]) {
+  bottom:auto;left:6px;top:51px;width:auto;padding:2px;
+}
+#tutorialGuide.folded .tutorialGuideEyebrow, #tutorialGuide.folded #tutorialGuideProgress {display:none;}
+#tutorialGuide.folded {width:auto;}
+
+body.in-game:not(.live-tutorial-mobile) #tutorialGuide.folded:not([style*="left:"]) {
+  top:52px;left:10px;bottom:auto;right:auto;width:auto;padding:3px;
+}
+@media (min-width:1000px) and (max-height:850px) {
+  body.in-game:not(.gamePanelsCollapsed) .rightSidebarInner > #rightSidebarResourcesDock .rightSidebarResourcesBody {gap:2px;}
+  body.in-game #rightSidebarResourcesDock .resCell .resIcon {width:34px;height:34px;}
+  body.in-game #rightSidebarResourcesDock .resCell {min-height:36px;padding-block:0;}
+}
+
+/* On a short, wide phone give the map its own column. The divider still
+   adjusts the scrollable information tabs against the pinned resources. */
+@media (min-width:720px) and (max-width:900px) and (min-height:350px) and (max-height:500px) and (orientation:landscape) {
+  body.in-game #app .boardWrap {
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(350px,45%);
+    grid-template-rows:48px auto auto minmax(0,1fr) var(--mobile-divider-height) var(--mobile-sidebar-height);
+    gap:0;background:var(--bg);
+  }
+  body.in-game #app .boardWrap > #board {grid-area:1 / 1 / -1 / 2;width:100%!important;height:100%!important;min-width:0;}
+  body.in-game #app .boardWrap > .rollDock {grid-area:2 / 2;}
+  body.in-game #app .boardWrap > .hudBottomLeft {grid-area:3 / 2;}
+  body.in-game #app .boardWrap > .mobilePinnedResources {grid-area:4 / 2;max-height:none!important;}
+  body.in-game #app .boardWrap > .mobileGameSplitter {grid-area:5 / 2;}
+  body.in-game #app .boardWrap > .rightSidebar {grid-area:6 / 2;min-width:0!important;}
+  body.in-game #app .boardWrap > :is(.rollDock,.hudBottomLeft,.mobilePinnedResources,.mobileGameSplitter,.rightSidebar) {
+    width:100%!important;max-width:100%!important;min-width:0;box-sizing:border-box;
+  }
+  body.in-game #betaFeedbackLaunch:not([style*="left:"]) {right:calc(45% + 10px);top:54px;}
+}
