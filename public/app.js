@@ -43,7 +43,7 @@
 
 
   // Local asset cache (PNGs/WAVs): versioned service worker with safe cache rollover.
-  const ASSET_CACHE_SW_BUILD = 'release-v1.1.3';
+  const ASSET_CACHE_SW_BUILD = 'release-v1.1.4';
   function registerAssetCacheServiceWorker() {
     try {
       if (!('serviceWorker' in navigator)) return;
@@ -11407,7 +11407,21 @@ function refreshLobbyJoinLinkUi() {
   }
 
   function usesPaintedArt(image) {
-    return !!image && (image.currentSrc || image.src || '').includes('/art/v1/');
+    // Both built-ins use fitted hex faces and the same sprite layout.
+    return (image?.currentSrc || image?.src || '').includes('/art/v1/') || usesSimplifiedArt(image);
+  }
+
+  function usesSimplifiedArt(image) {
+    return (image?.currentSrc || image?.src || '').includes('/texture-packs/simplified/');
+  }
+
+  // Simplified faces reserve space below the roll for the resource icon.
+  function numberCenterY(terrain, y, scale) {
+    return usesSimplifiedArt(terrain) ? y - .15 * scale : y;
+  }
+
+  function simplifiedRobber(x, y, scale) {
+    return { x: x + .45 * scale, y: y - .415 * scale, size: .52 * scale };
   }
 
   // The pier connects the marker to the two vertices that can use the port.
@@ -11614,18 +11628,19 @@ function refreshLobbyJoinLinkUi() {
       }
       if (!faceDown && scale >= 14 && Number.isInteger(tile.number) && tile.number >= 2 && tile.number <= 12) {
         const numberImage = useArtwork ? tokenArt.get(tile.number) : null;
+        const numberY = numberCenterY(art, cy, scale);
         if (numberImage) {
-          context.drawImage(numberImage, cx - tokenRadius, cy - tokenRadius, tokenRadius * 2, tokenRadius * 2);
+          context.drawImage(numberImage, cx - tokenRadius, numberY - tokenRadius, tokenRadius * 2, tokenRadius * 2);
         } else {
           context.beginPath();
-          context.arc(cx, cy, tokenRadius, 0, Math.PI * 2);
+          context.arc(cx, numberY, tokenRadius, 0, Math.PI * 2);
           context.fillStyle = '#f7ecd8';
           context.fill();
           context.fillStyle = (tile.number === 6 || tile.number === 8) ? '#9a292a' : '#283036';
           context.font = `bold ${Math.max(8, tokenRadius * 1.3)}px system-ui`;
           context.textAlign = 'center';
           context.textBaseline = 'middle';
-          context.fillText(String(tile.number), cx, cy + .4);
+          context.fillText(String(tile.number), cx, numberY + .4);
         }
       }
       if (useArtwork && !faceDown && (tile.robber || tile.pirate)) {
@@ -11633,9 +11648,12 @@ function refreshLobbyJoinLinkUi() {
         const image = miniMapArtwork(resolveLegacyTextureUrl(src) || src, redraw, src);
         if (image) {
           context.save();
-          setPieceShadow(context, scale * .68);
+          const marker = tile.robber && tile.number && usesSimplifiedArt(art)
+            ? simplifiedRobber(cx, cy, scale)
+            : { x: cx, y: cy - scale * .2, size: scale * .68 };
+          setPieceShadow(context, marker.size);
           drawPieceWithShadow(context, image, () => {
-            drawVisibleImageCentered(context, image, cx, cy - scale * .2, scale * .68);
+            drawVisibleImageCentered(context, image, marker.x, marker.y, marker.size);
           });
           context.restore();
         }
@@ -17664,7 +17682,7 @@ function handleProductionGoldPrompt() {
       const fogHidden = (t.fog && !t.revealed) || t.type === 'unexplored' || t.type === 'fog';
       const imgKey = fogHidden ? 'unexplored' : t.type;
       const img = images[imgKey] || null;
-      // Painted hexes have transparent corners and a bevel at their true
+      // Built-in hexes have transparent corners and fit their true
       // perimeter. The six node coordinates are also the hit-test boundary.
       if (usesPaintedArt(img)) {
         // All painted faces share the same upper point and lighting.
@@ -17756,21 +17774,22 @@ function handleProductionGoldPrompt() {
         drawFogCounter(ctx, images.num_fog, c.x, c.y, diameter / 2);
       } else if (t.number) {
         const numImg = images[`num_${t.number}`] || null;
+        const numberY = numberCenterY(img, c.y, view.scale);
         // Keep the center number readable at any zoom: never smaller than 1/3 of the hex height.
         const hexH = 2 * view.scale;
         const sz = Math.round(hexH / 3);
         if (usesPaintedArt(numImg)) {
-          ctx.drawImage(numImg, c.x - diameter/2, c.y - diameter/2, diameter, diameter);
+          ctx.drawImage(numImg, c.x - diameter/2, numberY - diameter/2, diameter, diameter);
         } else if (numImg) {
           ctx.save();
           ctx.fillStyle = '#faeac3';
           ctx.strokeStyle = '#754623';
           ctx.lineWidth = Math.max(1,sz*.044);
           ctx.beginPath();
-          ctx.arc(c.x,c.y,sz*.52,0,Math.PI*2);
+          ctx.arc(c.x,numberY,sz*.52,0,Math.PI*2);
           ctx.fill();
           ctx.stroke();
-          ctx.drawImage(numImg, c.x - sz / 2, c.y - sz / 2, sz, sz);
+          ctx.drawImage(numImg, c.x - sz / 2, numberY - sz / 2, sz, sz);
           ctx.restore();
         } else {
         ctx.save();
@@ -17780,7 +17799,7 @@ function handleProductionGoldPrompt() {
         ctx.lineWidth = 2;
         const r = Math.max(16, Math.round(sz / 2));
         ctx.beginPath();
-        ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+        ctx.arc(c.x, numberY, r, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
@@ -17790,7 +17809,7 @@ function handleProductionGoldPrompt() {
         ctx.font = `700 ${fs}px ui-monospace, monospace`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(String(t.number), c.x, c.y);
+        ctx.fillText(String(t.number), c.x, numberY);
         ctx.restore();
         }
       }
@@ -17800,7 +17819,7 @@ function handleProductionGoldPrompt() {
     const ports = state.geom.ports || [];
     if (ports.length) {
       for (const p of ports) {
-        const marker = portMarkerPosition(p, activeTexturePackId() === DEFAULT_TEXTURE_PACK_ID ? .46 : .30);
+        const marker = portMarkerPosition(p, isBuiltinTexturePackId(activeTexturePackId()) ? .46 : .30);
         if (!marker) continue;
         const {na, nb, mid, portPos} = marker;
         const ms = worldToScreen(mid);
@@ -18112,13 +18131,11 @@ function handleProductionGoldPrompt() {
       if (t.robber) {
         const hexH = 2 * view.scale;
         const tokenSz = Math.round(hexH / 3);
-        const iconSz = Math.round(hexH / 3);
         const rImg = images['thief_robber'] || null;
-        // Halfway between the two upper corners, clear of vertex pieces.
-        const ox = t.number ? tokenSz * .49 : 0;
-        const oy = t.number ? tokenSz * .83 : 0;
-        const rx = c.x + ox;
-        const ry = c.y - oy;
+        // Leave space for the higher roll and the nearest city on Simplified terrain.
+        const { x: rx, y: ry, size: iconSz } = t.number && usesSimplifiedArt(images[t.type])
+          ? simplifiedRobber(c.x, c.y, view.scale)
+          : { x: c.x + (t.number ? tokenSz * .49 : 0), y: c.y - (t.number ? tokenSz * .83 : 0), size: tokenSz };
 
         if (activePlayerThiefMove && (thiefHighlightPhase === 'pirate-or-robber' || thiefHighlightPhase === 'robber-move')) {
           ctx.save();

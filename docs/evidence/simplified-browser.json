@@ -1,0 +1,156 @@
+{
+  "browser": "159.0.4402.55",
+  "metrics": [
+    {
+      "name": "login",
+      "width": 1366,
+      "height": 768,
+      "boardWidth": 0,
+      "boardHeight": 0,
+      "overflow": 0,
+      "load": 501.80000001192093,
+      "transfer": 26495882
+    },
+    {
+      "name": "login",
+      "width": 390,
+      "height": 844,
+      "boardWidth": 0,
+      "boardHeight": 0,
+      "overflow": 0,
+      "load": 501.80000001192093,
+      "transfer": 26495882
+    },
+    {
+      "name": "menu",
+      "width": 1366,
+      "height": 768,
+      "boardWidth": 0,
+      "boardHeight": 0,
+      "overflow": 0,
+      "load": 501.80000001192093,
+      "transfer": 26497001
+    },
+    {
+      "name": "menu",
+      "width": 390,
+      "height": 844,
+      "boardWidth": 0,
+      "boardHeight": 0,
+      "overflow": 0,
+      "load": 501.80000001192093,
+      "transfer": 26497001
+    },
+    {
+      "name": "guide",
+      "width": 1366,
+      "height": 768,
+      "boardWidth": 846,
+      "boardHeight": 768,
+      "overflow": 0,
+      "load": 501.80000001192093,
+      "transfer": 26497001
+    },
+    {
+      "name": "guide",
+      "width": 390,
+      "height": 844,
+      "boardWidth": 390,
+      "boardHeight": 350,
+      "overflow": 0,
+      "load": 501.80000001192093,
+      "transfer": 26497001
+    },
+    {
+      "name": "table",
+      "width": 1366,
+      "height": 768,
+      "boardWidth": 846,
+      "boardHeight": 768,
+      "overflow": 0,
+      "load": 501.80000001192093,
+      "transfer": 26497001
+    },
+    {
+      "name": "table",
+      "width": 360,
+      "height": 640,
+      "boardWidth": 360,
+      "boardHeight": 265,
+      "overflow": 0,
+      "load": 501.80000001192093,
+      "transfer": 26497001
+    },
+    {
+      "name": "table",
+      "width": 390,
+      "height": 844,
+      "boardWidth": 390,
+      "boardHeight": 334,
+      "overflow": 0,
+      "load": 501.80000001192093,
+      "transfer": 26497001
+    },
+    {
+      "name": "table",
+      "width": 768,
+      "height": 1024,
+      "boardWidth": 768,
+      "boardHeight": 337,
+      "overflow": 0,
+      "load": 501.80000001192093,
+      "transfer": 26497001
+    },
+    {
+      "name": "table",
+      "width": 844,
+      "height": 390,
+      "boardWidth": 464,
+      "boardHeight": 390,
+      "overflow": 0,
+      "load": 501.80000001192093,
+      "transfer": 26497001
+    },
+    {
+      "name": "table",
+      "width": 1920,
+      "height": 1080,
+      "boardWidth": 1400,
+      "boardHeight": 1080,
+      "overflow": 0,
+      "load": 501.80000001192093,
+      "transfer": 26497001
+    },
+    {
+      "name": "table",
+      "width": 2560,
+      "height": 1440,
+      "boardWidth": 2040,
+      "boardHeight": 1440,
+      "overflow": 0,
+      "load": 501.80000001192093,
+      "transfer": 26497001
+    },
+    {
+      "name": "table",
+      "width": 3440,
+      "height": 1440,
+      "boardWidth": 2920,
+      "boardHeight": 1440,
+      "overflow": 0,
+      "load": 501.80000001192093,
+      "transfer": 26497001
+    },
+    {
+      "name": "table",
+      "width": 3840,
+      "height": 2160,
+      "boardWidth": 3320,
+      "boardHeight": 2160,
+      "overflow": 0,
+      "load": 501.80000001192093,
+      "transfer": 26497001
+    }
+  ],
+  "errors": []
+}

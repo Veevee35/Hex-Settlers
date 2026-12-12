@@ -313,5 +313,271 @@
     "method": "OpenAI image generation, cropped and encoded to WebP",
     "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
     "sha256": "966b2832a4f8d40dd4dc063737d3a9c2fc350cd53c5308c5ce3e88c775661aab"
+  },
+  "public/texture-packs/simplified/gold-resource.png": {
+    "source": "public/art/v1/gold-resource.webp",
+    "bytes": 127499,
+    "method": "PNG export of project artwork",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "7975f1ed440970c796e73b6c594745b978a3a07c6d3ef37330b09c7f20492e45"
+  },
+  "public/texture-packs/simplified/Numbers/10.png": {
+    "source": "public/art/v1/Numbers/10.webp",
+    "bytes": 25234,
+    "method": "PNG export of project artwork",
+    "rights": "Original project drawing. No external artwork.",
+    "sha256": "09f4a2a54ac82bc77ab339834480ad86d11381b43d586d9010882349e9b4ff5f"
+  },
+  "public/texture-packs/simplified/Numbers/11.png": {
+    "source": "public/art/v1/Numbers/11.webp",
+    "bytes": 23810,
+    "method": "PNG export of project artwork",
+    "rights": "Original project drawing. No external artwork.",
+    "sha256": "77c8356ce107b3bdd9792ccc8e0ea5f998fa6a81dd5c18329a62cb1a6e4bc46f"
+  },
+  "public/texture-packs/simplified/Numbers/12.png": {
+    "source": "public/art/v1/Numbers/12.webp",
+    "bytes": 24291,
+    "method": "PNG export of project artwork",
+    "rights": "Original project drawing. No external artwork.",
+    "sha256": "999a2592116ac9b6ec1633848e4b6c57b821317651a2d8a08e30d05977ec35fc"
+  },
+  "public/texture-packs/simplified/Numbers/2.png": {
+    "source": "public/art/v1/Numbers/2.webp",
+    "bytes": 23825,
+    "method": "PNG export of project artwork",
+    "rights": "Original project drawing. No external artwork.",
+    "sha256": "5447a1cc13f112cbcee6189bbdf7d31b02c3042f0438afd430986ac2e57e7dd4"
+  },
+  "public/texture-packs/simplified/Numbers/3.png": {
+    "source": "public/art/v1/Numbers/3.webp",
+    "bytes": 24933,
+    "method": "PNG export of project artwork",
+    "rights": "Original project drawing. No external artwork.",
+    "sha256": "6688eb7aa9cb824699acef19cc5b5017a3762ee10ba05c5a5a78687a041eef41"
+  },
+  "public/texture-packs/simplified/Numbers/4.png": {
+    "source": "public/art/v1/Numbers/4.webp",
+    "bytes": 24186,
+    "method": "PNG export of project artwork",
+    "rights": "Original project drawing. No external artwork.",
+    "sha256": "65c14727010ba6278be2ef6a2a27db7d85401b0853606c6b581bc12a9872586f"
+  },
+  "public/texture-packs/simplified/Numbers/5.png": {
+    "source": "public/art/v1/Numbers/5.webp",
+    "bytes": 25093,
+    "method": "PNG export of project artwork",
+    "rights": "Original project drawing. No external artwork.",
+    "sha256": "aab67083c02212f2ae191d42bb988fbcb466891ec825143cb85763d7e0044c34"
+  },
+  "public/texture-packs/simplified/Numbers/6.png": {
+    "source": "public/art/v1/Numbers/6.webp",
+    "bytes": 25655,
+    "method": "PNG export of project artwork",
+    "rights": "Original project drawing. No external artwork.",
+    "sha256": "aaf45db65cbaae42b0bc968b78312d0fe2cce7c9c83cb272f15c55e3282a5302"
+  },
+  "public/texture-packs/simplified/Numbers/8.png": {
+    "source": "public/art/v1/Numbers/8.webp",
+    "bytes": 26018,
+    "method": "PNG export of project artwork",
+    "rights": "Original project drawing. No external artwork.",
+    "sha256": "ee7f59338442fe3b6d5533f39e697b26994ce278777b3da19380bf04789eb269"
+  },
+  "public/texture-packs/simplified/Numbers/9.png": {
+    "source": "public/art/v1/Numbers/9.webp",
+    "bytes": 25424,
+    "method": "PNG export of project artwork",
+    "rights": "Original project drawing. No external artwork.",
+    "sha256": "82a8b26c1be05dcdd4fed178b1845ac179683b64080914d4e4bf51af09612a59"
+  },
+  "public/texture-packs/simplified/Ports/brick.png": {
+    "source": "public/art/v1/Ports/brick.webp",
+    "bytes": 116668,
+    "method": "PNG export of project artwork",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "bee01d3d99b74f10568eecb9d51f2133e44c3684698ad883c30f4fb9833944f9"
+  },
+  "public/texture-packs/simplified/Ports/generic.png": {
+    "source": "public/art/v1/Ports/generic.webp",
+    "bytes": 73255,
+    "method": "PNG export of project artwork",
+    "rights": "Original graphic created for Hex Settlers.",
+    "sha256": "51d03b15b4fb8ff82edd0341052779cb79032507fa37b5b79717ac60dc49ec5b"
+  },
+  "public/texture-packs/simplified/Ports/grain.png": {
+    "source": "public/art/v1/Ports/grain.webp",
+    "bytes": 119091,
+    "method": "PNG export of project artwork",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "3c965fdf764dd911cbec1c5b2aacd35b61fe172891390bf0f2cf436d200b5117"
+  },
+  "public/texture-packs/simplified/Ports/lumber.png": {
+    "source": "public/art/v1/Ports/lumber.webp",
+    "bytes": 128698,
+    "method": "PNG export of project artwork",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "e2c7005d04361ce9e88d42c493d4de42eec38c3744de2e316241d763f4aa27ca"
+  },
+  "public/texture-packs/simplified/Ports/ore.png": {
+    "source": "public/art/v1/Ports/ore.webp",
+    "bytes": 123917,
+    "method": "PNG export of project artwork",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "77bd6b741e5ac7a794803a23be6298ece3eb8977559cd17c3aaa1ebdb578f901"
+  },
+  "public/texture-packs/simplified/Ports/wool.png": {
+    "source": "public/art/v1/Ports/wool.webp",
+    "bytes": 147150,
+    "method": "PNG export of project artwork",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "9b88694fca71ee713fb5f6ccfd34772387631072af5e6c38063e1243a3d9dd60"
+  },
+  "public/texture-packs/simplified/Resource Hexes/Desert.png": {
+    "source": "Project terrain palette",
+    "bytes": 5051,
+    "method": "Flat hex #d4ad7e",
+    "rights": "Original project drawing. No external artwork.",
+    "sha256": "b211ee286034d4ed2991c399f2331dec660b2857062f50d2fdbd0e15d174f37c"
+  },
+  "public/texture-packs/simplified/Resource Hexes/Field.png": {
+    "source": "public/art/v1/Ports/grain.webp",
+    "bytes": 25454,
+    "method": "Flat hex #f9e56c with resource icon",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "9ea83c508148b7639a56e68d0e9de4c424ff35ee4d9a529778e1c2549eafd097"
+  },
+  "public/texture-packs/simplified/Resource Hexes/Forest.png": {
+    "source": "public/art/v1/Ports/lumber.webp",
+    "bytes": 28533,
+    "method": "Flat hex #389957 with resource icon",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "0820899f76f2eecdefdf906cdaf66fd88917cd62e0171ed5885c0a341c209b07"
+  },
+  "public/texture-packs/simplified/Resource Hexes/GoldFields.png": {
+    "source": "public/art/v1/gold-resource.webp",
+    "bytes": 27548,
+    "method": "Flat hex #f39611 with resource icon",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "12156e2f73510eabd97ab3d6d42576002fede67a778596dfc55b95102ac538e2"
+  },
+  "public/texture-packs/simplified/Resource Hexes/Hills.png": {
+    "source": "public/art/v1/Ports/brick.webp",
+    "bytes": 26182,
+    "method": "Flat hex #ce6043 with resource icon",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "4792bf37f1fc0746a1d0372c29fcc5f30099f75ee622a5b5cff83cc6f881fe4d"
+  },
+  "public/texture-packs/simplified/Resource Hexes/Mountains.png": {
+    "source": "public/art/v1/Ports/ore.webp",
+    "bytes": 28587,
+    "method": "Flat hex #9099a5 with resource icon",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "66e56177f451d7a2cbf8614490a6abb4fb216f914b638dba5796c07d50b18387"
+  },
+  "public/texture-packs/simplified/Resource Hexes/Pasture.png": {
+    "source": "public/art/v1/Ports/wool.webp",
+    "bytes": 32536,
+    "method": "Flat hex #a0d16d with resource icon",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "400115fff83ccecac6b2cfd0318092d7535c65e5edcb231b76c7fb79a5a76478"
+  },
+  "public/texture-packs/simplified/Resource Hexes/Seas.png": {
+    "source": "Project terrain palette",
+    "bytes": 4969,
+    "method": "Flat hex #3079df",
+    "rights": "Original project drawing. No external artwork.",
+    "sha256": "8575f985ce233f4d3906d55f1a8db871e9cb9caae55857f8bfbd8d8a369a87aa"
+  },
+  "public/texture-packs/simplified/Resource Hexes/Unexplored.png": {
+    "source": "Project terrain palette",
+    "bytes": 5062,
+    "method": "Flat hex #a6b9ce",
+    "rights": "Original project drawing. No external artwork.",
+    "sha256": "8557944902fc52ae831d391b98fc0941612e36af03efa100a32734a4bb747abe"
+  },
+  "public/texture-packs/simplified/Robber Pirate/thief_pirate.png": {
+    "source": "public/art/v1/Robber Pirate/thief_pirate.webp",
+    "bytes": 154274,
+    "method": "PNG export of project artwork",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "cd81b51f69c31f12c53975f7ca8df7af01424b6969757d269fa73a0616891e6a"
+  },
+  "public/texture-packs/simplified/Robber Pirate/thief_robber.png": {
+    "source": "public/art/v1/Robber Pirate/thief_robber.webp",
+    "bytes": 135212,
+    "method": "PNG export of project artwork",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "06a73a52362005c486783240066a01ec6497627be42938380ca219aa3fd52ac4"
+  },
+  "public/texture-packs/simplified/Tokens/tokens_black.png": {
+    "source": "public/art/v1/Tokens/tokens_black.webp",
+    "bytes": 460546,
+    "method": "PNG export of project artwork",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "811bc2d0a9ce996abd52200ff3a589e852ec3e04363c3ae4a99ead3ec736d4c8"
+  },
+  "public/texture-packs/simplified/Tokens/tokens_blue.png": {
+    "source": "public/art/v1/Tokens/tokens_blue.webp",
+    "bytes": 580912,
+    "method": "PNG export of project artwork",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "7b6237b568f654825f62293f65a3dc41ab4fc921caa3976d6123248cb88f3b99"
+  },
+  "public/texture-packs/simplified/Tokens/tokens_green.png": {
+    "source": "public/art/v1/Tokens/tokens_green.webp",
+    "bytes": 576887,
+    "method": "PNG export of project artwork",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "c28d7cb9ecc76986f8967cff0e598d113b73f87164fa78ffdb6c7feae1bb6e32"
+  },
+  "public/texture-packs/simplified/Tokens/tokens_orange.png": {
+    "source": "public/art/v1/Tokens/tokens_orange.webp",
+    "bytes": 571691,
+    "method": "PNG export of project artwork",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "9712cff3ec3935c8aa554d5154e8cbe36b794120b7d765589bcd51d61d592c81"
+  },
+  "public/texture-packs/simplified/Tokens/tokens_pink.png": {
+    "source": "public/art/v1/Tokens/tokens_pink.webp",
+    "bytes": 564632,
+    "method": "PNG export of project artwork",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "8653caaccbc66dec4cab4c474ebf1f61a51789efdf22c9931757c73e31813308"
+  },
+  "public/texture-packs/simplified/Tokens/tokens_purple.png": {
+    "source": "public/art/v1/Tokens/tokens_purple.webp",
+    "bytes": 566881,
+    "method": "PNG export of project artwork",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "9bc979392142575a4800f90d796a689285ad20dace7042c65200df61254fe924"
+  },
+  "public/texture-packs/simplified/Tokens/tokens_red.png": {
+    "source": "public/art/v1/Tokens/tokens_red.webp",
+    "bytes": 564746,
+    "method": "PNG export of project artwork",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "527c38cb7c74aab7435326afb4e378c67348a3d5ba0a37f1fe656b6f38d1a63e"
+  },
+  "public/texture-packs/simplified/Tokens/tokens_teal.png": {
+    "source": "public/art/v1/Tokens/tokens_teal.webp",
+    "bytes": 598225,
+    "method": "PNG export of project artwork",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "c98bc7c0e48f30ec7399097314d222ecbc5b1132783872e320fee0b7ff4f859c"
+  },
+  "public/texture-packs/simplified/Tokens/tokens_white.png": {
+    "source": "public/art/v1/Tokens/tokens_white.webp",
+    "bytes": 512285,
+    "method": "PNG export of project artwork",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "4169c55d8bfa271dbffdb4a3c0d6761fe0f73ed365b9840194e2d53c91cd506a"
+  },
+  "public/texture-packs/simplified/Tokens/tokens_yellow.png": {
+    "source": "public/art/v1/Tokens/tokens_yellow.webp",
+    "bytes": 585373,
+    "method": "PNG export of project artwork",
+    "rights": "Created for this project, subject to applicable OpenAI terms. No third-party license asserted.",
+    "sha256": "7dda64c2c57f633486ec4f249ea84634efd8f2d5c63fd9fd2ff70193ee104567"
   }
 }

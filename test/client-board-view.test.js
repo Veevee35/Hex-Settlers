@@ -105,14 +105,20 @@ test('painted ships stay upright without wake lines and wood beams follow the ro
     drawStructureSprite(...args){calls.push(args);return true;}});
   vm.runInContext(extract('  function usesPaintedArt(', '  function drawHarborFrame(')+
     extract('  function drawEdgeStructureSprite(', '  function drawSettlement('),sandbox);
+  assert.equal(sandbox.numberCenterY(image, 100, 60), 100);
+  assert.equal(sandbox.numberCenterY({src:'/texture-packs/simplified/Resource%20Hexes/Field.png'},100,60),91);
+  assert.equal(sandbox.numberCenterY({src:'/__texturepacks/custom/Resource%20Hexes/Field.png'},100,60),100);
   const draw=kind=>sandbox.drawEdgeStructureSprite(kind,1,10,10,10,70);
   draw('ship');draw('road');
   image.src='/texture-packs/simplified/Tokens/tokens_blue.png';
+  draw('ship');draw('road');
+  assert.deepEqual(calls.slice(2), calls.slice(0,2), 'Simplified uses the same upright ships and road cells');
+  image.src='/__texturepacks/custom/Tokens/tokens_blue.png';
   draw('ship');
   assert.equal(calls[0][4],calls[0][5]);
   assert.equal(calls[0][6],0);
   assert.equal(calls[1][6],Math.PI/2);
-  assert.deepEqual(calls[2].slice(4),[30,10,Math.PI/2]);
+  assert.deepEqual(calls[4].slice(4),[30,10,Math.PI/2]);
 });
 
 test('painted sea, fog and land keep their upright artwork at every axial position', () => {

@@ -10,6 +10,12 @@ The canvas masks hidden terrain and its number until discovery. New selection an
 
 server/texture-packs.js defines the case-sensitive PNG allowlist for gold-resource.png, Dev Cards, Numbers, Ports, Resource Hexes and Tokens. Use cloudflare/large-assets/texture-pack-template.zip as the layout reference. Preserve transparency, filenames, relative paths and sprite placement. Neither user PNG files nor the Simplified pack require conversion. The default renderer resolves built-in artwork to public/art/v1, retaining legacy sources under public/texture pack. The Simplified directory under public/texture-packs is distinct. Update the manifest, precache and boot-preload references together when changing default files. Run the texture tests and check both built-ins and a synthetic custom pack. No format migration is required.
 
+## Simplified pack · 1.1.4
+
+The [Simplified board](evidence/simplified-ships.png) uses flat, point-up hexes with transparent corners. Wheat uses #f9e56c, gold uses #f39611 and desert uses #d4ad7e. Six tiles carry resource icons near the lower center. The renderer raises the production number by 15% of the hex radius on these faces. Fog receives the shared question mark at the center.
+
+The 43 PNGs in public/texture-packs/simplified are ready to serve. To regenerate the nine tiles and 29 shared artwork files, run `node scripts/build-simplified.cjs` with Sharp available to Node (tested with 0.35.5). This offline tool updates the art manifest and leaves the five development cards intact. The game has no Sharp runtime dependency. The [browser report](evidence/simplified-browser.json) covers the live tutorial. Board-only captures use local placement fixtures.
+
 ## Dark shadows · 1.0.61
 
 The default colored pieces, robber and pirate use a broad drop shadow and two progressively tighter shadows centered on the silhouette. The centered shadows keep the upper edges visible. Custom sprites retain one pass with a wider drop shadow. The black team retains both white layers from 1.0.60.
