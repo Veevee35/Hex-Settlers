@@ -36,7 +36,7 @@ The [fog board](evidence/harbor-fog.png) uses a local replay fixture. See the li
 
 Default terrain faces measure 336 × 388 pixels with points at the top and bottom. The transparent corners are part of each WebP. Align their bevel to the six node bounds. Only legacy and uploaded rectangular textures use the old overscan crop. As of 1.0.58, draw sea and fog in the same orientation as every other face.
 
-Each 640 × 640 team sheet has four 320-pixel cells. Read settlement, city, road and ship in row order. Keep the empty space around the road. It sets the beam thickness. The sail stays upright while a short wake traces the route. Use a new cache version after any image change so an old PWA cache cannot keep serving previous art.
+Each 640 × 640 team sheet has four 320-pixel cells. Read settlement, city, road and ship in row order. Keep the empty space around the road. It sets the beam thickness. The sail stays upright. As of 1.0.62, only active ship moves highlight routes. Use a new cache version after any image change so an old PWA cache cannot keep serving previous art.
 
 The [full board](evidence/painted-shores.png), [detail](evidence/painted-detail.png), [islands](evidence/painted-islands.png) and [fog](evidence/painted-fog.png) are local renderer captures with placement fixtures reconstructed from benchmark actions. The [laptop](evidence/painted-table-1366.jpg), [portrait](evidence/painted-table-390.jpg) and [landscape](evidence/painted-table-844.jpg) screenshots show a live tutorial.
 

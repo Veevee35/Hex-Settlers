@@ -95,11 +95,12 @@ test('automatic fit includes open-boundary ports on either side of an island', (
   }
 });
 
-test('painted ships stay upright and wood beams follow the route without flattening custom sprites', () => {
+test('painted ships stay upright without wake lines and wood beams follow the route without flattening custom sprites', () => {
   const extract=(start,end)=>appJs.slice(appJs.indexOf(start),appJs.indexOf(end,appJs.indexOf(start)));
   const calls=[];
   const image={src:'/art/v1/Tokens/tokens_blue.webp'};
-  const ctx={save(){},restore(){},translate(){},rotate(){},setLineDash(){},beginPath(){},moveTo(){},lineTo(){},stroke(){}};
+  const ctx={save(){},restore(){},translate(){},rotate(){},setLineDash(){},beginPath(){},moveTo(){},lineTo(){},
+    stroke(){assert.fail('edge sprites must not draw a line behind the piece');}};
   const sandbox=vm.createContext({view:{scale:60},STRUCT:{ready:true},ctx,pickStructImg:()=>image,
     drawStructureSprite(...args){calls.push(args);return true;}});
   vm.runInContext(extract('  function usesPaintedArt(', '  function drawHarborFrame(')+

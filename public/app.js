@@ -43,7 +43,7 @@
 
 
   // Local asset cache (PNGs/WAVs): versioned service worker with safe cache rollover.
-  const ASSET_CACHE_SW_BUILD = 'release-v1.0.61';
+  const ASSET_CACHE_SW_BUILD = 'release-v1.0.62';
   function registerAssetCacheServiceWorker() {
     try {
       if (!('serviceWorker' in navigator)) return;
@@ -18360,22 +18360,6 @@ function handleProductionGoldPrompt() {
       // rigging's proportions and the direction of the edge at every zoom.
       const side = Math.max(isShip ? 12 : 9, dist * (isShip ? .56 : .64)) * safeScale;
       const rotation = ang > Math.PI/2 ? ang-Math.PI : ang < -Math.PI/2 ? ang+Math.PI : ang;
-      // A short wake traces the specific route even on a vertical edge,
-      // while the sail remains upright like the other miniature pieces.
-      if (isShip) {
-        ctx.save();
-        ctx.translate(mx, my);
-        ctx.rotate(rotation);
-        ctx.lineWidth = Math.max(1.25, dist * .034);
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = '#a4f8f6';
-        ctx.setLineDash([dist * .09, dist * .04]);
-        ctx.beginPath();
-        ctx.moveTo(-dist*.305, 0);
-        ctx.lineTo(dist*.305, 0);
-        ctx.stroke();
-        ctx.restore();
-      }
       return drawStructureSprite(kind, colorIdx, mx, my, side, side, isShip ? 0 : rotation);
     }
     const len = Math.max(16, Math.round(dist * 0.5)) * safeScale;
