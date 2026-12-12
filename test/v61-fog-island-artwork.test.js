@@ -23,14 +23,14 @@ function prepare() {
     clearRect: () => drawCalls.push(['clear']),
     beginPath() {}, moveTo() {}, lineTo() {}, closePath() {},
     save() {}, restore() {}, clip() {}, stroke() {}, fill() {}, arc() {},
-    drawImage: (img) => drawCalls.push(['image', img.src]),
+    drawImage: (img, x, y, width) => drawCalls.push(['image', img.src, width]),
     fillText: (value) => drawCalls.push(['text', String(value)]),
   };
   const canvas = { width: 760, height: 450, isConnected: true, getContext: () => context };
   const runtime = vm.createContext({
     Image: FakeImage,
     TILE_IMG: { sea: '/Sea.png', field: '/Field.png', unexplored: '/Unexplored.png' },
-    NUM_TOKEN_IMG: { 5: '/5.png', 8: '/8.png' },
+    NUM_TOKEN_IMG: { 5: '/5.png', 8: '/8.png', fog: '/art/v1/Numbers/fog.webp' },
     resolveLegacyTextureUrl: value => value,
   });
   vm.runInContext(source, runtime);
@@ -66,4 +66,29 @@ test('standard mini-maps do not load challenge artwork', () => {
   assert.equal(ctx.pending.length, 0);
   assert.ok(ctx.drawCalls.some(item => item[0] === 'text' && item[1] === '?'));
   assert.equal(ctx.drawCalls.some(item => item[0] === 'text' && item[1] === '8'), false);
+});
+
+test('fog counters match number sizes and disappear when land or water is revealed', () => {
+  const ctx = prepare();
+  const tile = { x: 0, y: 0, type: 'field', number: 8, fog: true, revealed: false };
+  const tiles = [tile, { x: 1.732, y: 0, type: 'field', number: 5 }];
+  const paint = () => {
+    ctx.drawCalls.length = 0;
+    ctx.draw(tiles, {gameArtwork: true});
+    for (const img of ctx.pending.splice(0)) img.onload();
+    return ctx.drawCalls.slice(ctx.drawCalls.findLastIndex(call => call[0] === 'clear'));
+  };
+  const fog = '/art/v1/Numbers/fog.webp';
+  const hidden = paint();
+  assert.equal(hidden.filter(call => call[1] === fog).length, 1);
+  assert.equal(hidden.find(call => call[1] === fog)[2], hidden.find(call => call[1] === '/5.png')[2]);
+  assert.ok(!hidden.some(call => call[1] === '/8.png' || call[1] === '?'));
+  tile.revealed = true;
+  const land = paint();
+  assert.ok(land.some(call => call[1] === '/8.png'));
+  assert.ok(!land.some(call => call[1] === fog || call[1] === '?'));
+  Object.assign(tile, {type: 'sea', number: null});
+  const sea = paint();
+  assert.ok(sea.some(call => call[1] === '/Sea.png'));
+  assert.ok(!sea.some(call => [fog, '?', '/8.png'].includes(call[1])));
 });

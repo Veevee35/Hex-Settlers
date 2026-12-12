@@ -79,26 +79,7 @@
     ctx.restore();
     redraw();
   }
-  function shores(ctx, geom, project, scale) {
-    if (scale<10) return;
-    ctx.save();
-    ctx.lineCap='round';
-    ctx.beginPath();
-    for (const edge of geom.edges) {
-      const ids=geom.edgeAdjTiles?.[edge.id];
-      if (!ids?.length) continue;
-      const a=geom.tiles[ids[0]], b=geom.tiles[ids[1]];
-      if (!a || (a.fog&&!a.revealed) || (b?.fog&&!b.revealed) || (a.type==='sea')===(!b||b.type==='sea')) continue;
-      const first=project(geom.nodes[edge.a]),last=project(geom.nodes[edge.b]);
-      ctx.moveTo(first.x,first.y);
-      ctx.lineTo(last.x,last.y);
-    }
-    for (const [color,width] of [['#8cf5e54d',.080],['#ffe2a8',.033],['#fff6d6',.012]]) {
-      ctx.strokeStyle=color; ctx.lineWidth=Math.max(.6,width*scale);ctx.stroke();
-    }
-    ctx.restore();
-  }
-  window.hexTable={update, paint, shores, markShip, targets};
+  window.hexTable={update, paint, markShip, targets};
 
   // Keep keyboard navigation inside a live dialog and restore the opener.
   const modal=document.getElementById('modal');

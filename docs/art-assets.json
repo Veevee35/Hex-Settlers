@@ -111,6 +111,13 @@
     "rights": "Original project drawing. No external artwork.",
     "sha256": "f8b17a98b1492ca85c9ea4eb588c92debc3a207143aa8814207fd9a846460c37"
   },
+  "public/art/v1/Numbers/fog.webp": {
+    "source": "Project fog counter design",
+    "bytes": 17820,
+    "method": "Canvas drawing, ivory disk, metallic rim and question mark, lossless WebP",
+    "rights": "Original project drawing. No external artwork.",
+    "sha256": "49c7a76f20c4656a0e25528c8079fce8edc6488fcdabfb4adec49b620849cd1a"
+  },
   "public/art/v1/Ports/brick.webp": {
     "source": "Generated resource atlas, brick",
     "bytes": 26734,

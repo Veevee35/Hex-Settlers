@@ -34,6 +34,7 @@
   const textureBase = packId === 'simplified' ? '/texture-packs/simplified/' : '/art/v1/';
   const urls = [
     '/favicon.png',
+    '/art/v1/Numbers/fog.webp',
     ...imageRel.map(rel => textureBase + (packId === 'default' ? rel.replace(/\.png$/, '.webp') : rel).split('/').map(encodeURIComponent).join('/')),
     ...audioNames.map(name => `/assets/sfx/${name}.wav`),
   ];

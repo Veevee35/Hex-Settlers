@@ -1,14 +1,18 @@
 # Art and interface
 
-The harbor illustration links the menu to the playing surface. Light rims separate island coasts from the ocean. Terrain uses nine new paintings for desert, field, forest, gold, hills, mountains, pasture, sea and unexplored. Cream type, dark teal surfaces and brass outlines share a palette with the dice and map. The default art now includes transparent six-sided landscapes, ten team sheets, two neutral miniatures and ten numbered counters. See [origins and hashes](art-assets.json). Inherited icon and card artwork retain their original rights. New generated work has no independent exclusivity or legal-clearance review.
+The harbor illustration links the menu to the playing surface. The painted hex edges separate island coasts from the ocean. Terrain uses nine new paintings for desert, field, forest, gold, hills, mountains, pasture, sea and unexplored. Cream type, dark teal surfaces and brass outlines share a palette with the dice and map. The default art now includes transparent six-sided landscapes, ten team sheets, two neutral miniatures and ten numbered counters. See [origins and hashes](art-assets.json). Inherited icon and card artwork retain their original rights. New generated work has no independent exclusivity or legal-clearance review.
 
 Use the Harbor section of public/unified-theme.css for type, gaps, focus ring, resource colors, elevation, timing and states. Preserve scaling through --tool-ui-scale. Panels and toolbars can scroll independently. Keep owner names, piece counts, status text and focus cues visible alongside color. The guide can move or collapse. Tab cycles inside the primary modal, with focus returned on close. Reduced motion disables new effects. Keep the 13 existing audio cues and volume settings separate from rendering.
 
-The canvas derives shores from neighboring tile identities and avoids drawing hidden land through fog. New selection and turn feedback is driven by public snapshots. A 480 ms ripple is replaceable and independent of server confirmation. The existing renderer and its coordinate system remain compatible with hit testing, pinch zoom and saved layouts.
+The canvas masks hidden terrain and its number until discovery. New selection and turn feedback is driven by public snapshots. A 480 ms ripple is replaceable and independent of server confirmation. The existing renderer and its coordinate system remain compatible with hit testing, pinch zoom and saved layouts.
 
 ## Packs
 
 server/texture-packs.js defines the case-sensitive PNG allowlist for gold-resource.png, Dev Cards, Numbers, Ports, Resource Hexes and Tokens. Use cloudflare/large-assets/texture-pack-template.zip as the layout reference. Preserve transparency, filenames, relative paths and sprite placement. Neither user PNG files nor the Simplified pack require conversion. The default renderer resolves built-in artwork to public/art/v1, retaining legacy sources under public/texture pack. The Simplified directory under public/texture-packs is distinct. Update the manifest, precache and boot-preload references together when changing default files. Run the texture tests and check both built-ins and a synthetic custom pack. No format migration is required.
+
+## Fog counters and coastlines · 1.0.59
+
+The [local fog board](evidence/fog-counters.png) shows a question mark over each hidden tile. Numbers/fog.webp uses the same 240-pixel disk as the numbered counters. All packs share this marker. Flat previews and loading states use a canvas fallback. The board no longer adds a continuous shoreline outline over the painted hex edges.
 
 ## Resources and ports · 1.0.58
 

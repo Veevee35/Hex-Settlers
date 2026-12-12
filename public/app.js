@@ -43,7 +43,7 @@
 
 
   // Local asset cache (PNGs/WAVs): versioned service worker with safe cache rollover.
-  const ASSET_CACHE_SW_BUILD = 'release-v1.0.58';
+  const ASSET_CACHE_SW_BUILD = 'release-v1.0.59';
   function registerAssetCacheServiceWorker() {
     try {
       if (!('serviceWorker' in navigator)) return;
@@ -6735,6 +6735,7 @@ function syncPostgameToState() {
 
 
   const NUM_TOKEN_IMG = {
+    fog: '/art/v1/Numbers/fog.webp',
     2: 'texture%20pack/Numbers/2.png',
     3: 'texture%20pack/Numbers/3.png',
     4: 'texture%20pack/Numbers/4.png',
@@ -11458,6 +11459,28 @@ function refreshLobbyJoinLinkUi() {
     context.restore();
   }
 
+  function drawFogCounter(context, image, x, y, radius) {
+    if (image) {
+      context.drawImage(image, x - radius, y - radius, 2 * radius, 2 * radius);
+      return;
+    }
+    // Flat previews and pending or unavailable artwork use the same silhouette.
+    context.save();
+    context.beginPath();
+    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.fillStyle = '#fff0c6';
+    context.fill();
+    context.strokeStyle = '#754623';
+    context.lineWidth = Math.max(1, radius * .1);
+    context.stroke();
+    context.fillStyle = '#2e211c';
+    context.font = `bold ${radius * 1.35}px Georgia, serif`;
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillText('?', x, y + radius * .05);
+    context.restore();
+  }
+
   function drawRankedMiniMap(canvas, tiles, options = {}) {
     if (!canvas || !Array.isArray(tiles) || !tiles.length) return;
     const context = canvas.getContext('2d');
@@ -11517,9 +11540,10 @@ function refreshLobbyJoinLinkUi() {
           const url = resolveLegacyTextureUrl(TILE_IMG[kind]) || TILE_IMG[kind];
           tileArt.set(kind, miniMapArtwork(url, redraw, TILE_IMG[kind]));
         }
-        if (!hidden && Number.isInteger(tile.number) && NUM_TOKEN_IMG[tile.number] && !tokenArt.has(tile.number)) {
-          const src = NUM_TOKEN_IMG[tile.number];
-          tokenArt.set(tile.number, miniMapArtwork(resolveLegacyTextureUrl(src) || src, redraw, src));
+        const token = hidden ? 'fog' : tile.number;
+        if ((hidden || Number.isInteger(token)) && NUM_TOKEN_IMG[token] && !tokenArt.has(token)) {
+          const src = NUM_TOKEN_IMG[token];
+          tokenArt.set(token, miniMapArtwork(resolveLegacyTextureUrl(src) || src, redraw, src));
         }
       }
     }
@@ -11548,21 +11572,15 @@ function refreshLobbyJoinLinkUi() {
       } else {
         context.fillStyle = faceDown ? palette.unexplored : (palette[kind] || '#738497');
         context.fill();
-        // On slow connections the fog is still readable while its artwork loads.
-        // In particular, no more cross-hatching that resembles an empty tile.
-        if (faceDown) {
-          context.fillStyle = '#f2f1eb';
-          context.font = `bold ${Math.max(12, scale * .85)}px system-ui`;
-          context.textAlign = 'center';
-          context.textBaseline = 'middle';
-          context.fillText('?', cx, cy);
-        }
       }
       context.lineWidth = Math.max(.75, scale * (useArtwork ? .025 : .055));
       context.strokeStyle = useArtwork ? 'rgba(5,15,24,.4)' : 'rgba(5,15,24,.82)';
       context.stroke();
+      const tokenRadius = Math.min(11, Math.max(5.5, scale * .31));
+      if (faceDown) {
+        drawFogCounter(context, tokenArt.get('fog'), cx, cy, Math.min(tokenRadius, scale * .48));
+      }
       if (!faceDown && scale >= 14 && Number.isInteger(tile.number) && tile.number >= 2 && tile.number <= 12) {
-        const tokenRadius = Math.min(11, Math.max(5.5, scale * .31));
         const numberImage = useArtwork ? tokenArt.get(tile.number) : null;
         if (numberImage) {
           context.drawImage(numberImage, cx - tokenRadius, cy - tokenRadius, tokenRadius * 2, tokenRadius * 2);
@@ -17604,7 +17622,7 @@ function handleProductionGoldPrompt() {
       const maxDrawY = Math.max(...poly.map(p => p.y));
       if (maxDrawX < 0 || minDrawX > w || maxDrawY < 0 || minDrawY > h) continue;
 
-      const fogHidden = !!(t.fog && !t.revealed);
+      const fogHidden = (t.fog && !t.revealed) || t.type === 'unexplored' || t.type === 'fog';
       const imgKey = fogHidden ? 'unexplored' : t.type;
       const img = images[imgKey] || null;
       // Painted hexes have transparent corners and a bevel at their true
@@ -17693,14 +17711,16 @@ function handleProductionGoldPrompt() {
         }
       }
 
-      // Number token
-      if (t.number && !(t.fog && !t.revealed)) {
+      // A hidden tile gets exactly one counter, regardless of any cached number.
+      const diameter = Math.max(10, view.scale * .71);
+      if (fogHidden) {
+        drawFogCounter(ctx, images.num_fog, c.x, c.y, diameter / 2);
+      } else if (t.number) {
         const numImg = images[`num_${t.number}`] || null;
         // Keep the center number readable at any zoom: never smaller than 1/3 of the hex height.
         const hexH = 2 * view.scale;
         const sz = Math.round(hexH / 3);
         if (usesPaintedArt(numImg)) {
-          const diameter = Math.max(10, view.scale * .71);
           ctx.drawImage(numImg, c.x - diameter/2, c.y - diameter/2, diameter, diameter);
         } else if (numImg) {
           ctx.save();
@@ -17737,7 +17757,6 @@ function handleProductionGoldPrompt() {
       }
     }
 
-    if (activeTexturePackId() === DEFAULT_TEXTURE_PACK_ID) window.hexTable?.shores(ctx, state.geom, worldToScreen, view.scale);
     // Draw ports (harbors) on coastal edges (each port covers two adjacent settlement nodes).
     const ports = state.geom.ports || [];
     if (ports.length) {

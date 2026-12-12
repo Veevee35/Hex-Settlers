@@ -1,6 +1,6 @@
 /* Hex Settlers asset cache service worker (auto-generated) */
 const CACHE_PREFIX = 'hexsettlers-asset-cache-';
-const CACHE_NAME = CACHE_PREFIX + 'release-v1.0.58';
+const CACHE_NAME = CACHE_PREFIX + 'release-v1.0.59';
 const PRECACHE_URLS = [
   "/assets/sfx/dev_card.wav",
   "/assets/sfx/dice_roll.wav",
@@ -38,6 +38,7 @@ const PRECACHE_URLS = [
   "/art/v1/Numbers/6.webp",
   "/art/v1/Numbers/8.webp",
   "/art/v1/Numbers/9.webp",
+  "/art/v1/Numbers/fog.webp",
   "/art/v1/Ports/brick.webp",
   "/art/v1/Ports/generic.webp",
   "/art/v1/Ports/grain.webp",
