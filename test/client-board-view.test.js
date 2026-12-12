@@ -74,3 +74,42 @@ test('Seafarers keeps interior sea hexes visible and trims only outer navigation
   state.rules.mapMode = 'classic';
   assert.equal(hidden(1), false, 'classic mode does not trim sea');
 });
+
+test('automatic fit includes open-boundary ports on either side of an island', () => {
+  for (const sign of [-1, 1]) {
+    const port = {edgeId:0, landTileId:0};
+    const x = sign * Math.sqrt(3)/2;
+    const geom = {
+      tiles:[{cx:0,cy:0}], nodes:[{x,y:-.5},{x,y:.5}],
+      edges:[{a:0,b:1}], ports:[port],
+    };
+    const view={autoFit:true};
+    const sandbox = vm.createContext({state:{phase:'lobby',geom},view,shouldHideOuterSeaBorderTileClient:()=>false});
+    vm.runInContext(fitHelper, sandbox);
+    sandbox.fitBoardToViewport(360,640);
+    const {portPos} = sandbox.portMarkerPosition(port,.405);
+    const center = 180 + portPos.x * view.scale + view.ox;
+    assert.ok(sign * portPos.x > .866);
+    assert.ok(center - view.scale*.295 >= 15.99);
+    assert.ok(center + view.scale*.295 <= 344.01);
+  }
+});
+
+test('painted ships stay upright and wood beams follow the route without flattening custom sprites', () => {
+  const extract=(start,end)=>appJs.slice(appJs.indexOf(start),appJs.indexOf(end,appJs.indexOf(start)));
+  const calls=[];
+  const image={src:'/art/v1/Tokens/tokens_blue.webp'};
+  const ctx={save(){},restore(){},translate(){},rotate(){},setLineDash(){},beginPath(){},moveTo(){},lineTo(){},stroke(){}};
+  const sandbox=vm.createContext({view:{scale:60},STRUCT:{ready:true},ctx,pickStructImg:()=>image,
+    drawStructureSprite(...args){calls.push(args);return true;}});
+  vm.runInContext(extract('  function usesPaintedArt(', '  function drawBoard(')+
+    extract('  function drawEdgeStructureSprite(', '  function drawSettlement('),sandbox);
+  const draw=kind=>sandbox.drawEdgeStructureSprite(kind,1,10,10,10,70);
+  draw('ship');draw('road');
+  image.src='/texture-packs/simplified/Tokens/tokens_blue.png';
+  draw('ship');
+  assert.equal(calls[0][4],calls[0][5]);
+  assert.equal(calls[0][6],0);
+  assert.equal(calls[1][6],Math.PI/2);
+  assert.deepEqual(calls[2].slice(4),[30,10,Math.PI/2]);
+});

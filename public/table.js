@@ -93,7 +93,7 @@
       ctx.moveTo(first.x,first.y);
       ctx.lineTo(last.x,last.y);
     }
-    for (const [color,width] of [['#76e0ce70',.108],['#f4d798',.048],['#fff4ce',.017]]) {
+    for (const [color,width] of [['#8cf5e54d',.080],['#ffe2a8',.033],['#fff6d6',.012]]) {
       ctx.strokeStyle=color; ctx.lineWidth=Math.max(.6,width*scale);ctx.stroke();
     }
     ctx.restore();

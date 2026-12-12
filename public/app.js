@@ -43,7 +43,7 @@
 
 
   // Local asset cache (PNGs/WAVs): versioned service worker with safe cache rollover.
-  const ASSET_CACHE_SW_BUILD = 'release-v1.0.56';
+  const ASSET_CACHE_SW_BUILD = 'release-v1.0.57';
   function registerAssetCacheServiceWorker() {
     try {
       if (!('serviceWorker' in navigator)) return;
@@ -17404,10 +17404,21 @@ function handleProductionGoldPrompt() {
     if (!view.autoFit || !state?.geom?.tiles?.length || width <= 0 || height <= 0) return;
     const tiles = state.geom.tiles.filter(tile => !shouldHideOuterSeaBorderTileClient(tile));
     if (!tiles.length) return;
-    const minX = Math.min(...tiles.map(tile => tile.cx - Math.sqrt(3) / 2));
-    const maxX = Math.max(...tiles.map(tile => tile.cx + Math.sqrt(3) / 2));
-    const minY = Math.min(...tiles.map(tile => tile.cy - 1));
-    const maxY = Math.max(...tiles.map(tile => tile.cy + 1));
+    let minX = Math.min(...tiles.map(tile => tile.cx - Math.sqrt(3) / 2));
+    let maxX = Math.max(...tiles.map(tile => tile.cx + Math.sqrt(3) / 2));
+    let minY = Math.min(...tiles.map(tile => tile.cy - 1));
+    let maxY = Math.max(...tiles.map(tile => tile.cy + 1));
+    // A border port can extend past the land when outer sea is trimmed.
+    // Fit its full brass rim, including on irregular, off-center boards.
+    for (const port of state.geom.ports || []) {
+      const marker = portMarkerPosition(port, .405);
+      if (!marker) continue;
+      const {x, y} = marker.portPos;
+      minX = Math.min(minX, x - .30);
+      maxX = Math.max(maxX, x + .30);
+      minY = Math.min(minY, y - .30);
+      maxY = Math.max(maxY, y + .30);
+    }
     const inGame = state.phase !== 'lobby';
     const top = inGame ? Math.max(56, Math.min(140, height * 0.25)) : 16;
     const bottom = inGame ? Math.min(70, height * 0.15) : 16;
@@ -17416,6 +17427,53 @@ function handleProductionGoldPrompt() {
     view.scale = Math.min(availableWidth / (maxX - minX), availableHeight / (maxY - minY));
     view.ox = -(minX + maxX) / 2 * view.scale;
     view.oy = (top - bottom) / 2 - (minY + maxY) / 2 * view.scale;
+  }
+
+  function portMarkerPosition(p, portOffset) {
+    const e = state.geom.edges && state.geom.edges[p.edgeId];
+    if (!e) return null;
+    const na = state.geom.nodes && state.geom.nodes[e.a];
+    const nb = state.geom.nodes && state.geom.nodes[e.b];
+    if (!na || !nb) return null;
+
+    const mid = { x: (na.x + nb.x) / 2, y: (na.y + nb.y) / 2 };
+
+    // Place every marker on the true sea-facing normal of its shoreline.
+    // Irregular scenarios such as Scattered Tiles can put a port on an open
+    // board boundary, where there is a land tile but no explicit sea tile.
+    // Using absolute board coordinates as the old fallback made those ports
+    // drift sideways. The land-center -> edge-midpoint vector is the exact
+    // outward normal for those boundary edges and works on every board shape.
+    const tiles = state.geom.tiles || [];
+    const sea = p.seaTileId != null ? tiles[p.seaTileId] : null;
+    const land = p.landTileId != null ? tiles[p.landTileId] : null;
+    let dx = 0; let dy = 0;
+    if (sea && land) {
+      dx = sea.cx - land.cx;
+      dy = sea.cy - land.cy;
+    } else if (land) {
+      dx = mid.x - land.cx;
+      dy = mid.y - land.cy;
+    } else if (sea) {
+      dx = sea.cx - mid.x;
+      dy = sea.cy - mid.y;
+    } else {
+      // Defensive fallback for old/custom saved maps missing tile ids: pick
+      // the edge normal pointing away from the center of the rendered board.
+      const boardCenter = tiles.reduce((sum, tile) => ({ x: sum.x + Number(tile?.cx || 0), y: sum.y + Number(tile?.cy || 0) }), { x: 0, y: 0 });
+      const tileCount = Math.max(1, tiles.length);
+      boardCenter.x /= tileCount; boardCenter.y /= tileCount;
+      const edgeX = nb.x - na.x; const edgeY = nb.y - na.y;
+      const normalA = { x: -edgeY, y: edgeX };
+      const awayX = mid.x - boardCenter.x; const awayY = mid.y - boardCenter.y;
+      const sign = (normalA.x * awayX + normalA.y * awayY) >= 0 ? 1 : -1;
+      dx = normalA.x * sign; dy = normalA.y * sign;
+    }
+    const dlen = Math.hypot(dx, dy) || 1;
+    dx /= dlen; dy /= dlen;
+
+    const portPos = { x: mid.x + dx * portOffset, y: mid.y + dy * portOffset };
+    return {na, nb, mid, portPos};
   }
 
   function render() {
@@ -17436,6 +17494,10 @@ function handleProductionGoldPrompt() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       try { drawBoard(); } finally { boardRenderRect = null; }
     });
+  }
+
+  function usesPaintedArt(image) {
+    return !!image && (image.currentSrc || image.src || '').includes('/art/v1/');
   }
 
   function drawBoard() {
@@ -17487,40 +17549,47 @@ function handleProductionGoldPrompt() {
       const maxDrawY = Math.max(...poly.map(p => p.y));
       if (maxDrawX < 0 || minDrawX > w || maxDrawY < 0 || minDrawY > h) continue;
 
-      // Clip to hex then draw image
-      ctx.save();
-      ctx.beginPath();
-      poly.forEach((p, i) => {
-        if (i === 0) ctx.moveTo(p.x, p.y);
-        else ctx.lineTo(p.x, p.y);
-      });
-      ctx.closePath();
-      ctx.clip();
-
       const fogHidden = !!(t.fog && !t.revealed);
       const imgKey = fogHidden ? 'unexplored' : t.type;
       const img = images[imgKey] || null;
-      // world hex bbox for size=1: width sqrt(3), height 2. add slight padding
-      const imgW = Math.sqrt(3) * view.scale * 1.06;
-      const imgH = 2 * view.scale * 1.06;
-      if (img) {
-        ctx.drawImage(img, c.x - imgW / 2, c.y - imgH / 2, imgW, imgH);
+      // Painted hexes have transparent corners and a bevel at their true
+      // perimeter. The six node coordinates are also the hit-test boundary.
+      if (usesPaintedArt(img)) {
+        const width = maxDrawX - minDrawX, height = maxDrawY - minDrawY;
+        if (imgKey === 'sea' || imgKey === 'unexplored') {
+          // Six rotations share the same contour. Vary currents and fog by
+          // location so panning, reconnects and replays never shuffle them.
+          const turn = ((t.q || 0) * 5 + (t.r || 0) * 2) % 6;
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate(turn * Math.PI / 3);
+          ctx.drawImage(img, -width/2, -height/2, width, height);
+          ctx.restore();
+        } else {
+          ctx.drawImage(img, minDrawX, minDrawY, width, height);
+        }
       } else {
-        ctx.fillStyle = '#cccccc';
-        ctx.fillRect(c.x - imgW / 2, c.y - imgH / 2, imgW, imgH);
+        // Third-party PNGs may rely on the original overscan and crop.
+        ctx.save();
+        ctx.beginPath();
+        poly.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+        ctx.closePath();
+        if (img) {
+          ctx.save();
+          ctx.clip();
+          const imgW = Math.sqrt(3) * view.scale * 1.06;
+          const imgH = 2 * view.scale * 1.06;
+          ctx.drawImage(img, c.x - imgW / 2, c.y - imgH / 2, imgW, imgH);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = '#61777b';
+          ctx.fill();
+        }
+        ctx.strokeStyle = 'rgba(0,0,0,.25)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
       }
-      ctx.restore();
-
-      // Outline
-      ctx.save();
-      ctx.globalAlpha = 0.7;
-      ctx.strokeStyle = 'rgba(0,0,0,.35)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      poly.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
-      ctx.closePath();
-      ctx.stroke();
-      ctx.restore();
 
       if (activePlayerThiefMove) {
         const isSeaTile = t.type === 'sea';
@@ -17586,7 +17655,10 @@ function handleProductionGoldPrompt() {
         // Keep the center number readable at any zoom: never smaller than 1/3 of the hex height.
         const hexH = 2 * view.scale;
         const sz = Math.round(hexH / 3);
-        if (numImg) {
+        if (usesPaintedArt(numImg)) {
+          const diameter = Math.max(10, view.scale * .71);
+          ctx.drawImage(numImg, c.x - diameter/2, c.y - diameter/2, diameter, diameter);
+        } else if (numImg) {
           ctx.save();
           ctx.fillStyle = '#faeac3';
           ctx.strokeStyle = '#754623';
@@ -17619,88 +17691,6 @@ function handleProductionGoldPrompt() {
         ctx.restore();
         }
       }
-      // Robber marker
-      if (t.robber) {
-        const hexH = 2 * view.scale;
-        const tokenSz = Math.round(hexH / 3);
-    // Pirate should be ~1/3 the tile height.
-    const iconSz = Math.round(hexH / 3);
-        const rImg = images['thief_robber'] || null;
-
-        // Place robber next to the number token (top-right of the token).
-        const ox = (t.number ? tokenSz * 0.72 : iconSz * 0.65);
-        const oy = (t.number ? tokenSz * 0.72 : iconSz * 0.65);
-        const rx = c.x + ox;
-        const ry = c.y - oy;
-
-        if (activePlayerThiefMove && (thiefHighlightPhase === 'pirate-or-robber' || thiefHighlightPhase === 'robber-move')) {
-          ctx.save();
-          ctx.globalAlpha = 0.45 + 0.25 * thiefPulse;
-          ctx.strokeStyle = 'rgba(255,223,128,.98)';
-          ctx.lineWidth = Math.max(3, Math.round(iconSz * 0.12));
-          ctx.beginPath();
-          ctx.arc(rx, ry, Math.max(iconSz * 0.62, 14), 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        ctx.save();
-        ctx.globalAlpha = 0.98;
-        if (rImg) {
-          ctx.drawImage(rImg, rx - iconSz / 2, ry - iconSz / 2, iconSz, iconSz);
-        } else {
-          // Fallback
-          ctx.fillStyle = 'rgba(0,0,0,.65)';
-          ctx.beginPath();
-          ctx.arc(rx, ry, Math.max(10, Math.round(iconSz * 0.38)), 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,.9)';
-          ctx.font = '700 11px ui-monospace, monospace';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('R', rx, ry);
-        }
-        ctx.restore();
-      }
-
-      // Pirate marker
-      if (t.pirate) {
-        const hexH = 2 * view.scale;
-        const iconSz = Math.round((hexH / 4) * 1.16);
-        const pImg = images['thief_pirate'] || null;
-        const px = c.x;
-        const py = c.y;
-
-        if (activePlayerThiefMove && (thiefHighlightPhase === 'pirate-or-robber' || thiefHighlightPhase === 'pirate-move')) {
-          ctx.save();
-          ctx.globalAlpha = 0.45 + 0.25 * thiefPulse;
-          ctx.strokeStyle = 'rgba(120,220,255,.98)';
-          ctx.lineWidth = Math.max(3, Math.round(iconSz * 0.12));
-          ctx.beginPath();
-          ctx.arc(px, py, Math.max(iconSz * 0.70, 16), 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        ctx.save();
-        ctx.globalAlpha = 0.98;
-        if (pImg) {
-          ctx.drawImage(pImg, px - iconSz / 2, py - iconSz / 2, iconSz, iconSz);
-        } else {
-          // Fallback
-          ctx.fillStyle = 'rgba(0,0,0,.65)';
-          ctx.beginPath();
-          ctx.arc(px, py, Math.max(10, Math.round(iconSz * 0.38)), 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,.9)';
-          ctx.font = '700 11px ui-monospace, monospace';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('P', px, py);
-        }
-        ctx.restore();
-      }
-
     }
 
     if (activeTexturePackId() === DEFAULT_TEXTURE_PACK_ID) window.hexTable?.shores(ctx, state.geom, worldToScreen, view.scale);
@@ -17708,49 +17698,9 @@ function handleProductionGoldPrompt() {
     const ports = state.geom.ports || [];
     if (ports.length) {
       for (const p of ports) {
-        const e = state.geom.edges && state.geom.edges[p.edgeId];
-        if (!e) continue;
-        const na = state.geom.nodes && state.geom.nodes[e.a];
-        const nb = state.geom.nodes && state.geom.nodes[e.b];
-        if (!na || !nb) continue;
-
-        const mid = { x: (na.x + nb.x) / 2, y: (na.y + nb.y) / 2 };
-
-        // Place every marker on the true sea-facing normal of its shoreline.
-        // Irregular scenarios such as Scattered Tiles can put a port on an open
-        // board boundary, where there is a land tile but no explicit sea tile.
-        // Using absolute board coordinates as the old fallback made those ports
-        // drift sideways. The land-center -> edge-midpoint vector is the exact
-        // outward normal for those boundary edges and works on every board shape.
-        const tiles = state.geom.tiles || [];
-        const sea = p.seaTileId != null ? tiles[p.seaTileId] : null;
-        const land = p.landTileId != null ? tiles[p.landTileId] : null;
-        let dx = 0; let dy = 0;
-        if (sea && land) {
-          dx = sea.cx - land.cx;
-          dy = sea.cy - land.cy;
-        } else if (land) {
-          dx = mid.x - land.cx;
-          dy = mid.y - land.cy;
-        } else if (sea) {
-          dx = sea.cx - mid.x;
-          dy = sea.cy - mid.y;
-        } else {
-          // Defensive fallback for old/custom saved maps missing tile ids: pick
-          // the edge normal pointing away from the center of the rendered board.
-          const boardCenter = tiles.reduce((sum, tile) => ({ x: sum.x + Number(tile?.cx || 0), y: sum.y + Number(tile?.cy || 0) }), { x: 0, y: 0 });
-          const tileCount = Math.max(1, tiles.length);
-          boardCenter.x /= tileCount; boardCenter.y /= tileCount;
-          const edgeX = nb.x - na.x; const edgeY = nb.y - na.y;
-          const normalA = { x: -edgeY, y: edgeX };
-          const awayX = mid.x - boardCenter.x; const awayY = mid.y - boardCenter.y;
-          const sign = (normalA.x * awayX + normalA.y * awayY) >= 0 ? 1 : -1;
-          dx = normalA.x * sign; dy = normalA.y * sign;
-        }
-        const dlen = Math.hypot(dx, dy) || 1;
-        dx /= dlen; dy /= dlen;
-
-        const portPos = { x: mid.x + dx * 0.30, y: mid.y + dy * 0.30 };
+        const marker = portMarkerPosition(p, activeTexturePackId() === DEFAULT_TEXTURE_PACK_ID ? .405 : .30);
+        if (!marker) continue;
+        const {na, nb, mid, portPos} = marker;
         const ms = worldToScreen(mid);
         const ps = worldToScreen(portPos);
 
@@ -17782,11 +17732,12 @@ function handleProductionGoldPrompt() {
 
         ctx.save();
         ctx.globalAlpha = 0.95;
-        ctx.fillStyle = 'rgba(0,0,0,.55)';
-        ctx.strokeStyle = 'rgba(255,255,255,.65)';
-        ctx.lineWidth = 1;
+        const paintedPort = usesPaintedArt(portImg);
+        ctx.fillStyle = paintedPort ? '#102c35' : 'rgba(0,0,0,.55)';
+        ctx.strokeStyle = paintedPort ? '#ffda89' : 'rgba(255,255,255,.65)';
+        ctx.lineWidth = paintedPort ? Math.max(1, view.scale * .031) : 1;
         const hexH2 = 2 * view.scale;
-        const pr = Math.max(10, Math.round((hexH2 / 4) * 0.52));
+        const pr = paintedPort ? Math.max(6, view.scale * .275) : Math.max(10, Math.round((hexH2 / 4) * 0.52));
         ctx.beginPath();
         ctx.arc(ps.x, ps.y, pr, 0, Math.PI * 2);
         ctx.fill();
@@ -17794,7 +17745,7 @@ function handleProductionGoldPrompt() {
 
         if (portImg) {
           const hexH = 2 * view.scale;
-          const sz = Math.round(hexH / 4);
+          const sz = paintedPort ? pr * 1.8 : Math.round(hexH / 4);
           ctx.globalAlpha = 1;
           drawVisibleImageCentered(ctx, portImg, ps.x, ps.y, sz * 0.94);
         } else {
@@ -18006,7 +17957,7 @@ function handleProductionGoldPrompt() {
       ctx.globalAlpha = 0.28;
       ctx.fillStyle = 'rgba(0,0,0,.55)';
       ctx.beginPath();
-      ctx.arc(s.x, s.y, 4, 0, Math.PI * 2);
+      ctx.arc(s.x, s.y, Math.min(4,view.scale*.045), 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
@@ -18056,8 +18007,9 @@ function handleProductionGoldPrompt() {
         const tokenSz = Math.round(hexH / 3);
         const iconSz = Math.round(hexH / 3);
         const rImg = images['thief_robber'] || null;
-        const ox = (t.number ? tokenSz * 0.72 : iconSz * 0.65);
-        const oy = (t.number ? tokenSz * 0.72 : iconSz * 0.65);
+        // Halfway between the two upper corners, clear of vertex pieces.
+        const ox = t.number ? tokenSz * .49 : 0;
+        const oy = t.number ? tokenSz * .83 : 0;
         const rx = c.x + ox;
         const ry = c.y - oy;
 
@@ -18247,9 +18199,7 @@ function handleProductionGoldPrompt() {
     const i = (colorIdx == null ? 0 : (colorIdx | 0));
     const cand = STRUCT.imgs[i];
     if (cand && cand.complete && (cand.naturalWidth || cand.width)) return cand;
-    for (const im of STRUCT.imgs) {
-      if (im && im.complete && (im.naturalWidth || im.width)) return im;
-    }
+    // Use the player's color fallback while their own sheet loads.
     return null;
   }
 
@@ -18265,8 +18215,8 @@ function handleProductionGoldPrompt() {
 
     ctx.save();
     ctx.shadowColor='rgba(3,20,25,.72)';
-    ctx.shadowOffsetY=2;
-    ctx.shadowBlur=2;
+    ctx.shadowOffsetY=Math.max(1, Math.min(3, w*.05));
+    ctx.shadowBlur=Math.min(4, w*.09);
     if (rotRad) {
       ctx.translate(x, y);
       ctx.rotate(rotRad);
@@ -18275,11 +18225,7 @@ function handleProductionGoldPrompt() {
       ctx.drawImage(img, sx, sy, t, t, x - w / 2, y - h / 2, w, h);
     }
     ctx.restore();
-    if (colorblindMode) {
-      const base = Math.min(w, Math.max(h * 2.5, h + 8));
-      const s = Math.max(10, Math.round(base * 0.5));
-      drawColorblindMark(colorIdx, x, y, s, rotRad || 0);
-    }
+    // Draw accessibility marks once, over the complete board.
     return true;
   }
 
@@ -18297,6 +18243,29 @@ function handleProductionGoldPrompt() {
     const hexH = 2 * view.scale;
     const isShip = kind === 'ship';
     const safeScale = Math.max(1, Number(scale || 1));
+    if (usesPaintedArt(pickStructImg(colorIdx))) {
+      // Transparent padding already sets the road thickness. Preserve the
+      // rigging's proportions and the direction of the edge at every zoom.
+      const side = Math.max(isShip ? 12 : 9, dist * (isShip ? .56 : .64)) * safeScale;
+      const rotation = ang > Math.PI/2 ? ang-Math.PI : ang < -Math.PI/2 ? ang+Math.PI : ang;
+      // A short wake traces the specific route even on a vertical edge,
+      // while the sail remains upright like the other miniature pieces.
+      if (isShip) {
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.rotate(rotation);
+        ctx.lineWidth = Math.max(1.25, dist * .034);
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#a4f8f6';
+        ctx.setLineDash([dist * .09, dist * .04]);
+        ctx.beginPath();
+        ctx.moveTo(-dist*.305, 0);
+        ctx.lineTo(dist*.305, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+      return drawStructureSprite(kind, colorIdx, mx, my, side, side, isShip ? 0 : rotation);
+    }
     const len = Math.max(16, Math.round(dist * 0.5)) * safeScale;
     const thick = Math.max(10, Math.round(hexH * (isShip ? 0.08 : 0.07))) * safeScale;
 
@@ -18307,7 +18276,8 @@ function handleProductionGoldPrompt() {
     const colIdx = playerColorIndex(color);
     const hexH = 2 * view.scale;
     const safeScale = Math.max(1, Number(scale || 1));
-    const sz = Math.max(22, Math.round(hexH / 3)) * safeScale; // newly placed pieces briefly render 50% larger
+    const sz = (usesPaintedArt(pickStructImg(colIdx))
+      ? Math.max(12, view.scale * .54) : Math.max(22, Math.round(hexH / 3))) * safeScale;
     if (drawStructureSprite('settlement', colIdx, x, y, sz, sz, 0)) return;
 
     // Fallback simple shape
@@ -18332,7 +18302,8 @@ function handleProductionGoldPrompt() {
     const colIdx = playerColorIndex(color);
     const hexH = 2 * view.scale;
     const safeScale = Math.max(1, Number(scale || 1));
-    const sz = Math.max(22, Math.round(hexH / 3)) * safeScale; // newly placed pieces briefly render 50% larger
+    const sz = (usesPaintedArt(pickStructImg(colIdx))
+      ? Math.max(14, view.scale * .67) : Math.max(22, Math.round(hexH / 3))) * safeScale;
     if (drawStructureSprite('city', colIdx, x, y, sz, sz, 0)) return;
 
     // Fallback simple shape

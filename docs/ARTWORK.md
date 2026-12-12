@@ -1,6 +1,6 @@
 # Art and interface
 
-The harbor illustration links the menu to the playing surface. Light rims separate island coasts from the ocean. Terrain uses nine new paintings for desert, field, forest, gold, hills, mountains, pasture, sea and unexplored. Cream type, dark teal surfaces and brass outlines share a palette with the dice and map. The default set also delivers WebP encodings of 34 supplied images. See [origins and hashes](art-assets.json). These are format conversions of existing art. Preserve the inherited rights. New generated work has no independent exclusivity or legal-clearance review.
+The harbor illustration links the menu to the playing surface. Light rims separate island coasts from the ocean. Terrain uses nine new paintings for desert, field, forest, gold, hills, mountains, pasture, sea and unexplored. Cream type, dark teal surfaces and brass outlines share a palette with the dice and map. The default art now includes transparent six-sided landscapes, ten team sheets, two neutral miniatures and ten numbered counters. See [origins and hashes](art-assets.json). Inherited icon and card artwork retain their original rights. New generated work has no independent exclusivity or legal-clearance review.
 
 Use the Harbor section of public/unified-theme.css for type, gaps, focus ring, resource colors, elevation, timing and states. Preserve scaling through --tool-ui-scale. Panels and toolbars can scroll independently. Keep owner names, piece counts, status text and focus cues visible alongside color. The guide can move or collapse. Tab cycles inside the primary modal, with focus returned on close. Reduced motion disables new effects. Keep the 13 existing audio cues and volume settings separate from rendering.
 
@@ -10,7 +10,15 @@ The canvas derives shores from neighboring tile identities and avoids drawing hi
 
 server/texture-packs.js defines the case-sensitive PNG allowlist for gold-resource.png, Dev Cards, Numbers, Ports, Resource Hexes and Tokens. Use cloudflare/large-assets/texture-pack-template.zip as the layout reference. Preserve transparency, filenames, relative paths and sprite placement. Neither user PNG files nor the Simplified pack require conversion. The default renderer resolves built-in artwork to public/art/v1, retaining legacy sources under public/texture pack. The Simplified directory under public/texture-packs is distinct. Update the manifest, precache and boot-preload references together when changing default files. Run the texture tests and check both built-ins and a synthetic custom pack. No format migration is required.
 
-## Actual captures
+## Painted board · 1.0.57
+
+Default terrain faces measure 336 × 388 pixels with points at the top and bottom. The transparent corners are part of each WebP. Align their bevel to the six node bounds. Only legacy and uploaded rectangular textures use the old overscan crop. Rotations of sea and fog use multiples of 60 degrees derived from the tile position.
+
+Each 640 × 640 team sheet has four 320-pixel cells. Read settlement, city, road and ship in row order. Keep the empty space around the road. It sets the beam thickness. The sail stays upright while a short wake traces the route. Use a new cache version after any image change so an old PWA cache cannot keep serving previous art.
+
+The [full board](evidence/painted-shores.png), [detail](evidence/painted-detail.png), [islands](evidence/painted-islands.png) and [fog](evidence/painted-fog.png) are local renderer captures with placement fixtures reconstructed from benchmark actions. The [laptop](evidence/painted-table-1366.jpg), [portrait](evidence/painted-table-390.jpg) and [landscape](evidence/painted-table-844.jpg) screenshots show a live tutorial.
+
+## Earlier captures · 1.0.56
 
 |Surface|Before|After|
 |---|---|---|

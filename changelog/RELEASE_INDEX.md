@@ -1,6 +1,6 @@
 # Release evidence, in repository order by date
 
-V14–V68.4 and V1.0.x coexist. The former are feature notes and test labels. The latter reflect numbered releases. V68.4 is present on 2026-11-11 at 6b01c01. Main still identifies as 1.0.55 at 5bb7267. Each deployed revision also has a separate counter in R2. No one-to-one conversion is established. The [1.0.56 candidate](releases/1.0.56.md) advances the checked-in counter.
+V14–V68.4 and V1.0.x coexist. The former are feature notes and test labels. The latter reflect numbered releases. V68.4 is present on 2026-11-11 at 6b01c01. Main still identifies as 1.0.55 at 5bb7267. Each deployed revision also has a separate counter in R2. No one-to-one conversion is established. The [1.0.56 candidate](releases/1.0.56.md) advances the checked-in counter. [1.0.57](releases/1.0.57.md) updates the board artwork and renderer.
 
 Dates below are earliest recovered commit dates for these exact documents, not verified publication dates. A row may cover more than one release or revision. Categories, migration needs and open issues absent from a document are unknown. See [all commit subjects](historical/commits.md) for changes without separate notes. Identical files share one stored copy.
 
