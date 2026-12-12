@@ -2,7 +2,6 @@
 # Removing it causes Docker COPY to fail. Do not include the separate Wrangler
 # toolchain (cloudflare/node_modules) or local user data in the image context.
 cloudflare/node_modules
-cloudflare/large-assets
 node_modules/.cache
 .git
 *.zip

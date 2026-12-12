@@ -7,7 +7,7 @@ const { createHash } = require('node:crypto');
 const sharp = require('sharp');
 const { TEXTURE_PACK_ASSET_REL } = require('../server/texture-packs');
 const art = path.resolve(__dirname, '../public/art/v1');
-const pack = path.resolve(__dirname, '../public/texture-packs/simplified');
+const publicRoot = path.resolve(__dirname, '../public');
 
 const terrain = {
   Desert:     ['#d4ad7e'],
@@ -40,21 +40,25 @@ async function hexFace(name) {
 async function build() {
   const manifestPath = path.resolve(__dirname, '../docs/art-assets.json');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  for (const rel of TEXTURE_PACK_ASSET_REL) {
-    if (rel.startsWith('Dev Cards/')) continue;
-    const tile = rel.startsWith('Resource Hexes/') ? path.basename(rel, '.png') : null;
-    const source = tile ? terrain[tile][1] : rel.replace(/\.png$/, '.webp');
-    const image = tile ? await hexFace(tile) : sharp(path.join(art, source));
-    const bytes = await image.png({ compressionLevel: 9 }).toBuffer();
-    fs.writeFileSync(path.join(pack, rel), bytes);
-    const origin = source && 'public/art/v1/' + source;
-    manifest['public/texture-packs/simplified/' + rel] = {
-      source: origin || 'Project terrain palette',
-      bytes: bytes.length,
-      method: tile ? 'Flat hex ' + terrain[tile][0] + (source ? ' with resource icon' : '') : 'PNG export of project artwork',
-      rights: origin ? manifest[origin].rights : 'Original project drawing. No external artwork.',
-      sha256: createHash('sha256').update(bytes).digest('hex'),
-    };
+  // Keep the Default PNG fallback and download tree in sync with its WebPs.
+  // The development cards already use their original PNG sources.
+  for (const folder of ['texture pack', 'texture-packs/simplified']) {
+    for (const rel of TEXTURE_PACK_ASSET_REL) {
+      if (rel.startsWith('Dev Cards/')) continue;
+      const tile = folder === 'texture-packs/simplified' && rel.startsWith('Resource Hexes/') ? path.basename(rel, '.png') : null;
+      const source = tile ? terrain[tile][1] : rel.replace(/\.png$/, '.webp');
+      const image = tile ? await hexFace(tile) : sharp(path.join(art, source));
+      const bytes = await image.png({ compressionLevel: 9 }).toBuffer();
+      fs.writeFileSync(path.join(publicRoot, folder, rel), bytes);
+      const origin = source && 'public/art/v1/' + source;
+      manifest['public/' + folder + '/' + rel] = {
+        source: origin || 'Project terrain palette',
+        bytes: bytes.length,
+        method: tile ? 'Flat hex ' + terrain[tile][0] + (source ? ' with resource icon' : '') : 'PNG export of project artwork',
+        rights: origin ? manifest[origin].rights : 'Original project drawing. No external artwork.',
+        sha256: createHash('sha256').update(bytes).digest('hex'),
+      };
+    }
   }
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 }

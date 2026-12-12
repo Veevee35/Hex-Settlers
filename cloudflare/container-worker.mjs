@@ -202,13 +202,6 @@ export default {
       if (request.method === 'GET') return hardened(Response.json({ ok: true, service: 'worker' }, { headers }), request);
       return hardened(new Response(null, { status: 405, headers }), request);
     }
-    // Worker static assets have a 25 MiB per-file cap. The downloadable 27 MiB
-    // texture-pack template lives in R2 and is the only public object served there.
-    if (!adminHost && url.pathname === '/texture-pack-template.zip') {
-      const obj = await env.STATE.get('assets/texture-pack-template.zip');
-      return obj ? new Response(obj.body, { headers: { 'Content-Type': 'application/zip', 'Content-Disposition': 'attachment; filename=texture-pack-template.zip', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } })
-        : new Response('Template has not been uploaded to R2.', { status: 404 });
-    }
     if (isDynamicRequest(url.pathname)) {
       if (!permittedActivityOrigin(request)) return Response.json({ error: 'Origin not allowed' }, { status: 403 });
       if (!env.GAME_GATE_SECRET || !env.HEX_ADMIN_PASSWORD) {

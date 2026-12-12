@@ -18,7 +18,7 @@ npm run dry:production
 
 The dry runs skip container rollout. They verify Worker bundling and binding declarations only. Legacy scheduling raises a warning. See [architecture](CLOUDFLARE_ARCHITECTURE.md). The default `npx wrangler deploy --config wrangler.jsonc` points at staging. Use the pinned CLI and explicit files below. Never run both staging commands for the same release.
 
-Verify GAME_GATE_SECRET, HEX_ADMIN_PASSWORD, TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY, OAUTH_STATE_SECRET, provider client IDs and secrets, Discord, and the configured email transport against the existing vault and container-worker.mjs. Do not print secret values. Preserve OAuth redirect URIs and the sender no-reply@hexsettlers.org. Retain the template asset at `assets/texture-pack-template.zip` in each R2 bucket. Verify [the snapshot](MIGRATION_GUIDE.md) before promotion.
+Verify GAME_GATE_SECRET, HEX_ADMIN_PASSWORD, TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY, OAUTH_STATE_SECRET, provider client IDs and secrets, Discord, and the configured email transport against the existing vault and container-worker.mjs. Do not print secret values. Preserve OAuth redirect URIs and the sender no-reply@hexsettlers.org. The client builds texture ZIPs from the selected pack. No template upload is needed. Verify [the snapshot](MIGRATION_GUIDE.md) before promotion.
 
 ## Staging
 

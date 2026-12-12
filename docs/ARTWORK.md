@@ -8,7 +8,13 @@ The canvas masks hidden terrain and its number until discovery. New selection an
 
 ## Packs
 
-server/texture-packs.js defines the case-sensitive PNG allowlist for gold-resource.png, Dev Cards, Numbers, Ports, Resource Hexes and Tokens. Use cloudflare/large-assets/texture-pack-template.zip as the layout reference. Preserve transparency, filenames, relative paths and sprite placement. Neither user PNG files nor the Simplified pack require conversion. The default renderer resolves built-in artwork to public/art/v1, retaining legacy sources under public/texture pack. The Simplified directory under public/texture-packs is distinct. Update the manifest, precache and boot-preload references together when changing default files. Run the texture tests and check both built-ins and a synthetic custom pack. No format migration is required.
+server/texture-packs.js defines the case-sensitive PNG allowlist for gold-resource.png, Dev Cards, Numbers, Ports, Resource Hexes and Tokens. Use **Download Pack** in the lobby to get the selected pack as an editable ZIP. Preserve transparency, filenames, relative paths and sprite placement. Neither user PNG files nor the Simplified pack require conversion. The default renderer resolves built-in artwork to public/art/v1, with matching PNGs under public/texture pack for downloads and fallbacks. The Simplified directory under public/texture-packs is distinct. Update the manifest, precache and boot-preload references together when changing default files. Run the texture tests and check both built-ins and a synthetic custom pack. No format migration is required.
+
+## Selected pack downloads · 1.1.5
+
+The browser creates a ZIP with the texture pack folder and the same relative PNG names accepted by Upload Pack. Both built-ins include 43 files. A partial custom pack exports just its saved PNGs so the other slots keep inheriting defaults. The download stops if a file recorded as saved is missing or invalid. Browser cache cleanup preserves custom packs.
+
+After changing built-in artwork, run `node scripts/build-simplified.cjs` with Sharp installed. This refreshes both PNG directories and their manifest entries. The five development cards in each directory keep their original PNGs. The harbor backdrop and fog question mark are shared interface artwork outside the pack format.
 
 ## Simplified pack · 1.1.4
 

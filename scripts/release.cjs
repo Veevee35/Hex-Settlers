@@ -22,11 +22,11 @@ let bytes=0;
 for(const f of files){
   if(!(root.test(f)||fixed.test(f)) || /[\x00-\x1f\\:*?]|(?:^|\/)(?:\.{1,2}|\.git|\.wrangler|node_modules|output|dist|data|backups|__pycache__)(?:\/|$)/i.test(f) ||
      /(?:^|\/)(?:\.env(?!\.example$)|\.dev\.vars|users\.json|active_rooms\.json|game_history\.json)|\.(?:node|pem|pfx|key|tap|log|sqlite|db|bak|exe|obj|tmp|pyc)$/i.test(f) ||
-     (/\.zip$/i.test(f)&&f!=='cloudflare/large-assets/texture-pack-template.zip')||
+     /\.zip$/i.test(f)||
      fs.realpathSync(f)!==path.resolve(f)||!fs.lstatSync(f).isFile()) throw Error('Review release input '+f);
   bytes+=fs.statSync(f).size;
 }
-for(const f of ['server.js','public/index.html','server/scenarios.js','public/table.js','public/postgame.js','docs/FINAL_REPORT.md','cloudflare/container-data/.keep','cloudflare/large-assets/texture-pack-template.zip','changelog/releases/'+version+'.md'])if(!files.includes(f))throw Error('Missing '+f);
+for(const f of ['server.js','public/index.html','server/scenarios.js','public/table.js','public/postgame.js','docs/FINAL_REPORT.md','cloudflare/container-data/.keep','changelog/releases/'+version+'.md'])if(!files.includes(f))throw Error('Missing '+f);
 fs.mkdirSync('releases',{recursive:true});
 const archive=path.resolve('releases',name);
 const tmp=archive+'.'+process.pid+'.zip';

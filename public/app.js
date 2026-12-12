@@ -43,7 +43,7 @@
 
 
   // Local asset cache (PNGs/WAVs): versioned service worker with safe cache rollover.
-  const ASSET_CACHE_SW_BUILD = 'release-v1.1.4';
+  const ASSET_CACHE_SW_BUILD = 'release-v1.1.5';
   function registerAssetCacheServiceWorker() {
     try {
       if (!('serviceWorker' in navigator)) return;
@@ -437,7 +437,6 @@
   const SIMPLIFIED_TEXTURE_PACK_ID = 'simplified';
   const TEXTURE_PACK_META_KEY = 'hexsettlers_texture_pack_meta_v1';
   const TEXTURE_PACK_BROWSER_CACHE = 'hexsettlers-asset-cache-texturepack-v1';
-  const TEXTURE_PACK_TEMPLATE_URL = '/texture-pack-template.zip';
   const DEFAULT_TEXTURE_ASSET_REL = ["gold-resource.png", "Dev Cards/Invention.png", "Dev Cards/Knight.png", "Dev Cards/Monopoly.png", "Dev Cards/RoadBuilding.png", "Dev Cards/VictoryPoint.png", "Numbers/10.png", "Numbers/11.png", "Numbers/12.png", "Numbers/2.png", "Numbers/3.png", "Numbers/4.png", "Numbers/5.png", "Numbers/6.png", "Numbers/8.png", "Numbers/9.png", "Ports/brick.png", "Ports/generic.png", "Ports/grain.png", "Ports/lumber.png", "Ports/ore.png", "Ports/wool.png", "Resource Hexes/Desert.png", "Resource Hexes/Field.png", "Resource Hexes/Forest.png", "Resource Hexes/GoldFields.png", "Resource Hexes/Hills.png", "Resource Hexes/Mountains.png", "Resource Hexes/Pasture.png", "Resource Hexes/Seas.png", "Resource Hexes/Unexplored.png", "Robber Pirate/thief_pirate.png", "Robber Pirate/thief_robber.png", "Tokens/tokens_black.png", "Tokens/tokens_blue.png", "Tokens/tokens_green.png", "Tokens/tokens_orange.png", "Tokens/tokens_pink.png", "Tokens/tokens_purple.png", "Tokens/tokens_red.png", "Tokens/tokens_teal.png", "Tokens/tokens_white.png", "Tokens/tokens_yellow.png"];
   const DEFAULT_TEXTURE_ASSET_SET = new Set(DEFAULT_TEXTURE_ASSET_REL);
   const DEFAULT_TEXTURE_PACK_LABEL = 'Default';
@@ -987,6 +986,88 @@
     return activeTexturePackMeta();
   }
 
+  // PNGs are already compressed. Store them directly so Upload Pack can read
+  // the archive even in browsers without a deflate implementation.
+  const zipCrcTable = Uint32Array.from({ length: 256 }, (_, value) => {
+    for (let i = 0; i < 8; i++) value = (value >>> 1) ^ ((value & 1) ? 0xedb88320 : 0);
+    return value;
+  });
+
+  function texturePackZip(entries) {
+    const files = [], directory = [];
+    const encoder = new TextEncoder();
+    let offset = 0, directorySize = 0;
+    for (const { rel, bytes } of entries) {
+      const name = encoder.encode('texture pack/' + rel);
+      let crc = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ zipCrcTable[(crc ^ bytes[i]) & 255];
+      const local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true);
+      local.setUint16(4, 20, true);
+      local.setUint16(12, 0x21, true); // 1980-01-01, the first valid ZIP date
+      local.setUint32(14, ~crc, true);
+      local.setUint32(18, bytes.length, true);
+      local.setUint32(22, bytes.length, true);
+      local.setUint16(26, name.length, true);
+      files.push(local, name, bytes);
+
+      const central = new DataView(new ArrayBuffer(46));
+      central.setUint32(0, 0x02014b50, true);
+      central.setUint16(4, 20, true);
+      // Version, flags, method, date, CRC, sizes and name lengths are shared.
+      new Uint8Array(central.buffer, 6, 26).set(new Uint8Array(local.buffer, 4));
+      central.setUint32(42, offset, true);
+      directory.push(central, name);
+      directorySize += central.byteLength + name.length;
+      offset += local.byteLength + name.length + bytes.length;
+    }
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, entries.length, true);
+    end.setUint16(10, entries.length, true);
+    end.setUint32(12, directorySize, true);
+    end.setUint32(16, offset, true);
+    return new Blob([...files, ...directory, end], { type: 'application/zip' });
+  }
+
+  async function exportTexturePack(pack) {
+    // Snapshot the selection before starting any requests. A partial custom
+    // pack should retain its missing slots and continue inheriting defaults.
+    const rels = DEFAULT_TEXTURE_ASSET_REL.filter(rel => pack.builtin || pack.assets.includes(rel));
+    if (!rels.length) throw new Error('No texture files are saved for this pack.');
+    const cache = pack.builtin ? null : await openTexturePackBrowserCache();
+    const entries = [];
+    let total = 0;
+    async function readEntry(rel) {
+      let response;
+      if (pack.builtin) {
+        // Default renders WebPs, but the pack format uses their PNG exports.
+        const path = pack.id === DEFAULT_TEXTURE_PACK_ID
+          ? '/texture%20pack/' + rel.split('/').map(encodeURIComponent).join('/')
+          : builtinTexturePackUrl(pack.id, rel);
+        response = await fetch(path + '?v=' + ASSET_CACHE_SW_BUILD);
+      } else {
+        response = await cache.match(userTextureCacheUrl(pack.id, rel));
+        const live = texturePackSessionUrls[pack.id]?.[rel];
+        if (!response && live) response = await fetch(live);
+      }
+      if (!response?.ok) throw new Error('Missing texture file: ' + rel);
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (![137,80,78,71,13,10,26,10].every((b, i) => bytes[i] === b)) {
+        throw new Error('Invalid PNG: ' + rel);
+      }
+      total += bytes.length;
+      if (total > 0xffffffff - 65536) throw new Error('This pack is too large for a ZIP download.');
+      return { rel, bytes };
+    }
+    for (let i = 0; i < rels.length; i += 6) {
+      entries.push(...await Promise.all(rels.slice(i, i + 6).map(readEntry)));
+    }
+    const name = pack.name.replace(/[\\/:*?"<>|\x00-\x1f]/g, '-').replace(/^[. ]+|[. ]+$/g, '') || 'Custom';
+    const filename = (/^Hex-Settlers-/i.test(name) ? name : 'Hex-Settlers-' + name) + '.zip';
+    return { blob: texturePackZip(entries), filename };
+  }
+
   async function readZipEocd(bytes) {
     const min = Math.max(0, bytes.length - (22 + 0xFFFF));
     for (let i = bytes.length - 22; i >= min; i--) {
@@ -1005,7 +1086,7 @@
 
   async function inflateZipDeflate(bytes) {
     if (typeof DecompressionStream === 'undefined') {
-      throw new Error('This browser cannot unzip compressed texture packs. Try the template ZIP without recompressing it.');
+      throw new Error('This browser cannot unzip compressed texture packs. Use an uncompressed ZIP instead.');
     }
     const ds = new DecompressionStream('deflate-raw');
     const stream = new Blob([bytes]).stream().pipeThrough(ds);
@@ -11408,7 +11489,8 @@ function refreshLobbyJoinLinkUi() {
 
   function usesPaintedArt(image) {
     // Both built-ins use fitted hex faces and the same sprite layout.
-    return (image?.currentSrc || image?.src || '').includes('/art/v1/') || usesSimplifiedArt(image);
+    const src = image?.currentSrc || image?.src || '';
+    return src.includes('/art/v1/') || src.includes('/texture%20pack/') || usesSimplifiedArt(image);
   }
 
   function usesSimplifiedArt(image) {
@@ -18456,17 +18538,30 @@ function handleProductionGoldPrompt() {
   }
 
   if (ui.downloadTexturePackBtn) {
-    ui.downloadTexturePackBtn.addEventListener('click', () => {
-      if (isCasualTextureMode()) return;
+    const button = ui.downloadTexturePackBtn;
+    button.addEventListener('click', async () => {
+      if (isCasualTextureMode() || button.disabled) return;
+      const pack = activeTexturePackMeta();
+      button.disabled = true;
+      setTexturePackStatus('Preparing ' + pack.name + '…');
       try {
-        const aEl = document.createElement('a');
-        aEl.href = TEXTURE_PACK_TEMPLATE_URL;
-        aEl.download = 'texture-pack-template.zip';
-        document.body.appendChild(aEl);
-        aEl.click();
-        aEl.remove();
-      } catch (_) {
-        window.open(TEXTURE_PACK_TEMPLATE_URL, '_blank');
+        const { blob, filename } = await exportTexturePack(pack);
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        try {
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+        } finally {
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 30000);
+        }
+        if (activeTexturePackId() === pack.id) setTexturePackStatus('Download started for ' + pack.name + '.');
+      } catch (err) {
+        setTexturePackStatus('Could not download ' + pack.name + '. ' + err.message, true);
+      } finally {
+        button.disabled = false;
       }
     });
   }

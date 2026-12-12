@@ -5,8 +5,7 @@ param(
   [Parameter(Mandatory=$true)][string]$BackupDirectory,
   [Parameter(Mandatory=$true)][string]$Bucket,
   [string]$TextureDirectory = '',
-  [switch]$DryRun,
-  [switch]$SkipTemplate
+  [switch]$DryRun
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -91,10 +90,5 @@ if ($textures) {
   }
   Write-Host "Texture pack assets processed: $uploaded"
 } else { Write-Host 'No texture-packs folder found; skipping custom texture assets.' }
-if (-not $SkipTemplate) {
-  $template = Join-Path $ProjectRoot 'cloudflare\large-assets\texture-pack-template.zip'
-  if (-not (Test-Path -LiteralPath $template)) { throw "Missing built-in template file: $template" }
-  Send-R2 'assets/texture-pack-template.zip' $template
-}
 Write-Host 'Import complete. Verify users.json and game_history.json in your R2 dashboard before opening staging.'
 Write-Host 'IMPORTANT: Keep this bucket PRIVATE; do not enable R2 public access.'

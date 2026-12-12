@@ -1,6 +1,6 @@
 /* Hex Settlers asset cache service worker (auto-generated) */
 const CACHE_PREFIX = 'hexsettlers-asset-cache-';
-const CACHE_NAME = CACHE_PREFIX + 'release-v1.1.4';
+const CACHE_NAME = CACHE_PREFIX + 'release-v1.1.5';
 const PRECACHE_URLS = [
   "/assets/sfx/dev_card.wav",
   "/assets/sfx/dice_roll.wav",
@@ -90,7 +90,8 @@ self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const names = await caches.keys();
     await Promise.all(names.map((name) => {
-      if (name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME) return caches.delete(name);
+      // User texture packs survive app releases. Only expire previous builds.
+      if (name.startsWith(CACHE_PREFIX + 'release-') && name !== CACHE_NAME) return caches.delete(name);
       return Promise.resolve(false);
     }));
     await self.clients.claim();
