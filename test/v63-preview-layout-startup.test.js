@@ -73,7 +73,7 @@ test('drag handles preserve every resource, bank, and dev-card detail in scrolla
   assert.match(app, /const SIDEBAR_SPLIT_KEY = 'hexsettlers_sidebar_sections_v62'/);
 });
 
-test('startup gate downloads real images and audio and waits for the game renderer', async () => {
+test('startup preload still tracks real images and audio if the UI is delayed', async () => {
   assert.match(html, /id="gameBootLoader"/);
   assert.ok(html.indexOf('boot-preload.js') < html.indexOf('app.js'));
   assert.match(app, /window\.dispatchEvent\(new Event\('hexsettlers:game-images-ready'\)\)/);
@@ -112,4 +112,36 @@ test('startup gate downloads real images and audio and waits for the game render
   assert.equal(elements.gameBootLoader.removed,undefined, 'fade out before removal');
   assert.ok(urls.some(url=>url.includes('Resource%20Hexes/Seas.webp')));
   assert.ok(urls.some(url=>url.includes('Tokens/tokens_red.webp')));
+});
+
+test('login is interactive when UI handlers are ready even with stalled gameplay media', () => {
+  const events = {};
+  const removed = [];
+  let imagesRequested = 0;
+  let clicksBlocked = true;
+  const layer = {
+    classList: { add(name) { if (name === 'gameBootDone') clicksBlocked = false; } },
+    setAttribute() {},
+    remove() { removed.push('loader'); },
+  };
+  const timers = [];
+  const win = { addEventListener(name, listener) { events[name] = listener; } };
+  vm.runInNewContext(loader, {
+    window: win, document: { getElementById: id => id === 'gameBootLoader' ? layer : null,
+      body: { classList: { add() {}, remove() {} } } },
+    location: { hostname: 'localhost' },
+    localStorage: { getItem() { return null; } },
+    Image: class { set src(value) { imagesRequested++; } },
+    setTimeout(fn) { timers.push(fn); }, clearTimeout() {},
+  });
+  assert.ok(imagesRequested > 0);
+  assert.ok(clicksBlocked);
+  const ready = app.indexOf("window.dispatchEvent(new Event('hexsettlers:ui-ready'))");
+  assert.ok(ready > app.indexOf("$('landingLoginBtn')?.addEventListener('click', portalLogin)"));
+  events['hexsettlers:ui-ready']();
+  assert.equal(clicksBlocked, false);
+  assert.equal(win.hexSettlersBootLoadImage, undefined);
+  events['hexsettlers:game-images-ready']();
+  for (const fn of timers) fn();
+  assert.deepEqual(removed, ['loader']);
 });

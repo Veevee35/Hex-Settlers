@@ -169,3 +169,26 @@ test('WebSocket login honors invite before last-room autorejoin and lobby displa
   const joinedHandler = sourceBetween("      if (msg.type === 'joined')", "      if (msg.type === 'room')");
   assert.match(joinedHandler, /selectedPlayMode !== 'unranked'[\s\S]*?selectedPlayMode = 'unranked'/);
 });
+
+test('opening the live game log on a phone expands hidden panels and selects the log tab', () => {
+  const sidebar = { dataset: {} };
+  const calls = [];
+  const context = vm.createContext({
+    ui: { rightSidebar: sidebar, logCard: element(), logList: {} },
+    state: { phase: 'main-actions' }, panelTabs: null, activeMobilePanelTab: 'resources',
+    gamePanelsExpanded: false, logPanelOpen: true, mobileSplitRatio: .4,
+    isMobileGameSplit: () => true,
+    setGamePanelsExpanded(open) { context.gamePanelsExpanded = open; calls.push('expand'); },
+    setMobileSplitRatio() { calls.push('resize'); },
+    renderLogList(list, latest) { assert.equal(latest, true); calls.push(sidebar.dataset.activePanel); },
+  });
+  vm.runInContext(sourceBetween('  function selectGamePanelTab(', "  panelTabs?.addEventListener('click'") +
+    sourceBetween('  function setLogPanelVisible(', '  function toggleLogPanel('), context);
+  context.setLogPanelVisible(false);
+  assert.deepEqual(calls, []);
+  context.setLogPanelVisible(true);
+  assert.equal(context.gamePanelsExpanded, true);
+  assert.deepEqual(calls, ['expand', 'resize', 'log']);
+  context.setLogPanelVisible(true);
+  assert.deepEqual(calls, ['expand', 'resize', 'log', 'log']);
+});

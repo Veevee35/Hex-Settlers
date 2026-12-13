@@ -1,6 +1,5 @@
-/* V63 startup gate. Preloads the artwork used throughout the game and its
- * pre-lobby screens, and waits until the normal game image loader is ready.
- * Counters reflect settled network/image tasks, not a simulated percentage. */
+/* Start loading game artwork alongside the interface. Login is usable as soon
+ * as its handlers are ready, even when game assets are slow or unavailable. */
 (() => {
   'use strict';
   const layer = document.getElementById('gameBootLoader');
@@ -33,7 +32,7 @@
   } catch (_) {}
   const textureBase = packId === 'simplified' ? '/texture-packs/simplified/' : '/art/v1/';
   const urls = [
-    '/favicon.png',
+    '/icons/icon-192.png',
     ...imageRel.map(rel => textureBase + (packId === 'default' ? rel.replace(/\.png$/, '.webp') : rel).split('/').map(encodeURIComponent).join('/')),
     ...audioNames.map(name => `/assets/sfx/${name}.wav`),
   ];
@@ -63,7 +62,9 @@
     imageJobs.clear();
     setTimeout(() => layer.remove(), 350);
   };
+  window.addEventListener('hexsettlers:ui-ready', close, { once: true });
   const finishIfReady = () => {
+    if (closed) return;
     update();
     if (assetsReady && appReady && failures === 0) {
       if (status) status.textContent = 'Ready to play';
@@ -85,13 +86,14 @@
     const job = new Promise(resolve => {
       const img = new Image();
       img.decoding = 'async';
+      img.fetchPriority = 'low';
       let done = false;
       const finish = ok => {
         if (done) return;
         done = true;
         clearTimeout(watchdog);
         img.onload = img.onerror = null;
-        if (ok) retainedImages.push(img);
+        if (ok && !closed) retainedImages.push(img);
         resolve(ok ? img : null);
       };
       const watchdog = setTimeout(() => finish(false), 15000);
@@ -121,6 +123,7 @@
       const index = cursor++;
       const url = urls[index];
       const ok = url.endsWith('.wav') ? await checkAudio(url) : await checkImage(url);
+      if (closed) return;
       if (!ok) failures++;
       settled++;
       update();

@@ -43,7 +43,7 @@
 
 
   // Local asset cache (PNGs/WAVs): versioned service worker with safe cache rollover.
-  const ASSET_CACHE_SW_BUILD = 'release-v1.1.9';
+  const ASSET_CACHE_SW_BUILD = 'release-v1.1.10';
   function registerAssetCacheServiceWorker() {
     try {
       if (!('serviceWorker' in navigator)) return;
@@ -363,7 +363,9 @@
     const minBoard = landscape
       ? Math.max(155, Math.ceil(clockHeight + topBarHeight + 12))
       : Math.min(290, Math.max(145, Math.round(height * .34)));
-    const minPanel = landscape ? 46 : Math.min(150, Math.max(90, Math.round(height * .2)));
+    // Leave room for the tab strip and a wrapped log entry on short phones.
+    const minPanel = Math.max(activeMobilePanelTab === 'log' ? 104 : 0,
+      landscape ? 46 : Math.min(150, Math.max(90, Math.round(height * .2))));
     // Pinned resource and action rows consume real flex height in both orientations.
     const fixedRows = [ui.rollDock, ui.turnCard, mobilePinnedResources, mobileGameSplitter]
       .reduce((total, node) => total + (node?.getBoundingClientRect().height || 0), 0)
@@ -4871,7 +4873,10 @@ function syncPostgameToState() {
       button.setAttribute('aria-selected', String(selected));
       button.tabIndex = selected ? 0 : -1;
     });
-    if (!wasLog && activeMobilePanelTab === 'log' && state) renderLogList(ui.logList, true);
+    if (wasLog !== (activeMobilePanelTab === 'log') && state) {
+      setMobileSplitRatio(mobileSplitRatio, { redraw: true });
+      if (!wasLog) renderLogList(ui.logList, true);
+    }
   }
   panelTabs?.addEventListener('click', event => {
     const button = event.target.closest('[data-panel]');
@@ -6865,6 +6870,7 @@ function syncPostgameToState() {
     return clamp(baseVolume * (effectPct / 100) * (audioSfxLevels.master / 100), 0, 1);
   }
 
+  const preloadedSounds = new Set();
   function makeSfxPool(src, volume = 0.9, poolSize = 4) {
     const pool = [];
     const baseVolume = Math.max(0, Math.min(1, Number(volume) || 0));
@@ -6874,7 +6880,9 @@ function syncPostgameToState() {
     }
     for (let i = 0; i < poolSize; i++) {
       const a = new Audio(src);
-      a.preload = 'auto';
+      // Warm just one player per sound. Additional voices load on first use.
+      a.preload = preloadedSounds.has(src) ? 'none' : 'auto';
+      preloadedSounds.add(src);
       applyPoolVolume(a);
       pool.push(a);
     }
@@ -10182,7 +10190,10 @@ function refreshLobbyJoinLinkUi() {
 
     const inGame = !!(state && state.phase && state.phase !== 'lobby');
     if (ui.logCard) ui.logCard.classList.toggle('hidden', !inGame);
-    if (inGame && logPanelOpen) renderLogList(ui.logList, true);
+    if (!inGame || !next) return;
+    if (!gamePanelsExpanded) setGamePanelsExpanded(true);
+    if (isMobileGameSplit() && activeMobilePanelTab !== 'log') selectGamePanelTab('log');
+    else renderLogList(ui.logList, true);
   }
 
   function toggleLogPanel() {
@@ -18606,4 +18617,6 @@ function handleProductionGoldPrompt() {
   autoCenterOnce();
   initTabUiScale();
 
+  // All login and navigation handlers are installed. Gameplay media can finish later.
+  window.dispatchEvent(new Event('hexsettlers:ui-ready'));
 })();

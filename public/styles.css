@@ -3593,12 +3593,24 @@ body.gamePanelsCollapsed.in-game .inGameOrb{right:8px!important;}
   body.in-game .rightSidebarInner{order:2;padding:7px 9px calc(10px + var(--safe-bottom))!important;overflow-y:auto!important;}
   body.in-game .rightSidebarInner > :is(#resourcesCard,#logCard,#devCard){display:none!important;}
   body.in-game .rightSidebar[data-active-panel="resources"] #resourcesCard{display:flex!important;}
-  body.in-game .rightSidebar[data-active-panel="log"] #logCard{display:flex!important;}
+  /* The selected tab already names the log. Give its list the scroll range
+     that renderLogList uses to follow new entries and preserve reading position. */
+  body.in-game .rightSidebar[data-active-panel="log"] .rightSidebarInner {
+    padding:3px 8px max(3px,var(--safe-bottom))!important;
+    overflow:hidden!important;
+  }
+  body.in-game .rightSidebar[data-active-panel="log"] #logCard {
+    display:flex!important; flex:1 1 0!important; min-height:0; overflow:hidden;
+  }
+  body.in-game .rightSidebar[data-active-panel="log"] #logCard .cardTitleRow {display:none;}
+  body.in-game .rightSidebar[data-active-panel="log"] #logList {
+    flex:1 1 0; min-height:0; overflow-y:auto!important; overflow-x:hidden!important;
+    padding:2px 7px; touch-action:pan-y; overscroll-behavior:contain; overflow-wrap:anywhere;
+  }
   body.in-game .rightSidebar[data-active-panel="dev"] #devCard{display:flex!important;}
   body.in-game .rightSidebar #resourcesCard .panelScaleContent,
   body.in-game .rightSidebar #logCard .logList,
   body.in-game .rightSidebar #devCard .panelScaleContent{zoom:1!important;}
-  body.in-game .rightSidebar #logCard .logList{min-height:100px;}
   body.gamePanelsCollapsed.in-game .rightSidebar,
   body.gamePanelsCollapsed.in-game .mobileGameSplitter{display:none!important;height:0!important;flex-basis:0!important;}
   body.gamePanelsCollapsed.in-game .boardWrap{--mobile-sidebar-height:0px!important;--mobile-divider-height:0px!important;}

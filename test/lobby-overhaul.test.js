@@ -12,7 +12,7 @@ const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8') + '\n' + fs
 const protocol = fs.readFileSync(path.join(root, 'src', 'shared', 'protocol.ts'), 'utf8');
 
 test('landing page owns login and account creation requires email verification', () => {
-  assert.match(html, /id="authLanding"[\s\S]*?src="\/favicon\.png"[\s\S]*?id="landingLoginBtn"/);
+  assert.match(html, /id="authLanding"[\s\S]*?class="portalLogo" src="\/icons\/icon-192\.png"[\s\S]*?id="landingLoginBtn"/);
   assert.match(html, /id="registerOverlay"[\s\S]*?id="registerEmail"[\s\S]*?Send Verification/);
   assert.match(app, /authApi\('register-with-email'/);
   assert.match(server, /urlPath === '\/api\/auth\/register-with-email'/);
