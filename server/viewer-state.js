@@ -43,6 +43,7 @@ function createViewerState(RESOURCE_KINDS, roomRole) {
     delete state.diceAlgorithmState;
     delete state.tradeTimerPause;
     state.canUndoPreviousTurn = !!game._previousTurnSnapshot;
+    if (state.canUndoPreviousTurn) state.undoTargetPhase = game._previousTurnSnapshot.phase;
     state.devDeckCount = game.devDeck?.length || 0;
     state.log = game.log || [];
     if (Array.isArray(game.geom?.tiles)) {

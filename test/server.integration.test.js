@@ -440,6 +440,57 @@ test('every map and scenario preview keeps ports valid and completed Seafarers m
   assert.equal(started.state.rules.seafarersScenario, 'fog_island');
 });
 
+test('Back restores setup before a route and from the first roll with timers off', async (t) => {
+  const port = await unusedPort();
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hex-settlers-setup-undo-'));
+  const server = await startServer(port, dataDir);
+  const peer = await Peer.connect(port);
+  t.after(async () => {
+    peer.close();
+    await server.stop();
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  });
+  peer.send({ type: 'auth_register', username: 'setup_solo', password: 'setup undo test' });
+  await peer.waitFor(m => m.type === 'auth_ok');
+  peer.send({ type: 'create_room', casual: true });
+  await peer.waitFor(m => m.type === 'joined');
+  peer.send({ type: 'set_rules', rules: { mapMode: 'classic', playerCount: 1, playTurnMs: 0, setupTurnMs: 0 } });
+  await peer.waitFor(m => m.type === 'room' && m.room.rules.playTurnMs === 0);
+  peer.send({ type: 'set_ready', ready: true });
+  await peer.waitFor(m => m.type === 'room' && m.room.players[0].ready);
+  peer.send({ type: 'start_game' });
+  const { state: start } = await peer.waitFor(m => m.type === 'state' && m.state.phase === 'setup1-settlement');
+  assert.equal(start.canUndoPreviousTurn, false);
+  const { nodes, nodeAdjTiles, nodeEdges, tiles } = start.geom;
+  const inland = nodes.filter(n => nodeAdjTiles[n.id].every(id => tiles[id].type !== 'sea'));
+  const first = inland[0].id;
+  const second = inland.find(n => n.id !== first && !n.adj.includes(first)).id;
+  async function act(action, phase) {
+    peer.send({ type: 'game_action', action });
+    const message = await peer.waitFor(m => m.type === 'error' || (m.type === 'state' && m.state.phase === phase));
+    assert.equal(message.error, undefined);
+    return message.state;
+  }
+  const pending = await act({ kind: 'place_settlement', nodeId: first }, 'setup1-road');
+  assert.equal(pending.canUndoPreviousTurn, true);
+  const reset = await act({ kind: 'propose_turn_undo' }, 'setup1-settlement');
+  assert.equal(reset.paused, true);
+  assert.equal(reset.canUndoPreviousTurn, false);
+  assert.deepEqual(reset.geom.nodes, nodes);
+  peer.send({ type: 'pause_game', paused: false });
+  await peer.waitFor(m => m.type === 'state' && m.state.phase === 'setup1-settlement' && !m.state.paused);
+  await act({ kind: 'place_settlement', nodeId: first }, 'setup1-road');
+  const roundTwo = await act({ kind: 'place_road', edgeId: nodeEdges[first][0] }, 'setup2-settlement');
+  assert.equal(roundTwo.undoTargetPhase, 'setup1-settlement');
+  await act({ kind: 'place_settlement', nodeId: second }, 'setup2-road');
+  const main = await act({ kind: 'place_road', edgeId: nodeEdges[second][0] }, 'main-await-roll');
+  assert.equal(main.undoTargetPhase, 'setup2-settlement');
+  const restored = await act({ kind: 'propose_turn_undo' }, 'setup2-settlement');
+  assert.deepEqual(restored.geom, roundTwo.geom);
+  assert.deepEqual(restored.players[0].resources, roundTwo.players[0].resources);
+  assert.deepEqual(restored.bank, roundTwo.bank);
+});
+
 test('a settlement on the Seafarers map perimeter can choose and build a ship on exposed land', { timeout: 20_000 }, async (t) => {
   const port = await unusedPort();
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hex-settlers-perimeter-'));
@@ -482,7 +533,18 @@ test('a settlement on the Seafarers map perimeter can choose and build a ship on
   const { options } = await active.waitFor(m => m.type === 'build_options' && m.targetId === edge.id);
   assert.deepEqual(options.map(o => o.kind), ['place_road', 'place_ship']);
   active.send({ type: 'game_action', action: { kind: 'place_ship', edgeId: edge.id } });
-  await active.waitFor(m => m.type === 'state' && m.state.geom.edges[edge.id].shipOwner === game.currentPlayerId);
+  const { state: placed } = await active.waitFor(m => m.type === 'state' && m.state.geom.edges[edge.id].shipOwner === game.currentPlayerId);
+  assert.equal(placed.canUndoPreviousTurn, true);
+  active.send({ type: 'game_action', action: { kind: 'propose_turn_undo' } });
+  const other = peers.get(placed.currentPlayerId);
+  const { state: voting } = await other.waitFor(m => m.type === 'state' && m.state.turnUndoVote);
+  assert.equal(voting.geom.edges[edge.id].shipOwner, game.currentPlayerId);
+  other.send({ type: 'game_action', action: { kind: 'respond_turn_undo', voteId: voting.turnUndoVote.id, accept: true } });
+  const { state: restored } = await active.waitFor(m => m.type === 'state' && m.state.paused && !m.state.turnUndoVote);
+  assert.equal(restored.phase, 'setup1-settlement');
+  assert.equal(restored.currentPlayerId, game.currentPlayerId);
+  assert.equal(restored.timer.durationMs, game.rules.setupTurnMs);
+  assert.deepEqual(restored.geom, game.geom);
 });
 
 test('Test Builder supports custom port painting on both Seafarers board sizes', { timeout: 20_000 }, async (t) => {

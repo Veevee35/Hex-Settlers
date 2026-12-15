@@ -14911,8 +14911,7 @@ function ensureTimerUiInterval() {
       }
     } catch (_) {}
 
-    // Ranked matches are server-controlled. Back remains a unanimous vote;
-    // solo pause/resume controls are available only in unranked games.
+    // Back requires unanimous approval in unranked games.
     const isHostNow = !!(room && myPlayerId && room.hostId === myPlayerId && !room.ranked);
     ui.backTurnBtn?.classList.toggle('hidden', !(inGame && !historyReplay.active && !amSpectator && !room?.ranked));
     const timerEnabled = !!state?.timer || !!state?.paused;
@@ -14920,8 +14919,8 @@ function ensureTimerUiInterval() {
     if (ui.backTurnBtn) {
       ui.backTurnBtn.disabled = !myPlayerId || !state?.canUndoPreviousTurn || !!state?.turnUndoVote;
       ui.backTurnBtn.title = state?.canUndoPreviousTurn
-        ? 'Any player can request a unanimous vote to undo the previous turn.'
-        : 'The first turn must finish before Back is available.';
+        ? `Request a unanimous vote to undo ${undoTargetLabel(state)}.`
+        : 'No placement or turn to undo yet.';
     }
     if (ui.pauseBtn) ui.pauseBtn.disabled = !!(state && state.paused);
     if (ui.playBtn) ui.playBtn.disabled = !(state && state.paused);
@@ -16534,6 +16533,14 @@ if (ui.moveShipBtn) {
 
 
 
+  function undoTargetLabel(game) {
+    if (game.undoTargetPhase === 'cartographer-draft') return 'the last drafted tile';
+    if (game.undoTargetPhase?.startsWith('setup')) {
+      return game.setup?.awaiting ? 'the last settlement' : 'the last settlement and its route';
+    }
+    return 'the previous turn';
+  }
+
   function handleTurnUndoVotePrompt() {
     if (!state || !myPlayerId) return;
     const vote = state.turnUndoVote;
@@ -16557,10 +16564,10 @@ if (ui.moveShipBtn) {
     const proposer = (state.players || []).find((player) => player.id === vote.fromId);
     const body = document.createElement('div');
     body.className = 'modalText';
-    body.textContent = `${proposer?.name || 'A player'} wants to undo the current turn and return the game to the start of the previous player's turn. This requires every player to approve.`;
+    body.textContent = `${proposer?.name || 'A player'} wants to undo ${undoTargetLabel(state)} and all moves since then. Every player must approve.`;
     modalType = 'turnUndoVote';
     openModal({
-      title: 'Undo Previous Turn?',
+      title: 'Approve Back Vote?',
       bodyNode: body,
       actions: [
         { label: 'Reject', onClick: () => { turnUndoResponsePendingVoteId = voteId; sendGameAction({ kind: 'respond_turn_undo', voteId, accept: false }); modalType = null; forceCloseModal(); } },

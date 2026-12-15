@@ -2924,14 +2924,26 @@ function captureTurnUndoPoint(game) {
     current.turnNumber === game.turnNumber &&
     String(current.paired?.stage || '') === String(game.paired?.stage || '');
   if (sameTurn) return;
-  game._previousTurnSnapshot = current;
-  game._currentTurnStartSnapshot = deepClone({
+  // The first roll can still go back to the final setup placement.
+  game._previousTurnSnapshot = current || game._previousTurnSnapshot || null;
+  game._currentTurnStartSnapshot = deepClone(turnSnapshotData(game));
+}
+
+function turnSnapshotData(game) {
+  return {
     ...game,
     replay: undefined,
     _previousTurnSnapshot: undefined,
     _currentTurnStartSnapshot: undefined,
     turnUndoVote: null,
-  });
+  };
+}
+
+function captureSetupUndoPoint(room) {
+  if (LOCAL_SELF_PLAY || room._dryRun || room.ranked) return;
+  // Save each legal placement before it changes the board. A settlement and
+  // its connecting route share one undo point, even when turn order reverses.
+  room.game._previousTurnSnapshot = deepClone(turnSnapshotData(room.game));
 }
 
 function recordTurnEnd(game, playerId) {
@@ -5390,6 +5402,7 @@ function applyActionCore(room, playerId, action) {
     const inv = game.cartographerDraft.inventoryByPlayer[playerId] || (game.cartographerDraft.inventoryByPlayer[playerId] = cartographerDraftDefaultInventoryForPlayer(game, playerId));
     if ((inv[tileType] || 0) <= 0) return { ok: false, error: 'You have none of that tile type remaining.' };
 
+    captureSetupUndoPoint(room);
     tile.type = tileType;
     tile.number = null;
     tile.robber = false;
@@ -5483,6 +5496,8 @@ function applyActionCore(room, playerId, action) {
       if (!connected) return { ok: false, error: ((game.rules?.mapMode || 'classic') === 'seafarers') ? 'Settlement must connect to your network (road or ship).' : 'Settlement must connect to your road.' };
 
       payCostStats(game, playerId, p.resources, BUILD_COSTS.settlement, 'build');
+    } else {
+      captureSetupUndoPoint(room);
     }
 
     // Seafarers: when you build a settlement on an island where you have no buildings yet,
@@ -6754,7 +6769,7 @@ if (kind === 'pirate_steal') {
 
 
   if (kind === 'propose_turn_undo') {
-    if (!game._previousTurnSnapshot) return { ok: false, error: 'There is no completed previous player turn to return to yet.' };
+    if (!game._previousTurnSnapshot) return { ok: false, error: 'There is no placement or turn to undo yet.' };
     if (game.turnUndoVote && game.turnUndoVote.id) return { ok: false, error: 'A turn-undo vote is already in progress.' };
     const responses = {};
     for (const player of (game.players || [])) {
@@ -6766,7 +6781,7 @@ if (kind === 'pirate_steal') {
     const voteId = game.turnUndoVoteSeq || 1;
     game.turnUndoVoteSeq = voteId + 1;
     game.turnUndoVote = { id: voteId, fromId: playerId, responses, createdAt: now(), wasPaused };
-    game.message = `${playerName(game, playerId)} proposed returning to the previous turn.`;
+    game.message = `${playerName(game, playerId)} requested a Back vote.`;
     pushLog(game, game.message, 'system', { kind: 'turn_undo_vote', voteId });
     if (Object.values(responses).every((response) => response === 'accept')) {
       return applyActionCore(room, playerId, { kind: 'respond_turn_undo', voteId, accept: true });
@@ -6786,7 +6801,7 @@ if (kind === 'pirate_steal') {
       const wasPaused = !!vote.wasPaused;
       game.turnUndoVote = null;
       if (!wasPaused) resumeGame(game);
-      game.message = `${playerName(game, playerId)} rejected returning to the previous turn.`;
+      game.message = `${playerName(game, playerId)} rejected the Back vote.`;
       pushLog(game, game.message, 'system', { kind: 'turn_undo_rejected', voteId });
       return { ok: true };
     }
@@ -6801,7 +6816,7 @@ if (kind === 'pirate_steal') {
     game.turnUndoVoteSeq = undoSeq;
     game.turnUndoVote = null;
     game._previousTurnSnapshot = null;
-    game._currentTurnStartSnapshot = deepClone({ ...restored, _previousTurnSnapshot: undefined, _currentTurnStartSnapshot: undefined, turnUndoVote: null });
+    game._currentTurnStartSnapshot = game.phase.startsWith('main-') ? deepClone(restored) : null;
     // Refresh the full turn timer, then hold the restored game. If the previous
     // player was an AI, immediate auto-play would advance right back to the
     // turn we just undid before anybody could see the rollback.
@@ -6811,9 +6826,7 @@ if (kind === 'pirate_steal') {
     setTimerForCurrentPhase(game, restoredTurnMs, restoredTurnMs);
     pauseGame(game, playerId);
     if (room.ranked) resumeGame(game); // Ranked has no player-controlled pause/resume.
-    game.message = room.ranked
-      ? `Unanimous Back vote: returned to the start of ${playerName(game, game.currentPlayerId)}'s previous turn.`
-      : `Returned to the start of ${playerName(game, game.currentPlayerId)}'s previous turn. Press Play to continue.`;
+    game.message = `Returned to the start of ${playerName(game, game.currentPlayerId)}'s turn. Press Play to continue.`;
     pushLog(game, game.message, 'system', { kind: 'turn_undo_applied', voteId });
     return { ok: true };
   }
@@ -12489,15 +12502,16 @@ if (msg.type === 'create_tutorial_room') {
     }
 
     if (msg.type === 'pause_game') {
-      if (room.game && !phaseDurationMs(room.game, room.game.phase)) {
-        sendJson(ws, { type: 'error', error: 'Timer is Off; pause and play are disabled.' }); return;
-      }
       if (room.ranked) { sendJson(ws, { type: 'error', error: 'Ranked match timing is server-controlled.' }); return; }
       if (!room.game || room.game.phase === 'lobby') {
         sendJson(ws, { type: 'error', error: 'No active game.' });
         return;
       }
       const desired = (msg.paused == null) ? !room.game.paused : !!msg.paused;
+      // Back also pauses untimed games. Allow Play to release that hold.
+      if (desired && !phaseDurationMs(room.game, room.game.phase)) {
+        sendJson(ws, { type: 'error', error: 'Timer is Off; pause is disabled.' }); return;
+      }
       if (!desired && room.game.turnUndoVote && room.game.turnUndoVote.id) {
         sendJson(ws, { type: 'error', error: 'The game must remain paused until the turn-undo vote finishes.' });
         return;

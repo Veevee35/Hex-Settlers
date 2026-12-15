@@ -130,12 +130,15 @@ for (const [scenario, playerCount] of [['cartographer_4_manual', 4], ['cartograp
     host.send({ type: 'start_game' });
     const initial = (await host.waitFor((msg) => msg.type === 'state' && msg.state.phase === 'cartographer-draft')).state;
     assert.equal(initial.cartographerDraft.placedCount, 0);
+    assert.equal(initial.canUndoPreviousTurn, false);
     const expiredPlayer = initial.currentPlayerId;
 
     // Let exactly one human player's timer expire; the timeout chooses one tile.
     const afterTimeout = (await host.waitFor((msg) => msg.type === 'state' && msg.state.phase === 'cartographer-draft' && msg.state.cartographerDraft?.placedCount === 1, 9000)).state;
     assert.notEqual(afterTimeout.currentPlayerId, expiredPlayer);
     assert.equal(afterTimeout.cartographerDraft.turnIndex, 1);
+    assert.equal(afterTimeout.canUndoPreviousTurn, true);
+    assert.equal(afterTimeout.undoTargetPhase, 'cartographer-draft');
     assert.equal(afterTimeout.timer.segmentKey, `cartographer-draft:1:${afterTimeout.currentPlayerId}`);
     assert.ok(afterTimeout.timer.endsAt - Date.now() > 3500, 'next player should get a fresh five-second clock');
 
