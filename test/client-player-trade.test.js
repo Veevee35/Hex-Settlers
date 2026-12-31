@@ -204,6 +204,38 @@ test('an unaffordable Accept keeps the offer pending and allows a later retry', 
   assert.deepEqual(JSON.parse(JSON.stringify(c.sent)), [{ kind: 'respond_trade', tradeId: 1, accept: true }]);
 });
 
+test('Revise withdraws the offer immediately and leaves only the proposer editing its terms', () => {
+  const host = client('host');
+  const others = [client('guest'), client('other')];
+  for (const c of [host, ...others]) c.run('handlePendingTradePrompt();');
+  host.context.lastModal.actions.find(action => action.label === 'Revise Trade').onClick();
+  assert.deepEqual({ ...host.sent[0] }, { kind: 'revise_trade', tradeId: 1 });
+  for (const c of [host, ...others]) {
+    c.run('state.pendingTrade = null; handlePendingTradePrompt(); updatePlayerTradeButton();');
+  }
+  assert.equal(host.context.modalType, 'playerTradeCompose');
+  for (const c of others) {
+    assert.equal(c.ui.modal.classList.contains('hidden'), true);
+    assert.equal(c.ui.playerTradeBtn.disabled, true);
+    assert.deepEqual(c.sent, [], 'a withdrawal never counts as a rejection');
+  }
+  const receive = host.ui.modalBody.querySelector('.gTradeChips');
+  receive.children[4].onclick({ shiftKey: false });
+  host.context.lastModal.actions.find(action => action.label === 'Propose').onClick();
+  assert.deepEqual(JSON.parse(JSON.stringify(host.sent[1])), {
+    kind: 'propose_trade', replaceTradeId: 1, offer: { brick: 1 }, request: { ore: 2 },
+  });
+  for (const c of others) {
+    c.context.state.pendingTrade = {
+      id: 2, replacesTradeId: 1, fromId: 'host', offer: { brick: 1 }, request: { ore: 2 },
+      responses: { guest: null, other: null },
+    };
+    c.run('handlePendingTradePrompt(); handlePendingTradePrompt();');
+    assert.equal(c.context.modalType, 'pendingTrade');
+    assert.equal(c.context.opens, 2, 'the replacement opens exactly once');
+  }
+});
+
 test('revised offers prompt again, while completed or expired offers cannot be reopened by responders', () => {
   const c = client();
   c.run('handlePendingTradePrompt(); closeModal();');

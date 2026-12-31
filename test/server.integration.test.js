@@ -122,6 +122,15 @@ test('staying ready is a private opt-in for rule and timer changes, never automa
   const owner = await register(host, 'ready_host');
   const player = await register(guest, 'ready_guest');
   const userId = player.user.id;
+  assert.equal(player.user.stayReadyOnSettingsChange, false);
+  async function restoredPreference() {
+    const response = await fetch(`http://127.0.0.1:${port}/api/auth/session`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: `hexsettlers_session=${player.token}` },
+      body: '{}',
+    });
+    return (await response.json()).user.stayReadyOnSettingsChange;
+  }
   async function account(viewer, action, body = {}, status = 200) {
     const response = await fetch(`http://127.0.0.1:${port}/api/account/${action}`, {
       method: 'POST',
@@ -133,7 +142,9 @@ test('staying ready is a private opt-in for rule and timer changes, never automa
   }
   assert.equal((await account(player, 'profile', { userId })).profile.stayReadyOnSettingsChange, false);
   await account(player, 'stay-ready', { enabled: 'false' }, 400);
-  await account(player, 'stay-ready', { enabled: true });
+  await account(owner, 'stay-ready', { enabled: true, userId }, 409);
+  await account(player, 'stay-ready', { enabled: true, userId });
+  assert.equal(await restoredPreference(), true);
   assert.equal((await account(player, 'profile', { userId })).profile.stayReadyOnSettingsChange, true);
   assert.equal((await account(player, 'users')).stayReadyOnSettingsChange, true);
   assert.equal((await account(owner, 'profile', { userId })).profile.stayReadyOnSettingsChange, undefined);
@@ -146,6 +157,7 @@ test('staying ready is a private opt-in for rule and timer changes, never automa
   const joined = await guest.waitFor(m => m.type === 'joined');
   const guestReady = snapshot => snapshot.players.find(p => p.id === userId).ready;
   assert.equal(guestReady(joined.room), false);
+  assert.ok(joined.room.players.every(p => !('stayReadyOnSettingsChange' in p)));
   const waitRoom = condition => host.waitFor(m => m.type === 'room' && condition(m.room));
   host.send({ type: 'set_ready', ready: true });
   guest.send({ type: 'set_ready', ready: true });
@@ -167,6 +179,7 @@ test('staying ready is a private opt-in for rule and timer changes, never automa
   guest.send({ type: 'set_ready', ready: true });
   await waitRoom(r => r.rules.discardLimit === 13 && guestReady(r));
   await account(player, 'stay-ready', { enabled: false });
+  assert.equal(await restoredPreference(), false);
   assert.equal(guestReady(await changeLimit(14)), false);
 });
 
@@ -320,7 +333,20 @@ test('six-player trades reach hosts and non-hosts promptly with private hands pr
     const expected = round % 2 === 0 ? responseOrder.map(index => accounts[index].user.id) : [];
     for (const state of states) assert.deepEqual(state.pendingTrade.acceptedOrder, expected);
   }
+  await actionFrom(5, { kind: 'respond_trade', tradeId, accept: true }, state => state.pendingTrade?.responses[guestId] === 'accept');
+  peers[5].send({ type: 'game_action', action: { kind: 'revise_trade', tradeId } });
+  await peers[5].waitFor(message => message.type === 'error' && /Not your turn/.test(message.error));
+  states = await actionFrom(1, { kind: 'revise_trade', tradeId }, state => state.pendingTrade === null);
+  for (const state of states) assert.equal(state._tradeRevision, undefined);
+  for (const [index, action] of [
+    [5, { kind: 'respond_trade', tradeId, accept: true }],
+    [1, { kind: 'finalize_trade', tradeId, withPlayerId: guestId }],
+  ]) {
+    peers[index].send({ type: 'game_action', action });
+    await peers[index].waitFor(message => message.type === 'error' && message.error === 'No such pending trade.');
+  }
   states = await actionFrom(1, { kind: 'propose_trade', replaceTradeId: tradeId, offer: { lumber: 1 }, request: { grain: 1 } }, state => state.pendingTrade?.id > tradeId);
+  for (const state of states) assert.equal(state.pendingTrade.replacesTradeId, tradeId);
   tradeId = states[0].pendingTrade.id;
   assert.ok(Object.values(states[0].pendingTrade.responses).every(response => response === null));
   assert.deepEqual(states[0].pendingTrade.acceptedOrder, []);

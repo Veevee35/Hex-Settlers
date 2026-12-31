@@ -8299,35 +8299,74 @@ function refreshLobbyJoinLinkUi() {
     try { return new Date(value).toLocaleString(); } catch (_) { return 'Unknown'; }
   }
 
-  function createStayReadyToggle(preferences) {
-    const section = adminElement('div', 'userManagementSection stayReadyPreference');
+  let pendingStayReady = null;
+
+  function syncStayReadyControls() {
+    for (const toggle of document.querySelectorAll('.stayReadyPreference input')) {
+      const mine = !!authUser && toggle.dataset.userId === authUser.id;
+      const pending = mine && pendingStayReady?.userId === authUser.id;
+      toggle.disabled = !mine || pending;
+      toggle.checked = pending ? pendingStayReady.enabled : mine && authUser.stayReadyOnSettingsChange === true;
+    }
+  }
+
+  function createStayReadyToggle(preferences, inLobby = false) {
+    const userId = preferences.currentUserId || preferences.id;
+    const section = adminElement('div', inLobby ? 'stayReadyPreference' : 'userManagementSection stayReadyPreference');
     const label = document.createElement('label');
     const toggle = document.createElement('input');
     toggle.type = 'checkbox';
-    toggle.checked = preferences.stayReadyOnSettingsChange === true;
+    toggle.dataset.userId = userId;
+    if (inLobby) {
+      toggle.id = 'lobbyStayReadyToggle';
+      label.title = 'Saved to your profile. Choose Ready once per lobby.';
+    }
+    const pending = pendingStayReady?.userId === userId;
+    toggle.disabled = pending || userId !== authUser?.id;
+    toggle.checked = pending ? pendingStayReady.enabled : preferences.stayReadyOnSettingsChange === true;
     label.append(toggle, adminElement('strong', '', 'Stay ready when game settings change'));
     const status = adminElement('div', 'smallNote');
     status.setAttribute('role', 'status');
-    const describeSetting = () => preferences.stayReadyOnSettingsChange
+    const describeSetting = () => inLobby ? '' : preferences.stayReadyOnSettingsChange
       ? 'Select Ready once per lobby. You can still choose Unready at any time.'
       : 'You’ll need to select Ready again after a rule or timer changes.';
     status.textContent = describeSetting();
     toggle.addEventListener('change', async () => {
-      toggle.disabled = true;
+      if (userId !== authUser?.id || pendingStayReady?.userId === userId) return;
+      const request = { userId, enabled: toggle.checked };
+      pendingStayReady = request;
+      syncStayReadyControls();
       status.textContent = 'Saving…';
       try {
-        const result = await accountApi('stay-ready', { enabled: toggle.checked });
-        preferences.stayReadyOnSettingsChange = result.stayReadyOnSettingsChange;
+        const result = await accountApi('stay-ready', request);
+        if (authUser?.id !== userId || pendingStayReady !== request) return;
+        authUser.stayReadyOnSettingsChange = result.stayReadyOnSettingsChange;
+        preferences.stayReadyOnSettingsChange = authUser.stayReadyOnSettingsChange;
         status.textContent = describeSetting();
       } catch (error) {
         status.textContent = error.message || 'Could not save your lobby preference.';
       } finally {
-        toggle.checked = preferences.stayReadyOnSettingsChange === true;
-        toggle.disabled = false;
+        if (pendingStayReady === request) pendingStayReady = null;
+        syncStayReadyControls();
       }
     });
     section.append(label, status);
     return section;
+  }
+
+  function renderLobbyStayReady(showReady) {
+    const container = $('lobbyStayReady');
+    if (!container) return;
+    const visible = showReady && !!authUser && authUser.id === myPlayerId;
+    container.classList.toggle('hidden', !visible);
+    if (!visible) {
+      container.replaceChildren();
+      return;
+    }
+    if ($('lobbyStayReadyToggle')?.dataset.userId !== authUser.id) {
+      container.replaceChildren(createStayReadyToggle(authUser, true));
+    }
+    syncStayReadyControls();
   }
 
   function openPlayerProfile(profile) {
@@ -12508,6 +12547,7 @@ function refreshLobbyJoinLinkUi() {
       ui.readyBtn.textContent = amReady ? 'Unready' : 'Ready';
       ui.readyBtn.setAttribute('aria-pressed', amReady ? 'true' : 'false');
       ui.readyBtn.disabled = !showReady;
+      renderLobbyStayReady(showReady);
     }
     ui.startBtn.classList.toggle('hidden', !!room.ranked || !(myPlayerId && room.hostId === myPlayerId));
     ui.startBtn.disabled = !(myPlayerId && room.hostId === myPlayerId && room.players.length >= minPlayers && allPlayersReady && gameIsInLobby && !room.ranked);
@@ -15583,10 +15623,6 @@ if (ui.moveShipBtn) {
   let lastEndVotePromptIdSeen = 0;
   let lastEndVotePromptRoomCode = '';
   let pendingEndVotePromptId = 0;
-  // When the trade proposer hits "Revise Trade" from the proposed-trade popup,
-  // we keep track of which trade is being replaced so the server can atomically
-  // close the old offer and broadcast the updated one.
-  let revisingTradeId = null;
 
   function pendingTradeKey() {
     return state?.pendingTrade?.id
@@ -16045,9 +16081,9 @@ if (ui.moveShipBtn) {
       modalActions.push({
         label: 'Revise Trade',
         onClick: () => {
-          revisingTradeId = t.id;
+          if (!sendGameAction({ kind: 'revise_trade', tradeId: t.id })) return;
           closeModal();
-          // Open the proposer editor with the current offer/request prefilled.
+          // Keep the terms in this editor while the shared offer is withdrawn.
           openPlayerTradeModal({
             reviseOfTradeId: t.id,
             initOffer: (t.offer || {}),
@@ -16398,11 +16434,9 @@ if (ui.moveShipBtn) {
             refresh();
             return;
           }
-          closeModal();
           const payload = { kind: 'propose_trade', offer, request };
           if (reviseOfTradeId) payload.replaceTradeId = reviseOfTradeId;
-          sendGameAction(payload);
-          if (reviseOfTradeId && revisingTradeId === reviseOfTradeId) revisingTradeId = null;
+          if (sendGameAction(payload)) closeModal();
         }, disabled: false },
       ]
     });
@@ -16615,12 +16649,16 @@ if (ui.moveShipBtn) {
 
     const t = state.pendingTrade;
 
-    // If trade cleared, close any open trade modal
+    // Withdrawing an offer closes its prompts without declining it. The
+    // proposer can continue editing until their turn ends.
     if (!t || !t.id) {
       pendingTradePromptId = 0;
-      if (modalType === 'pendingTrade') forceCloseModal();
+      if (modalType === 'pendingTrade' || (modalType === 'playerTradeCompose' &&
+          (state.currentPlayerId !== myPlayerId || state.phase !== 'main-actions'))) forceCloseModal();
       lastTradePromptKeySeen = '';
       pendingTradeModalKey = '';
+      submittedTradeKey = '';
+      insufficientTradeKey = '';
       return;
     }
 

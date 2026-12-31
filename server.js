@@ -956,6 +956,7 @@ function safeUserPublic(u) {
     oauthProviders: managed.oauthProviders,
     needsUsernameSetup: u.needsUsernameSetup === true,
     tutorialCompleted: !!u.tutorialCompletedAt,
+    stayReadyOnSettingsChange: u.stayReadyOnSettingsChange === true,
     foundingPlaytester: !!u.betaFoundingTesterAt,
   };
 }
@@ -6577,6 +6578,19 @@ if (kind === 'pirate_steal') {
   }
 
 
+  if (kind === 'revise_trade') {
+    const trade = game.pendingTrade;
+    if (!trade || trade.id !== Number(action.tradeId)) return { ok: false, error: 'No such pending trade.' };
+    if (trade.fromId !== playerId) return { ok: false, error: 'Only the proposer can revise this trade.' };
+
+    // Withdraw immediately. Keep only a private reference so a later proposal
+    // can identify the offer it replaces without retaining any acceptances.
+    game._tradeRevision = { id: trade.id, fromId: playerId };
+    game.pendingTrade = null;
+    game.message = `${playerName(game, playerId)} withdrew the trade offer.`;
+    return { ok: true };
+  }
+
   if (kind === 'propose_trade') {
     if (game.phase !== 'main-actions') return { ok: false, error: 'You can only trade after rolling.' };
     if (!isPlayersTurn(game, playerId)) return { ok: false, error: 'Not your turn.' };
@@ -6591,14 +6605,12 @@ if (kind === 'pirate_steal') {
         return { ok: false, error: 'Player-to-player trades are unavailable during an Extra Turn.' };
       }
     }
-    // Global trade system: only one pending trade at a time.
-    // However, allow the original proposer to *revise* their own current offer.
-    const replaceTradeId = Math.floor(Number(action.replaceTradeId || 0));
-    const canReplace = !!game.pendingTrade
-      && replaceTradeId
-      && game.pendingTrade.id === replaceTradeId
-      && game.pendingTrade.fromId === playerId;
-
+    // Older clients replace a live offer in one step. New clients withdraw it
+    // first and propose the edited terms separately.
+    const replaceTradeId = Number(action.replaceTradeId || 0);
+    const original = game.pendingTrade || game._tradeRevision;
+    const canReplace = original?.id === replaceTradeId && original.fromId === playerId;
+    if (replaceTradeId && !canReplace) return { ok: false, error: 'That trade is no longer available to revise.' };
     if (game.pendingTrade && !canReplace) return { ok: false, error: 'A trade is already pending.' };
 
     const fromP = playerById(game, playerId);
@@ -6640,6 +6652,7 @@ if (kind === 'pirate_steal') {
 
     const tradeId = game.tradeSeq++;
     recordTrade(game, playerId, 'proposed');
+    delete game._tradeRevision;
     game.pendingTrade = {
       id: tradeId,
       fromId: playerId,
@@ -6899,6 +6912,7 @@ if (kind === 'pirate_steal') {
     }
     // Any unanswered trade offer expires when the turn ends (keeps the game moving)
     game.pendingTrade = null;
+    delete game._tradeRevision;
 
     // Clear per-turn special contexts
     if (game.special && game.special.forPlayerId === playerId) game.special = null;
@@ -7191,6 +7205,7 @@ function normalizeGameAfterPlayerRemoval(game, removedPid, removedWasCurrent) {
   if (game.special && game.special.forPlayerId === pid) game.special = null;
   if (game.pendingTrade && game.pendingTrade.fromId === pid) game.pendingTrade = null;
   else if (game.pendingTrade?.responses) setPlayerTradeResponse(game.pendingTrade, pid, 'departed');
+  if (game._tradeRevision?.fromId === pid) delete game._tradeRevision;
   if (game.endVote && game.endVote.responses) {
     delete game.endVote.responses[pid];
     refreshEndVoteCountdown(game);
@@ -10215,6 +10230,10 @@ async function handleAccountHttp(req, res, urlPath) {
   }
 
   if (urlPath === '/api/account/stay-ready') {
+    if (body.userId != null && body.userId !== viewer.id) {
+      sendHttpJson(req, res, 409, { ok: false, error: 'Your account changed. Reload before saving this preference.' });
+      return;
+    }
     if (typeof body.enabled !== 'boolean') {
       sendHttpJson(req, res, 400, { ok: false, error: 'Choose whether to stay ready.' });
       return;
