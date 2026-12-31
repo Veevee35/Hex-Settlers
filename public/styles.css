@@ -353,6 +353,7 @@ body.in-game .boardFooter{display:none;}
 .rightSidebarInner > #devCard{flex:1 1 0; min-height:0;}
 .rightSidebarResourceDock{
   --tool-ui-scale: 1;
+  --piece-size: 28px;
   flex:0 0 auto;
   border-top:1px solid rgba(255,255,255,.08);
   padding-top:10px;
@@ -363,7 +364,12 @@ body.in-game .boardFooter{display:none;}
 .rightSidebarResStrip,
 .rightSidebarPieceStrip{display:grid; gap:10px;}
 .rightSidebarResStrip{grid-template-columns:repeat(5, minmax(0, 1fr));}
-.rightSidebarPieceStrip{grid-template-columns:repeat(4, minmax(0, 1fr));}
+.rightSidebarPieceStrip{
+  grid-template-columns:repeat(4,minmax(49px,1fr));
+  gap:4px;
+  overflow-x:auto;
+  scrollbar-width:thin;
+}
 .rightSidebarSeparator{height:1px; background:rgba(255,255,255,.08);}
 .rightSidebarMeta{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; font-family:var(--mono); font-size:11px; color:#dbe7f5;}
 .rightSidebarMetaStrong{font-size:17px; font-weight:900; color:var(--text); letter-spacing:.02em;}
@@ -372,11 +378,11 @@ body.in-game .boardFooter{display:none;}
   display:flex; flex:none; align-items:center; justify-content:center; gap:5px;
   margin:0 auto; padding:3px 8px; min-height:26px;
   border:none; background:transparent; color:var(--accent);
-  font:600 12px var(--sans); text-decoration:underline dotted; text-underline-offset:3px;
+  font:600 13px var(--sans); text-decoration:underline dotted; text-underline-offset:3px;
   cursor:help; touch-action:manipulation;
 }
 #purchaseCostsBtn:is(:hover,:focus-visible){color:var(--gold);}
-#purchaseCostsBtn span{font-size:15px;}
+#purchaseCostsBtn span{font-size:19px; line-height:1;}
 #purchaseCostsTip {
   position:fixed; z-index:800; width:min(340px,calc(100vw - 12px));
   max-height:calc(100dvh - 12px); overflow:auto; overscroll-behavior:contain;
@@ -596,16 +602,17 @@ body.in-game .hudDevOverlay .actions{display:none;}
 #devCard .panelScaleContent .devHand{ margin-top:8px; }
 
 .pieceCell{display:flex; align-items:center; justify-content:flex-start; gap:6px; padding:2px 0}
-.pieceLeft{display:flex; align-items:center; gap:8px; min-width:0}
+.pieceLeft{display:flex; align-items:center; gap:4px; min-width:0}
 .pieceIcon{
-  width:22px;
-  height:22px;
+  width:var(--piece-size);
+  height:var(--piece-size);
+  flex:none;
   border-radius:8px;
   background-repeat:no-repeat;
   background-size:200% 200%;
   filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));
 }
-.pieceVal{font-family:var(--mono); font-size:12px; color:rgba(232,238,246,.96)}
+.pieceVal{font-family:var(--mono); font-size:14px; color:rgba(232,238,246,.96)}
 
 /* The bottom dock is redundant with the HUD bar; keep it hidden in-game. */
 body.in-game .hudRollDock{display:none;}
@@ -4941,7 +4948,12 @@ body.settings-sandbox #app #leaveGameBtn {pointer-events:none!important;opacity:
     flex:0 0 auto!important;
   }
   body.in-game:not(.gamePanelsCollapsed) .rightSidebarInner > #rightSidebarResourcesDock {
-    display:block;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) max-content;
+    grid-template-rows:max-content;
+    column-gap:6px;
+    align-content:start;
+    align-items:end;
     overflow-y:auto!important;
     overflow-x:hidden!important;
     scrollbar-width:thin;
@@ -4951,15 +4963,11 @@ body.settings-sandbox #app #leaveGameBtn {pointer-events:none!important;opacity:
     min-height:0;
     gap:8px;
   }
-  /* Keep the hand's count badges in view on shorter displays. */
-  @media (max-height:1100px) {
-    body.in-game:not(.gamePanelsCollapsed) .rightSidebarInner > #rightSidebarResourcesDock {
-      display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:4px;
-    }
-    .rightSidebarInner #purchaseCostsBtn {
-      position:sticky;bottom:0;align-self:end;flex-direction:column;
-      width:48px;padding:4px;gap:1px;
-    }
+  /* Match the scaled token row, including the two pixels of padding on each side. */
+  .rightSidebarInner #purchaseCostsBtn {
+    height:calc((var(--piece-size) + 4px) * var(--tool-ui-scale));
+    padding:0 2px;
+    gap:4px;
   }
 }
 
