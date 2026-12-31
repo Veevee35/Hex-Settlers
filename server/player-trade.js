@@ -22,8 +22,21 @@ function validatePlayerTradeSides(offer, request, resourceKinds = DEFAULT_RESOUR
   return { ok: true };
 }
 
+function setPlayerTradeResponse(trade, playerId, response) {
+  // Older saved offers have responses in seat order but no acceptance history.
+  trade.acceptedOrder ??= Object.keys(trade.responses).filter(id => trade.responses[id] === 'accept');
+  if (response === 'accept') {
+    if (!trade.acceptedOrder.includes(playerId)) trade.acceptedOrder.push(playerId);
+  } else {
+    trade.acceptedOrder = trade.acceptedOrder.filter(id => id !== playerId);
+  }
+  if (response === 'departed') delete trade.responses[playerId];
+  else trade.responses[playerId] = response;
+}
+
 module.exports = {
   DEFAULT_RESOURCE_KINDS,
   overlappingPlayerTradeResource,
   validatePlayerTradeSides,
+  setPlayerTradeResponse,
 };

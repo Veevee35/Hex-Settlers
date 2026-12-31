@@ -103,6 +103,73 @@ test('ranked queue runs a timed server-owned ballot and locks ranked actions', {
 
 });
 
+test('staying ready is a private opt-in for rule and timer changes, never automatic readiness', async (t) => {
+  const port = await unusedPort();
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hex-stay-ready-'));
+  const server = await startServer(port, dataDir);
+  const host = await Peer.connect(port);
+  const guest = await Peer.connect(port);
+  t.after(async () => {
+    host.close();
+    guest.close();
+    await server.stop();
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  });
+  async function register(peer, username) {
+    peer.send({ type: 'auth_register', username, password: 'lobby preference test' });
+    return peer.waitFor(m => m.type === 'auth_ok');
+  }
+  const owner = await register(host, 'ready_host');
+  const player = await register(guest, 'ready_guest');
+  const userId = player.user.id;
+  async function account(viewer, action, body = {}, status = 200) {
+    const response = await fetch(`http://127.0.0.1:${port}/api/account/${action}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: `hexsettlers_session=${viewer.token}` },
+      body: JSON.stringify(body),
+    });
+    assert.equal(response.status, status);
+    return response.json();
+  }
+  assert.equal((await account(player, 'profile', { userId })).profile.stayReadyOnSettingsChange, false);
+  await account(player, 'stay-ready', { enabled: 'false' }, 400);
+  await account(player, 'stay-ready', { enabled: true });
+  assert.equal((await account(player, 'profile', { userId })).profile.stayReadyOnSettingsChange, true);
+  assert.equal((await account(player, 'users')).stayReadyOnSettingsChange, true);
+  assert.equal((await account(owner, 'profile', { userId })).profile.stayReadyOnSettingsChange, undefined);
+  const saved = JSON.parse(fs.readFileSync(path.join(dataDir, 'users.json'), 'utf8'));
+  assert.equal(saved.users.find(user => user.id === userId).stayReadyOnSettingsChange, true);
+
+  host.send({ type: 'create_room' });
+  const { room } = await host.waitFor(m => m.type === 'joined');
+  guest.send({ type: 'join_room', code: room.code });
+  const joined = await guest.waitFor(m => m.type === 'joined');
+  const guestReady = snapshot => snapshot.players.find(p => p.id === userId).ready;
+  assert.equal(guestReady(joined.room), false);
+  const waitRoom = condition => host.waitFor(m => m.type === 'room' && condition(m.room));
+  host.send({ type: 'set_ready', ready: true });
+  guest.send({ type: 'set_ready', ready: true });
+  await waitRoom(r => r.players.length === 2 && r.players.every(p => p.ready));
+  const changeLimit = async discardLimit => {
+    host.send({ type: 'set_rules', rules: { discardLimit } });
+    return (await waitRoom(r => r.rules.discardLimit === discardLimit)).room;
+  };
+  const updated = await changeLimit(12);
+  assert.equal(updated.players.find(p => p.id === owner.user.id).ready, false);
+  assert.equal(guestReady(updated), true);
+  host.send({ type: 'set_rules', timerPlayerId: userId, actionMs: 15000 });
+  const timer = await waitRoom(r => r.rules.playerActionMs?.[userId] === 15000);
+  assert.equal(guestReady(timer.room), true);
+
+  guest.send({ type: 'set_ready', ready: false });
+  await waitRoom(r => r.rules.playerActionMs?.[userId] === 15000 && !guestReady(r));
+  assert.equal(guestReady(await changeLimit(13)), false);
+  guest.send({ type: 'set_ready', ready: true });
+  await waitRoom(r => r.rules.discardLimit === 13 && guestReady(r));
+  await account(player, 'stay-ready', { enabled: false });
+  assert.equal(guestReady(await changeLimit(14)), false);
+});
+
 test('unranked End Game with AI opponents waits five seconds and allows the proposer to withdraw', { timeout: 20_000 }, async (t) => {
   const port = await unusedPort();
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hex-settlers-ai-end-vote-'));
@@ -239,19 +306,24 @@ test('six-player trades reach hosts and non-hosts promptly with private hands pr
   await peers[5].waitFor(message => message.type === 'error' && message.tradeId === tradeId && message.error === 'Insufficient Resources');
   const pending = await peers[5].waitFor(message => message.type === 'state' && message.state.pendingTrade?.id === tradeId);
   assert.equal(pending.state.pendingTrade.responses[guestId], null);
+  assert.deepEqual(pending.state.pendingTrade.acceptedOrder, []);
   assert.equal(pending.state.stats.trades.byPlayer[guestId].successful, 0);
   states = await actionFrom(1, { kind: 'propose_trade', replaceTradeId: tradeId, offer: { brick: 1 }, request: { ore: 1 } }, state => state.pendingTrade?.id > tradeId);
   tradeId = states[0].pendingTrade.id;
   for (let round = 0; round < 4; round++) {
-    for (const index of [0, 2, 3, 4, 5]) {
+    const responseOrder = [5, 2, 0, 4, 3];
+    for (const index of responseOrder) {
       const accept = round % 2 === 0;
       const playerId = accounts[index].user.id;
-      await actionFrom(index, { kind: 'respond_trade', tradeId, accept }, state => state.pendingTrade?.responses[playerId] === (accept ? 'accept' : 'reject'));
+      states = await actionFrom(index, { kind: 'respond_trade', tradeId, accept }, state => state.pendingTrade?.responses[playerId] === (accept ? 'accept' : 'reject'));
     }
+    const expected = round % 2 === 0 ? responseOrder.map(index => accounts[index].user.id) : [];
+    for (const state of states) assert.deepEqual(state.pendingTrade.acceptedOrder, expected);
   }
   states = await actionFrom(1, { kind: 'propose_trade', replaceTradeId: tradeId, offer: { lumber: 1 }, request: { grain: 1 } }, state => state.pendingTrade?.id > tradeId);
   tradeId = states[0].pendingTrade.id;
   assert.ok(Object.values(states[0].pendingTrade.responses).every(response => response === null));
+  assert.deepEqual(states[0].pendingTrade.acceptedOrder, []);
   const responderId = accounts[5].user.id;
   states = await actionFrom(5, { kind: 'respond_trade', tradeId, accept: true }, state => state.pendingTrade?.responses[responderId] === 'accept');
   assert.equal(states[1].stats.trades.byPlayer[proposerId].successful, 0);

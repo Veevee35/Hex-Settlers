@@ -159,6 +159,8 @@
     rightSidebarInner: $('rightSidebarInner'),
     rightSidebarResourcesDock: $('rightSidebarResourcesDock'),
     rightSidebarResourcesBody: $('rightSidebarResourcesBody'),
+    purchaseCostsBtn: $('purchaseCostsBtn'),
+    purchaseCostsTip: $('purchaseCostsTip'),
     logBtn: $('logBtn'),
     rulesBtn: $('rulesBtn'),
     diceBtn: $('diceBtn'),
@@ -1389,7 +1391,7 @@
   const AUDIO_SFX_DEFS = [
     { key: 'master', label: 'Master Volume' },
     { key: 'turn_bell', label: 'Turn Bell' },
-    { key: 'paired_turn', label: 'Paired Turn' },
+    { key: 'paired_turn', label: 'Extra Turn' },
     { key: 'dice_roll_self', label: 'Your Dice Roll' },
     { key: 'dice_roll_others', label: "Other Players' Dice Rolls" },
     { key: 'gold_field_production', label: 'Gold Field Production' },
@@ -5200,6 +5202,7 @@ function syncPostgameToState() {
     scheduleLogDevSplit();
     syncFloatingResourcesPanel(false);
     ui.rightSidebar.classList.add('hidden');
+    if (ui.purchaseCostsTip) ui.purchaseCostsTip.hidden = true;
     if (ui.rightSidebarResourcesDock && ui.rightSidebarResourcesDock.parentNode !== ui.rightSidebarInner) ui.rightSidebarInner.appendChild(ui.rightSidebarResourcesDock);
     if (!rightSidebarDock.isDocked) return;
     rightSidebarDock.isDocked = false;
@@ -5784,6 +5787,7 @@ function syncPostgameToState() {
 
     handleEl.addEventListener('pointerup', endDrag);
     handleEl.addEventListener('pointercancel', endDrag);
+    handleEl.addEventListener('lostpointercapture', endDrag);
   }
 
   function normalizeAudioSfxPercent(v) {
@@ -8179,6 +8183,23 @@ function refreshLobbyJoinLinkUi() {
   }
 
   // Modal helpers
+  const modalBox = ui.modalTitle.parentElement;
+  const modalDragHandle = document.createElement('div');
+  modalDragHandle.className = 'modalDragHandle';
+  makeDraggablePanel(modalBox, modalDragHandle, null);
+
+  function keepModalInView() {
+    if (!ui.modal.classList.contains('movableModal') || modalBox.style.position !== 'fixed') return;
+    const rect = modalBox.getBoundingClientRect();
+    const bounds = draggablePanelBounds(modalBox, rect.width, rect.height);
+    modalBox.style.left = Math.max(bounds.minLeft, Math.min(rect.left, bounds.maxLeft)) + 'px';
+    modalBox.style.top = Math.max(bounds.minTop, Math.min(rect.top, bounds.maxTop)) + 'px';
+  }
+  window.addEventListener('resize', keepModalInView);
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(keepModalInView).observe(modalBox);
+  }
+
   function closeModal() {
     if (modalLocked) return;
 
@@ -8204,6 +8225,7 @@ function refreshLobbyJoinLinkUi() {
     } catch (_) {}
 
     ui.modal.classList.add('hidden');
+    ui.modal.classList.remove('movableModal');
     ui.modalTitle.textContent = '';
     ui.modalBody.innerHTML = '';
     ui.modalActions.innerHTML = '';
@@ -8233,8 +8255,19 @@ function refreshLobbyJoinLinkUi() {
     closeModal();
   }
 
-  function openModal({ title, bodyNode, actions }) {
-    ui.modalTitle.textContent = title || '';
+  function openModal({ title, bodyNode, actions, movable = false }) {
+    // The shared box keeps its position through live offer updates only.
+    if (!movable || !ui.modal.classList.contains('movableModal')) {
+      for (const key of ['position', 'left', 'top', 'right', 'bottom']) modalBox.style.removeProperty(key);
+      delete modalBox.dataset.popupDragged;
+    }
+    ui.modal.classList.toggle('movableModal', movable);
+    if (movable) {
+      modalDragHandle.textContent = title;
+      ui.modalTitle.replaceChildren(modalDragHandle);
+    } else {
+      ui.modalTitle.textContent = title || '';
+    }
     ui.modalBody.innerHTML = '';
     if (bodyNode) ui.modalBody.appendChild(bodyNode);
     ui.modalActions.innerHTML = '';
@@ -8264,6 +8297,37 @@ function refreshLobbyJoinLinkUi() {
     const value = Number(timestamp || 0);
     if (!value) return 'Never';
     try { return new Date(value).toLocaleString(); } catch (_) { return 'Unknown'; }
+  }
+
+  function createStayReadyToggle(preferences) {
+    const section = adminElement('div', 'userManagementSection stayReadyPreference');
+    const label = document.createElement('label');
+    const toggle = document.createElement('input');
+    toggle.type = 'checkbox';
+    toggle.checked = preferences.stayReadyOnSettingsChange === true;
+    label.append(toggle, adminElement('strong', '', 'Stay ready when game settings change'));
+    const status = adminElement('div', 'smallNote');
+    status.setAttribute('role', 'status');
+    const describeSetting = () => preferences.stayReadyOnSettingsChange
+      ? 'Select Ready once per lobby. You can still choose Unready at any time.'
+      : 'You’ll need to select Ready again after a rule or timer changes.';
+    status.textContent = describeSetting();
+    toggle.addEventListener('change', async () => {
+      toggle.disabled = true;
+      status.textContent = 'Saving…';
+      try {
+        const result = await accountApi('stay-ready', { enabled: toggle.checked });
+        preferences.stayReadyOnSettingsChange = result.stayReadyOnSettingsChange;
+        status.textContent = describeSetting();
+      } catch (error) {
+        status.textContent = error.message || 'Could not save your lobby preference.';
+      } finally {
+        toggle.checked = preferences.stayReadyOnSettingsChange === true;
+        toggle.disabled = false;
+      }
+    });
+    section.append(label, status);
+    return section;
   }
 
   function openPlayerProfile(profile) {
@@ -8324,6 +8388,7 @@ function refreshLobbyJoinLinkUi() {
       grid.appendChild(item);
     }
     body.appendChild(grid);
+    if (profile.id === authUser?.id) body.appendChild(createStayReadyToggle(profile));
     const footer = document.createElement('div');
     footer.className = 'playerProfileFooter';
     const memberSince = Number(profile.createdAt || 0);
@@ -8849,6 +8914,7 @@ function refreshLobbyJoinLinkUi() {
           nameInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); nameButton.click(); } });
           nameSection.append(nameHeading, nameInput, nameNote, nameButton, nameStatus);
           controls.appendChild(nameSection);
+          controls.appendChild(createStayReadyToggle(result));
 
           const oauthSection = document.createElement('div');
           oauthSection.className = 'userManagementSection';
@@ -10332,6 +10398,8 @@ function refreshLobbyJoinLinkUi() {
     renderLogList(list, true);
   }
 
+  const EXTRA_TURN_RULE = 'When your normal turn ends, the third active player to your left gets an Extra Turn. They take only the action phase, skipping the roll and production. They can trade only with the bank or through ports. The next player to your left then rolls.';
+  const EXTRA_TURN_TRADE_RULE = 'During an Extra Turn, you can trade only with the bank or through ports.';
   const LOBBY_RULES_SCENARIOS = Object.freeze({
     four_islands: {
       label: 'Four Islands',
@@ -10348,15 +10416,14 @@ function refreshLobbyJoinLinkUi() {
     },
     six_islands: {
       label: 'Six Islands',
-      summary: 'A larger Seafarers map for five or six players, with paired action turns.',
+      summary: 'A larger Seafarers map for five or six players using the Extra Turn rule.',
       setup: [
         'Five or six players complete normal snake-order Seafarers setup, placing a road or ship after each settlement.',
         'The bank starts with the selected 5–6-player supply and the board uses the expanded port layout.',
       ],
       rules: [
         'The first settlement a player builds on each new island after setup is worth 2 bonus victory points.',
-        'Paired-turn rules apply: Player 1 rolls and acts, then Player 2 receives an action-only turn and may trade only with the bank.',
-        'Player 2 is the third remaining player to the left of Player 1. Play then advances to the next Player 1.',
+        EXTRA_TURN_RULE,
       ],
     },
     through_the_desert: {
@@ -10375,7 +10442,7 @@ function refreshLobbyJoinLinkUi() {
     },
     through_the_desert_56: {
       label: 'Through the Desert',
-      summary: 'The expanded desert scenario adds multiple regions to explore and uses paired action turns.',
+      summary: 'The expanded desert scenario adds multiple regions to explore and uses the Extra Turn rule.',
       setup: [
         'Five or six players place both starting settlements in the allowed starting area and may follow each with a connected road or ship.',
         'Gold Field intersections cannot be used for starting settlements.',
@@ -10384,7 +10451,7 @@ function refreshLobbyJoinLinkUi() {
       rules: [
         'The first settlement a player builds on each new island after setup is worth 2 bonus victory points.',
         'Eligible desert regions can each be claimed for a 2-point exploration bonus. A single settlement can claim at most one region bonus.',
-        'Paired-turn rules apply: Player 1 rolls and acts, then Player 2 receives an action-only turn and may trade only with the bank.',
+        EXTRA_TURN_RULE,
       ],
     },
     fog_island: {
@@ -10403,7 +10470,7 @@ function refreshLobbyJoinLinkUi() {
     },
     fog_island_56: {
       label: 'Fog Island',
-      summary: 'The expanded hidden-map scenario combines fog exploration with paired action turns.',
+      summary: 'The expanded hidden-map scenario combines fog exploration with the Extra Turn rule.',
       setup: [
         'Five or six players place both starting settlements on the revealed starting islands.',
         'Unrevealed fog is treated as sea until it is explored.',
@@ -10412,14 +10479,15 @@ function refreshLobbyJoinLinkUi() {
         'Placing or moving a road or ship beside fog reveals exactly one adjacent hidden tile, starting from a revealed edge.',
         'A revealed resource tile grants 1 matching resource if available; Gold prompts a choice; sea grants nothing.',
         'The pirate starts on revealed sea and cannot be moved onto an unrevealed fog tile.',
-        'When exploration victory points are enabled, the first settlement a player builds on each newly revealed land mass after setup awards 2 bonus victory points. Paired-turn rules apply, and Player 2 may trade only with the bank.',
+        'When exploration victory points are enabled, the first settlement a player builds on each newly revealed land mass after setup awards 2 bonus victory points.',
+        EXTRA_TURN_TRADE_RULE,
       ],
     },
     eight_islands_78: {
       label: 'Eight Islands (7–8)',
       summary: 'Eight separate island regions on a 79-hex Seafarers map with 40 production discs.',
-      setup: ['Seven or eight players establish starting settlements across the island groups.', 'The game uses 11 ports and expanded paired-turn play.'],
-      rules: ['Land types and number discs are randomized while preserving the eight-island arrangement.', 'Exploring islands may award settlement bonuses when enabled.', 'Paired-turn rules apply.'],
+      setup: ['Seven or eight players establish starting settlements across the island groups.', 'The game uses 11 ports.'],
+      rules: ['Land types and number discs are randomized while preserving the eight-island arrangement.', 'Exploring islands may award settlement bonuses when enabled.', EXTRA_TURN_RULE],
     },
     through_the_desert_78: {
       label: 'Through the Desert (7–8)',
@@ -10431,7 +10499,7 @@ function refreshLobbyJoinLinkUi() {
       label: 'Fog Island (7–8)',
       summary: 'Sail toward 23 hidden central tiles; four conceal sea, four conceal Gold Fields, and fifteen conceal resources.',
       setup: ['Seven or eight players begin on known, visible islands.', 'The center is hidden at game start, regardless of the uploaded template’s visible center.'],
-      rules: ['Placing a ship or road at a fog edge reveals an adjacent tile and its number disc.', 'Discovering resources awards one card from the bank, Gold Fields prompt a choice, and sea grants no card.', 'The pirate cannot start on or enter an unrevealed fog tile. Paired turns apply.'],
+      rules: ['Placing a ship or road at a fog edge reveals an adjacent tile and its number disc.', 'Discovering resources awards one card from the bank, Gold Fields prompt a choice, and sea grants no card.', 'The pirate cannot start on or enter an unrevealed fog tile.', EXTRA_TURN_RULE],
     },
     scattered_tiles_78: {
       label: 'Scattered Tiles (7–8)',
@@ -10505,7 +10573,7 @@ function refreshLobbyJoinLinkUi() {
     },
     cartographer_56_manual: {
       label: 'Cartographer',
-      summary: 'Five or six players draft the expanded board, then play it using paired action turns.',
+      summary: 'Five or six players draft the expanded board, then play using the Extra Turn rule.',
       setup: [
         'Before settlement setup, players take turns placing one tile from their inventory into a legal map position.',
         'After the draft, number tokens, robber, pirate, and ports are randomized; normal expanded Seafarers setup follows.',
@@ -10513,7 +10581,7 @@ function refreshLobbyJoinLinkUi() {
       rules: [
         'The first settlement a player builds on each new land mass after setup is worth 2 bonus victory points.',
         'Desert tiles divide land masses for exploration scoring, so settling on land beyond a desert barrier can earn that bonus.',
-        'Paired-turn rules apply after setup, and Player 2 may trade only with the bank.',
+        EXTRA_TURN_TRADE_RULE,
         'All common Seafarers ship, pirate, Gold Field, building, trade, and development-card rules still apply.',
       ],
     },
@@ -10540,7 +10608,7 @@ function refreshLobbyJoinLinkUi() {
       rules: [
         'The first settlement a player builds on each new land mass after setup is worth 2 bonus victory points.',
         'Desert tiles divide land masses for exploration scoring, so settling on land beyond a desert barrier can earn that bonus.',
-        'Paired-turn rules apply after setup, and Player 2 may trade only with the bank.',
+        EXTRA_TURN_TRADE_RULE,
         'All common Seafarers ship, pirate, Gold Field, building, trade, and development-card rules apply.',
       ],
     },
@@ -10569,7 +10637,7 @@ function refreshLobbyJoinLinkUi() {
       rules: [
         'When exploration points are enabled, the first settlement on each new island or desert-separated land mass after setup awards 2 bonus victory points.',
         'After the custom board is locked, normal Seafarers placement, ship, pirate, Gold Field, trade, and development-card rules apply wherever the painted terrain permits them.',
-        'Paired-turn 5–6-player rules apply, and Player 2 may trade only with the bank.',
+        EXTRA_TURN_TRADE_RULE,
         'This sandbox uses the lobby’s selected victory target, timers, bank size, discard limit, and development deck.',
       ],
     },
@@ -10652,6 +10720,17 @@ function refreshLobbyJoinLinkUi() {
       playSeconds: Math.round(30 * speedFactor),
       microSeconds: Math.round(15 * speedFactor),
     };
+  }
+
+  const DEV_CARD_COST = { wool: 1, grain: 1, ore: 1 };
+  function purchaseCosts(isSeafarers) {
+    return [
+      ['Road', { brick: 1, lumber: 1 }, 'Extends your land network.'],
+      ...(isSeafarers ? [['Ship', { lumber: 1, wool: 1 }, 'Extends your route along sea or coastal edges.']] : []),
+      ['Settlement', { brick: 1, lumber: 1, wool: 1, grain: 1 }, 'Build on an empty legal intersection connected to your route.'],
+      ['City', { grain: 2, ore: 3 }, 'Upgrade one of your existing settlements.'],
+      ['Development card', DEV_CARD_COST, 'Draw the top card from the selected deck.'],
+    ];
   }
 
   function rulesGuideNode(tag, className, textValue) {
@@ -10776,7 +10855,7 @@ function refreshLobbyJoinLinkUi() {
       ...(guide.isSeafarers ? [['Exploration VP', guide.explorationPointsEnabled ? 'Enabled' : 'Disabled']] : []),
       ['Timers', `${guide.speedLabel}: ${guide.setupSeconds}s / ${guide.playSeconds}s / ${guide.microSeconds}s`],
       ['Dev deck', `${guide.devDeckSize} cards`],
-      ['Turn style', guide.isPaired ? 'Paired expanded-map turns' : 'Standard turns'],
+      ['Turn style', guide.isPaired ? 'Extra Turn' : 'Standard turns'],
     ];
     for (const [label, value] of statItems) {
       const card = rulesGuideNode('div', 'rulesGuideStat');
@@ -10807,7 +10886,7 @@ function refreshLobbyJoinLinkUi() {
       'When setup finishes, the first player begins the first normal turn.',
     ], true);
 
-    const turn = makeRulesGuideSection(ui.rulesPageContent, 'rules-turn', 'Turn process', guide.isPaired ? 'Expanded maps use a full Player 1 turn followed by an action-only Player 2 turn.' : 'A normal turn has a roll followed by an action phase.');
+    const turn = makeRulesGuideSection(ui.rulesPageContent, 'rules-turn', 'Turn process', guide.isPaired ? 'On expanded maps, another player takes an Extra Turn after each normal turn.' : 'A normal turn has a roll followed by an action phase.');
     appendRulesGuideList(turn, [
       ...(guide.isSeafarers ? ['Before rolling, the active player may play an eligible development card or make their one permitted end-ship move.'] : ['Before rolling, the active player may play an eligible development card.']),
       'Roll both dice. Resolve production, or resolve discards and the robber/pirate when the total is 7.',
@@ -10815,7 +10894,7 @@ function refreshLobbyJoinLinkUi() {
       'Select End Turn when finished. Any unresolved required choice must be completed before play advances.',
     ], true);
     if (guide.isPaired) {
-      appendRulesGuideCallout(turn, 'Paired turns', 'Player 1 rolls and takes a full action phase. If the game has not ended, the third remaining player to Player 1’s left becomes Player 2 and receives an action-only phase with no roll or production. Player 2 may trade with the bank but not with other players. Play then advances to the next Player 1.', 'accent');
+      appendRulesGuideCallout(turn, 'Extra Turn', EXTRA_TURN_RULE, 'accent');
     }
 
     const production = makeRulesGuideSection(ui.rulesPageContent, 'rules-production', 'Production and rolling 7', 'A producing tile pays the owners of adjacent settlements and cities when its number is rolled.');
@@ -10829,14 +10908,8 @@ function refreshLobbyJoinLinkUi() {
 
     const building = makeRulesGuideSection(ui.rulesPageContent, 'rules-building', 'Building costs and placement', 'Pay resources to the bank, then choose a highlighted legal location.');
     const costs = rulesGuideNode('div', 'rulesGuideCosts');
-    const costItems = [
-      ['Road', '1 brick + 1 lumber', 'Extends your land network.'],
-      ...(guide.isSeafarers ? [['Ship', '1 lumber + 1 wool', 'Extends your route along sea or coastal edges.']] : []),
-      ['Settlement', '1 brick + 1 lumber + 1 wool + 1 grain', 'Build on an empty legal intersection connected to your route.'],
-      ['City', '2 grain + 3 ore', 'Upgrade one of your settlements; cities cannot be placed directly.'],
-      ['Development card', '1 wool + 1 grain + 1 ore', 'Draw the top card from the selected deck.'],
-    ];
-    for (const [name, cost, note] of costItems) {
+    for (const [name, amounts, note] of purchaseCosts(guide.isSeafarers)) {
+      const cost = Object.entries(amounts).map(([key, qty]) => `${qty} ${key}`).join(' + ');
       const card = rulesGuideNode('div', 'rulesGuideCost');
       card.appendChild(rulesGuideNode('h3', '', name));
       card.appendChild(rulesGuideNode('div', 'rulesGuideCostValue', cost));
@@ -10864,7 +10937,7 @@ function refreshLobbyJoinLinkUi() {
       'Player trade: propose the resources you will give and receive. Another player may accept while the offer remains open.',
       'After a successful player trade, 10 seconds are added to the initiating player’s current turn.',
       'The turn timer continues while any trade window is open.',
-      ...(guide.isPaired ? ['Player 2’s action-only turn permits bank and port trades but not player-to-player trades.'] : []),
+      ...(guide.isPaired ? [EXTRA_TURN_TRADE_RULE] : []),
     ]);
 
     const devCards = makeRulesGuideSection(ui.rulesPageContent, 'rules-dev-cards', 'Development cards', guide.devDeckDescription + '.');
@@ -10902,7 +10975,7 @@ function refreshLobbyJoinLinkUi() {
       'If a title holder leaves, the departed player remains the recorded holder and keeps its 2 points in the game state until a remaining player uniquely and strictly surpasses the recorded total.',
     ]);
 
-    const map = makeRulesGuideSection(ui.rulesPageContent, 'rules-map', 'Selected map rules', guide.isSeafarers ? guide.scenario.summary : (guide.isPaired ? 'The expanded Classic board supports five or six players and uses paired action turns.' : 'Classic uses the standard land-only board, robber, roads, settlements, cities, ports, and development cards.'));
+    const map = makeRulesGuideSection(ui.rulesPageContent, 'rules-map', 'Selected map rules', guide.isSeafarers ? guide.scenario.summary : (guide.isPaired ? 'The expanded Classic board uses the Extra Turn rule.' : 'Classic uses the standard land-only board, robber, roads, settlements, cities, ports, and development cards.'));
     if (guide.isSeafarers) {
       map.appendChild(rulesGuideNode('h3', 'rulesGuideSubheading', 'Scenario setup'));
       appendRulesGuideList(map, guide.scenario.setup);
@@ -10922,14 +10995,14 @@ function refreshLobbyJoinLinkUi() {
       ]);
     } else if (guide.isPaired) {
       appendRulesGuideList(map, [
-        'The expanded board requires five or six players, uses the larger bank default and 11 ports, and has no ships, pirate, Gold Fields, or island bonuses.',
-        'Player 1 rolls and takes a full action phase. Player 2 then takes an action-only phase and may trade only with the bank.',
+        `The expanded board requires ${guide.playerRange} players, uses the larger bank default and 11 ports, and has no ships, pirate, Gold Fields, or island bonuses.`,
+        EXTRA_TURN_RULE,
         'All other Classic production, robber, building, port, development-card, title, and victory rules apply.',
       ]);
     } else {
       appendRulesGuideList(map, [
         'Classic supports two to four players and uses land routes only.',
-        'There are no ships, pirate, Gold Fields, fog tiles, exploration bonuses, or paired turns.',
+        'There are no ships, pirate, Gold Fields, fog tiles, or exploration bonuses. The Extra Turn rule is off.',
         'The default victory target is 10, but this game uses the selected target shown above.',
       ]);
     }
@@ -11100,7 +11173,7 @@ function refreshLobbyJoinLinkUi() {
       const note = document.createElement('div');
       note.className = 'smallNote';
       note.style.marginTop = '10px';
-      note.textContent = 'Paired turns: Player 1 rolls + takes a full action phase. If they do not win, Player 2 takes an action phase (bank trade only). The third player to the left of Player 1 is Player 2. After Player 2 ends, pass to the next Player 1.';
+      note.textContent = EXTRA_TURN_RULE;
       content.appendChild(note);
     }
 
@@ -12401,11 +12474,11 @@ function refreshLobbyJoinLinkUi() {
         : (r.seafarersScenario || 'four_islands');
       const scenLabel = LOBBY_RULES_SCENARIOS[scen]?.label || `Unknown scenario (${scen})`;
       const is56 = mmL === 'classic56';
-      const mapLabel = mmL === 'seafarers78' ? `seafarers 7–8 (${scenLabel.toLowerCase()}, paired turns)`
-        : mmL === 'classic78' ? 'classic 7–8 (paired turns)'
-        : mmL === 'seafarers56' ? `seafarers 5–6 (${scenLabel.toLowerCase()}, paired turns)`
+      const mapLabel = mmL === 'seafarers78' ? `seafarers 7–8 (${scenLabel.toLowerCase()}, Extra Turn)`
+        : mmL === 'classic78' ? 'classic 7–8 (Extra Turn)'
+        : mmL === 'seafarers56' ? `seafarers 5–6 (${scenLabel.toLowerCase()}, Extra Turn)`
         : mmL === 'seafarers' ? `seafarers (${scenLabel})`
-        : is56 ? 'classic 5–6 (paired turns)' : 'classic';
+        : is56 ? 'classic 5–6 (Extra Turn)' : 'classic';
       const vpWin = Math.floor(Number(r.victoryPointsToWin ?? r.victoryTarget ?? defaultVictoryPointsFor(r)));
       const ddMode = Math.floor(Number(r.devDeckMode ?? 25));
       const ddCards = (ddMode === 13 || ddMode === 25 || ddMode === 38) ? ddMode : 25;
@@ -14545,7 +14618,7 @@ function refreshLobbyJoinLinkUi() {
       const used = state && state.shipMoveUsed && state.shipMoveUsed[myPlayerId] === state.turnNumber;
       if (used) { setError('You have already moved a ship this turn.'); return; }
       if (shipWasPlacedThisOpportunityClient(edgeId)) {
-        setError('A ship just placed cannot be moved until your next turn or extra turn.');
+        setError('A ship just placed cannot be moved until your next turn or Extra Turn.');
         return;
       }
     } catch (_) {}
@@ -14788,18 +14861,12 @@ function updateTimerInfo() {
       ? state.special.forPlayerId
       : state.currentPlayerId;
     const who = (state.players || []).find(p => p.id === timedPlayerId)?.name || '—';
-    let pairTag = '';
-    try {
-      const mm = String((state && state.rules && state.rules.mapMode) || '').toLowerCase();
-      const is56 = (mm === 'classic56' || mm === 'classic_5_6' || mm === 'classic-5-6' || mm === 'classic5_6' || mm === 'classic5-6');
-      if (is56 && state && state.paired && state.paired.stage && phaseKey === 'main-actions') {
-        pairTag = ` · ${state.paired.stage === 'p2' ? 'P2' : 'P1'}`;
-      }
-    } catch (_) {}
+    const isExtraTurn = !isGoldChoice && phaseKey === 'main-actions' && state.paired?.enabled && state.paired.stage === 'p2';
     const timerStatus = state.paused
       ? 'Paused'
+      : isExtraTurn ? (window.HexSettlersLanguages?.t('Extra Turn') || 'Extra Turn')
       : (isGoldChoice ? 'Gold choice' : 'Turn');
-    const meta = `${timerStatus}: ${who}${pairTag} · ${phaseLabel}`;
+    const meta = `${timerStatus}: ${who} · ${phaseLabel}`;
     if (metaEl) metaEl.textContent = meta;
 
   }
@@ -15042,9 +15109,8 @@ if (ui.moveShipBtn) {
 
     // Dev cards
     const me = myPlayer();
-    const devCost = { wool: 1, grain: 1, ore: 1 };
     const deckOk = (state.devDeckCount ?? 0) > 0;
-    ui.buyDevBtn.disabled = !(myTurn && state.phase === 'main-actions' && deckOk && me && canAffordClient(me.resources, devCost));
+    ui.buyDevBtn.disabled = !(myTurn && state.phase === 'main-actions' && deckOk && me && canAffordClient(me.resources, DEV_CARD_COST));
 
     // setup/robber uses click mode implicitly
     if (setupSettlement) {
@@ -15091,6 +15157,74 @@ if (ui.moveShipBtn) {
     }
     updateTimerInfo();
   }
+
+  // Keep both nodes outside the frequently rebuilt hand. The tooltip also
+  // lives outside the scrollable dock so its edges are never clipped by it.
+  function setupPurchaseCosts() {
+    const { purchaseCostsBtn: button, purchaseCostsTip: tip } = ui;
+    if (!button || !tip) return;
+    let pinned = false;
+    function hide() {
+      pinned = false;
+      tip.hidden = true;
+    }
+    function show() {
+      if (!tip.hidden) return;
+      pinned = false;
+      tip.replaceChildren();
+      const ships = String(state?.rules?.mapMode || '').startsWith('seafarers');
+      for (const [name, amounts] of purchaseCosts(ships)) {
+        const row = rulesGuideNode('div', 'purchaseCostRow');
+        row.appendChild(rulesGuideNode('strong', '', name));
+        for (const [resource, qty] of Object.entries(amounts)) {
+          const item = rulesGuideNode('span', 'purchaseCostItem', qty);
+          const icon = document.createElement('img');
+          icon.src = getTextureAssetUrl(`Ports/${resource}.png`);
+          icon.alt = resource;
+          icon.draggable = false;
+          item.appendChild(icon);
+          row.appendChild(item);
+        }
+        tip.appendChild(row);
+      }
+      window.HexSettlersLanguages?.localize(tip);
+      tip.hidden = false;
+      const rect = button.getBoundingClientRect();
+      const { width, height } = tip.getBoundingClientRect();
+      let x = rect.left + (rect.width - width) / 2;
+      let y = rect.top - height;
+      if (y < 6) {
+        y = rect.bottom;
+        if (y + height > window.innerHeight - 6 && rect.left >= width + 6) {
+          x = rect.left - width;
+          y = rect.top + (rect.height - height) / 2;
+        }
+      }
+      tip.style.left = `${Math.max(6, Math.min(x, window.innerWidth - width - 6))}px`;
+      tip.style.top = `${Math.max(6, Math.min(y, window.innerHeight - height - 6))}px`;
+    }
+    button.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') show(); });
+    for (const node of [button, tip]) {
+      node.addEventListener('pointerleave', e => {
+        if (!pinned && e.pointerType !== 'touch' && !button.contains(e.relatedTarget) && !tip.contains(e.relatedTarget)) hide();
+      });
+    }
+    button.addEventListener('focus', show);
+    button.addEventListener('blur', hide);
+    button.addEventListener('click', () => {
+      if (pinned) hide();
+      else { show(); pinned = true; }
+    });
+    document.addEventListener('pointerdown', e => {
+      if (!tip.hidden && !button.contains(e.target) && !tip.contains(e.target)) hide();
+    }, true);
+    document.addEventListener('keydown', e => {
+      if (!tip.hidden && e.key === 'Escape') { hide(); e.stopPropagation(); }
+    }, true);
+    document.addEventListener('scroll', e => { if (!tip.hidden && e.target.contains(button)) hide(); }, true);
+    window.addEventListener('resize', hide);
+  }
+  setupPurchaseCosts();
 
   function renderResources() {
     if (!state) return;
@@ -15351,11 +15485,6 @@ if (ui.moveShipBtn) {
     pieceStrip.appendChild(makePieceCellForColor(me.color, 'settlement', pc.settlementsLeft));
     pieceStrip.appendChild(makePieceCellForColor(me.color, 'city', pc.citiesLeft));
     playerRow.appendChild(pieceStrip);
-
-    const cost = document.createElement('div');
-    cost.className = 'rightSidebarNote';
-    cost.textContent = 'Costs: Road (brick+lumber), Ship (lumber+wool), Settlement (brick+lumber+wool+grain), City (2 grain + 3 ore).';
-    playerRow.appendChild(cost);
   }
 
   function renderDevCards() {
@@ -15463,6 +15592,45 @@ if (ui.moveShipBtn) {
     return state?.pendingTrade?.id
       ? `${String(state.roomCode || room?.code || '')}:${state.pendingTrade.id}`
       : '';
+  }
+
+  function updateTradeResponses(grid, trade) {
+    const responses = trade.responses || {};
+    const order = trade.acceptedOrder || Object.keys(responses).filter(id => responses[id] === 'accept');
+    const players = (state.players || []).filter(p => Object.hasOwn(responses, p.id));
+    const rank = p => responses[p.id] === 'accept' ? order.indexOf(p.id) : order.length;
+    players.sort((a, b) => rank(a) - rank(b));
+
+    // Keep existing buttons mounted so another reply can't interrupt a click or keyboard focus.
+    players.forEach((player, index) => {
+      const status = responses[player.id] || 'pending';
+      const old = grid.children[index];
+      if (old && old.dataset.playerId === player.id && old.dataset.status === status) return;
+      const canTrade = myPlayerId === trade.fromId && status === 'accept';
+      const card = document.createElement(canTrade ? 'button' : 'div');
+      card.className = 'ptResponseCard' + (canTrade ? ' btn primary' : '');
+      card.dataset.playerId = player.id;
+      card.dataset.status = status;
+      card.title = player.name;
+      const label = document.createElement('span');
+      label.className = 'ptResponseLabel';
+      label.textContent = canTrade ? 'Trade with' : status === 'accept' ? 'Accepted' : status === 'reject' ? 'Rejected' : 'Pending';
+      const name = document.createElement('span');
+      name.className = 'ptResponseName';
+      const badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.style.background = player.color;
+      const text = document.createElement('span');
+      text.textContent = player.name || 'Player';
+      name.append(badge, text);
+      card.append(label, name);
+      if (canTrade) {
+        card.type = 'button';
+        card.addEventListener('click', () => sendGameAction({ kind: 'finalize_trade', tradeId: trade.id, withPlayerId: player.id }));
+      }
+      if (old) grid.replaceChild(card, old);
+      else grid.appendChild(card);
+    });
   }
 
   function canViewPendingTrade() {
@@ -15792,11 +15960,16 @@ if (ui.moveShipBtn) {
     // Timer checks and unrelated state packets must not replace buttons under a
     // player's pointer or keyboard focus. Rebuild only when the offer changes.
     const insufficientResources = insufficientTradeKey === pendingTradeKey();
-    const contentKey = JSON.stringify([pendingTradeKey(), t, state.paused, insufficientResources,
+    const contentKey = JSON.stringify([pendingTradeKey(), t.fromId, t.offer, t.request,
+      Object.keys(t.responses || {}), myPlayerId, state.paused, insufficientResources,
       (state.players || []).map(p => [p.id, p.name, p.color])]);
     lastTradePromptKeySeen = pendingTradeKey();
     pendingTradePromptId = 0;
-    if (modalType === 'pendingTrade' && !ui.modal.classList.contains('hidden') && contentKey === pendingTradeModalKey) return;
+    if (modalType === 'pendingTrade' && !ui.modal.classList.contains('hidden') && contentKey === pendingTradeModalKey) {
+      const grid = ui.modalBody.querySelector('.ptStatusGrid');
+      if (grid) updateTradeResponses(grid, t);
+      return;
+    }
     pendingTradeModalKey = contentKey;
 
     const proposer = (state.players || []).find(p => p.id === t.fromId) || null;
@@ -15850,46 +16023,12 @@ if (ui.moveShipBtn) {
     head.appendChild(chips);
     box.appendChild(head);
 
-    // --- Grid: player response statuses. Voting controls live in the modal's
-    // bottom action row so every responder uses the same clear controls.
-    const grid = document.createElement('div');
-    grid.className = 'ptGrid ptStatusGrid';
-
-    const h1 = document.createElement('div');
-    h1.className = 'ptCell ptHeader';
-    h1.textContent = '';
-    const h2 = document.createElement('div');
-    h2.className = 'ptCell ptHeader';
-    h2.textContent = 'Response';
-    grid.appendChild(h1); grid.appendChild(h2);
-
-    const responses = (t.responses || {});
+    // One fixed-size slot per responder. Acceptances fill from the left.
     const isProposer = myPlayerId === t.fromId;
-
-    for (const p of (state.players || [])) {
-      const nameCell = document.createElement('div');
-      nameCell.className = 'ptCell ptNameCell';
-      const rowBadge = document.createElement('div');
-      rowBadge.className = 'badge';
-      rowBadge.style.background = p.color;
-      const rowName = document.createElement('div');
-      rowName.className = 'ptRowName';
-      rowName.textContent = p.name;
-      nameCell.appendChild(rowBadge);
-      nameCell.appendChild(rowName);
-
-      const statusCell = document.createElement('div');
-      const status = p.id === t.fromId ? 'offering' : (responses[p.id] || 'pending');
-      statusCell.className = `ptCell ptResponseStatus ${status}`;
-      statusCell.textContent = status === 'accept' ? 'Accepted'
-        : status === 'reject' ? 'Rejected'
-          : status === 'offering' ? 'Offering'
-            : 'Pending';
-
-      grid.appendChild(nameCell);
-      grid.appendChild(statusCell);
-    }
-
+    const grid = document.createElement('div');
+    grid.className = 'ptStatusGrid';
+    grid.setAttribute('aria-live', 'polite');
+    updateTradeResponses(grid, t);
     box.appendChild(grid);
     const closeHint = document.createElement('div');
     closeHint.className = 'smallNote';
@@ -15916,14 +16055,6 @@ if (ui.moveShipBtn) {
           });
         }
       });
-      const acceptedPlayers = (state.players || []).filter((player) => player && responses[player.id] === 'accept');
-      for (const player of acceptedPlayers) {
-        modalActions.push({
-          label: `Trade with ${player.name || 'Player'}`,
-          primary: true,
-          onClick: () => sendGameAction({ kind: 'finalize_trade', tradeId: t.id, withPlayerId: player.id }),
-        });
-      }
     } else {
       const respond = (accept) => {
         if (accept && !canAffordClient(myPlayer()?.resources, t.request)) {
@@ -15942,6 +16073,7 @@ if (ui.moveShipBtn) {
 
     openModal({
       title: 'Player Trade',
+      movable: true,
       bodyNode: wrap,
       actions: modalActions
     });
@@ -16073,7 +16205,7 @@ if (ui.moveShipBtn) {
   function openPlayerTradeModal(opts = null) {
     if (!canOpenPlayerTrade()) return;
     if (isLocalPairedExtraTurn(state)) {
-      setError('Player-to-player trades are unavailable during the extra action turn.');
+      setError('Player-to-player trades are unavailable during an Extra Turn.');
       return;
     }
     const me = myPlayer();
@@ -16255,6 +16387,7 @@ if (ui.moveShipBtn) {
     modalType = 'playerTradeCompose';
     openModal({
       title: reviseOfTradeId ? 'Revise Trade' : 'Player Trade',
+      movable: true,
       bodyNode: wrap,
       actions: [
         { label: 'Close', onClick: closeModal },
@@ -16757,7 +16890,7 @@ function handleDiscardPrompt() {
 
   modalLocked = true;
   modalType = 'discard';
-  openModal({ title: 'Discard Cards', bodyNode: wrap, actions: [] });
+  openModal({ title: 'Discard Cards', movable: true, bodyNode: wrap, actions: [] });
 }
 
 function handleRobberStealPrompt() {
@@ -17400,7 +17533,7 @@ function handleProductionGoldPrompt() {
           return;
         }
         if (shipWasPlacedThisOpportunityClient(hit)) {
-          setError('A ship just placed cannot be moved until your next turn or extra turn.');
+          setError('A ship just placed cannot be moved until your next turn or Extra Turn.');
           return;
         }
         if (edgeTouchesPirateClient(hit)) {

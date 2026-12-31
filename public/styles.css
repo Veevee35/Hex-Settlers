@@ -230,7 +230,7 @@ body.in-game .boardFooter{display:none;}
   text-transform:uppercase;
   text-shadow:0 3px 0 rgba(55,0,0,.85), 0 0 12px rgba(255,255,255,.85), 0 0 32px rgba(255,0,25,.75);
 }
-.extraTurnCenterBanner{position:absolute;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.18em;pointer-events:none;user-select:none;white-space:nowrap;color:#ff2638;font-size:clamp(44px,8vw,112px);font-weight:1000;line-height:1;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 3px 0 rgba(55,0,0,.85),0 0 12px rgba(255,255,255,.85),0 0 32px rgba(255,0,25,.75);animation:extraTurnCenterPop .34s cubic-bezier(.2,1.25,.45,1)}.extraTurnCenterBanner.hidden{display:none}.extraTurnCenterBanner span{font-size:1.08em;line-height:.7}@keyframes extraTurnCenterPop{from{opacity:0;transform:translate(-50%,-50%) scale(.68)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.extraTurnCenterBanner{position:absolute;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.18em;pointer-events:none;user-select:none;white-space:nowrap;color:#ff2638;font-size:clamp(44px,8vw,112px);font-weight:1000;line-height:1;letter-spacing:.06em;text-shadow:0 3px 0 rgba(55,0,0,.85),0 0 12px rgba(255,255,255,.85),0 0 32px rgba(255,0,25,.75);animation:extraTurnCenterPop .34s cubic-bezier(.2,1.25,.45,1)}.extraTurnCenterBanner.hidden{display:none}.extraTurnCenterBanner span{font-size:1.08em;line-height:.7}@keyframes extraTurnCenterPop{from{opacity:0;transform:translate(-50%,-50%) scale(.68)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .boardFooter{
   display:flex; justify-content:space-between;
   padding:10px 12px;
@@ -346,7 +346,6 @@ body.in-game .boardFooter{display:none;}
   box-shadow:none;
   background:transparent;
 }
-.rightSidebar #resourcesCard > .panelScaleContent > .smallNote{display:none;}
 /* Resources fill the right dock at every text scale; counteract zoom's box sizing. */
 .rightSidebar #resourcesCard{width:100%; max-width:none; min-width:0; box-sizing:border-box;}
 
@@ -369,6 +368,32 @@ body.in-game .boardFooter{display:none;}
 .rightSidebarMeta{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; font-family:var(--mono); font-size:11px; color:#dbe7f5;}
 .rightSidebarMetaStrong{font-size:17px; font-weight:900; color:var(--text); letter-spacing:.02em;}
 .rightSidebarNote{font-size:11px; color:var(--muted);}
+#purchaseCostsBtn {
+  display:flex; flex:none; align-items:center; justify-content:center; gap:5px;
+  margin:0 auto; padding:3px 8px; min-height:26px;
+  border:none; background:transparent; color:var(--accent);
+  font:600 12px var(--sans); text-decoration:underline dotted; text-underline-offset:3px;
+  cursor:help; touch-action:manipulation;
+}
+#purchaseCostsBtn:is(:hover,:focus-visible){color:var(--gold);}
+#purchaseCostsBtn span{font-size:15px;}
+#purchaseCostsTip {
+  position:fixed; z-index:800; width:min(340px,calc(100vw - 12px));
+  max-height:calc(100dvh - 12px); overflow:auto; overscroll-behavior:contain;
+  padding:4px 10px; border:1px solid var(--line); border-radius:12px;
+  background:var(--panel); color:var(--text); box-shadow:var(--shadow);
+}
+.purchaseCostRow {
+  display:grid; grid-template-columns:minmax(0,1fr) repeat(4, min(47px,14vw));
+  align-items:center; gap:3px; padding:5px 0; font-size:13px;
+}
+.purchaseCostRow + .purchaseCostRow{border-top:1px solid var(--line);}
+.purchaseCostRow strong{color:var(--gold);overflow-wrap:anywhere;}
+.purchaseCostItem {
+  display:flex;align-items:center;gap:2px;
+  font:800 15px var(--mono);font-variant-numeric:tabular-nums;
+}
+.purchaseCostItem img{width:min(32px,9vw);height:min(32px,9vw);object-fit:contain;}
 .rightSidebar .logOverlay,
 .rightSidebar #devCard.rightSidebarDocked{
   position:relative;
@@ -453,11 +478,11 @@ body.in-game #errBox{
   font-weight:950;
   letter-spacing:.8px;
   line-height:1;
-  text-transform:uppercase;
   text-shadow:0 2px 3px rgba(0,0,0,.95), 0 0 12px rgba(255,38,56,.58);
   pointer-events:none;
   white-space:nowrap;
 }
+.placementTurnBanner{text-transform:uppercase}
 .extraTurnBanner{
   display:inline-flex;
   align-items:center;
@@ -567,7 +592,6 @@ body.in-game .hudDevOverlay .actions{display:none;}
 .devHeaderRight .btnTiny{ padding:6px 10px; }
 .devDeckInline{ margin:0 !important; white-space:nowrap; }
 
-#resourcesCard .panelScaleContent .smallNote{ margin-top:10px; }
 #devCard .panelScaleContent .smallNote{ margin-top:8px; }
 #devCard .panelScaleContent .devHand{ margin-top:8px; }
 
@@ -633,6 +657,37 @@ body.in-game .hudRollDock{display:none;}
 .modalBody{color:var(--text); font-size:13px; line-height:1.4}
 .modalActions{display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; margin-top:12px}
 .modalImg{width:100%; max-height:70vh; object-fit:contain; border-radius:14px; border:1px solid var(--line); background: rgba(255,255,255,.02)}
+
+/* Keep the board visible while choosing resources. The controls stay opaque. */
+.modal.movableModal{z-index:1700}
+.modal.movableModal .modalBackdrop{background:rgba(0,0,0,.26)}
+.modal.movableModal .modalBox{
+  display:flex;
+  flex-direction:column;
+  max-height:calc(100dvh - 24px);
+  background:rgba(9,40,49,.86);
+  backdrop-filter:blur(3px);
+  overflow:hidden;
+}
+.movableModal .modalBox:has(.discardGrid){width:min(428px,calc(100% - 24px))}
+.movableModal .modalBody{min-height:0; overflow:auto; overscroll-behavior:contain}
+.movableModal .modalActions{flex-shrink:0}
+.movableModal .modalActions:empty{display:none}
+.movableModal .modalTitle{margin-bottom:6px}
+.modalDragHandle{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  min-height:36px;
+  margin-top:-6px;
+}
+.modalDragHandle::after{
+  content:"";
+  width:30px;
+  height:12px;
+  background:radial-gradient(circle,currentColor 1.25px,transparent 1.5px) 0 0/6px 6px;
+  opacity:.7;
+}
 .choiceRow{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
 .choiceBtn{border:1px solid var(--line); background: rgba(0,0,0,.18); color:var(--text); border-radius:999px; padding:6px 10px; font-size:12px; cursor:pointer}
 .choiceBtn:hover{filter:brightness(1.1)}
@@ -722,8 +777,9 @@ body.in-game .hudRollDock{display:none;}
 
 /* Proposed trade */
 .ptHead{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px}
-.ptProposer{display:flex; align-items:center; gap:10px}
-.ptName{font-weight:700}
+.ptProposer{display:flex; align-items:center; gap:10px; min-width:0}
+.ptName{font-weight:700; overflow-wrap:anywhere}
+.ptProposer .badge,.ptResponseName .badge{flex:none; box-shadow:0 0 0 1px #0005}
 .ptChips{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
 .resChip{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:12px; background: rgba(0,0,0,.18); border:1px solid rgba(255,255,255,.10); min-width:74px}
 .resChip img{width:26px; height:26px}
@@ -732,32 +788,64 @@ body.in-game .hudRollDock{display:none;}
 .resChip.neg .delta{color: var(--danger)}
 
 .ptGrid{display:grid; grid-template-columns: 1fr 110px 110px; gap:8px; align-items:center; margin-top:8px}
-.ptGrid.ptStatusGrid{grid-template-columns:minmax(160px,1fr) minmax(110px,180px)}
 .ptCell{min-height:44px; display:flex; align-items:center; justify-content:center}
 .ptHeader{color:var(--muted); font-size:12px; font-weight:800; letter-spacing:.3px}
 .ptNameCell{justify-content:flex-start; gap:10px; padding-left:6px}
 .ptRowName{font-weight:650}
-.ptResponseStatus{justify-content:flex-start; padding:5px 10px; border:1px solid var(--line); border-radius:999px; min-height:30px; font-family:var(--mono); font-size:11px; font-weight:800}
-.ptResponseStatus.accept{color:var(--ok); border-color:rgba(56,210,122,.3); background:rgba(56,210,122,.1)}
-.ptResponseStatus.reject{color:var(--danger); border-color:rgba(255,91,91,.3); background:rgba(255,91,91,.08)}
-.ptResponseStatus.pending,.ptResponseStatus.offering{color:var(--muted); background:rgba(255,255,255,.03)}
+.ptStatusGrid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  grid-auto-rows:60px;
+  gap:8px;
+  margin:12px 0;
+}
+.ptStatusGrid .ptResponseCard{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:3px;
+  min-width:0;
+  padding:6px;
+  border:1px solid var(--line);
+  border-radius:7px;
+  background:rgba(5,26,32,.54);
+  font-size:13px;
+  line-height:1.3;
+}
+.ptResponseLabel{font-size:12px; font-weight:650}
+.ptResponseCard[data-status="pending"] .ptResponseLabel{color:var(--muted)}
+.ptResponseCard[data-status="reject"] .ptResponseLabel{color:#ff998c}
+.ptResponseCard[data-status="accept"]:not(button) .ptResponseLabel{color:#84e4ae}
+.ptResponseName{display:flex; align-items:center; gap:7px; max-width:100%; font-weight:750}
+.ptResponseName span:last-child{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .tradeActionFeedback{display:flex; flex-direction:column; gap:4px; text-align:center}
 .tradeActionFeedback span{color:var(--danger); font-size:12px; font-weight:700}
 .modalActions:has(.tradeActionFeedback){align-items:flex-end}
 
-.modalBox:has(.ptStatusGrid){display:flex; flex-direction:column; max-height:calc(100dvh - 24px)}
-.modalBox:has(.ptStatusGrid) .modalBody{min-height:0; overflow:auto}
-.modalBox:has(.ptStatusGrid) .modalActions{flex-shrink:0}
+@media (max-width:670px){
+  .movableModal .gTradeRow{gap:6px}
+  .movableModal .gTradeChips{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); flex:1; gap:4px}
+  .movableModal .resChipBtn{flex-direction:column; min-width:0; gap:3px; padding:6px 1px}
+  .movableModal .resChipBtn img{width:26px; height:26px}
+  .movableModal .resChipBtn .delta{min-width:0; text-align:center}
+  .movableModal .gTradeArrow{font-size:24px; padding:0}
+}
+@media (max-height:430px){
+  .movableModal .ptStatusGrid{grid-auto-rows:48px; margin:6px 0}
+  .movableModal .modalActions{margin-top:6px}
+}
 @media (max-width:600px){
   .ptHead{flex-direction:column; align-items:stretch}
   .ptChips{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px}
   .ptChips .resChip{min-width:0; flex-direction:column; gap:2px; padding:6px 2px}
   .ptChips .resChip .delta{min-width:0; text-align:center}
-  .ptGrid.ptStatusGrid{grid-template-columns:minmax(0,1fr) minmax(88px,110px)}
+  .ptStatusGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ptNameCell{min-width:0}
   .ptRowName{overflow-wrap:anywhere}
-  .modalBox:has(.ptStatusGrid) .modalActions:has(> :nth-child(4)){display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px}
-  .modalBox:has(.ptStatusGrid) .modalActions:has(> :nth-child(4)) .btn{min-width:0; padding:8px; font-size:12px; white-space:normal}
+  .movableModal .discardRow{padding:6px; gap:5px}
+  .movableModal .discardControls{gap:4px}
+  .movableModal .discardControls .countPill{min-width:34px}
 }
 
 .voteBtn{width:74px; height:44px; border-radius:12px; border:1px solid rgba(255,255,255,.12); background: rgba(0,0,0,.16); color:var(--text); cursor:pointer; font-size:28px; line-height:1; display:flex; align-items:center; justify-content:center}
@@ -2767,6 +2855,10 @@ body.rules-page-open{overflow:hidden;}
 .userManagementControls{display:flex; flex-direction:column; gap:10px; min-width:0}
 .userManagementSection{display:flex; flex-direction:column; gap:8px; padding:10px; border:1px solid rgba(255,255,255,.09); border-radius:11px; background:rgba(0,0,0,.13); min-width:0}
 .userManagementSection .btn{align-self:flex-start}
+.playerProfileCard .stayReadyPreference{margin-top:12px}
+.stayReadyPreference label{display:flex;align-items:center;gap:10px;cursor:pointer;line-height:1.4;font-size:13px}
+.stayReadyPreference input{flex:none;width:18px;height:18px;margin:0;accent-color:#45adf5}
+.stayReadyPreference .smallNote{margin:0;line-height:1.4}
 .userManagementEmailButtons{gap:8px; flex-wrap:wrap}
 .passwordRecoveryPanel{display:flex; flex-direction:column; gap:10px; min-width:min(440px,72vw)}
 .passwordRecoveryPanel .btn{align-self:flex-start}
@@ -3715,8 +3807,16 @@ body.in-game.gamePanelsCollapsed .extraTurnCenterBanner {left:50%!important;}
     border-top:1px solid #3c596f;border-bottom:1px solid #3c596f;
   }
   body.in-game .mobilePinnedResources .rightSidebarResourceDock {
-    display:block!important;border:0!important;margin:0!important;padding:6px 9px!important;
+    display:grid!important;grid-template-columns:minmax(0,1fr) 44px;gap:4px;
+    border:0!important;margin:0!important;padding:6px 9px!important;
     max-height:none!important;overflow:visible!important;
+  }
+  body.in-game .mobilePinnedResources #purchaseCostsBtn {
+    position:sticky;top:0;align-self:start;flex-direction:column;
+    gap:0;padding:0;width:44px;min-height:40px;
+  }
+  @media (max-width:380px) and (orientation:portrait) {
+    body.in-game .mobilePinnedResources {min-height:130px;}
   }
   body.in-game .mobileGameSplitter{order:4;}
   body.in-game .rightSidebar{order:5;}
@@ -4850,6 +4950,16 @@ body.settings-sandbox #app #leaveGameBtn {pointer-events:none!important;opacity:
   body.in-game:not(.gamePanelsCollapsed) .rightSidebarInner > #rightSidebarResourcesDock .rightSidebarResourcesBody {
     min-height:0;
     gap:8px;
+  }
+  /* Keep the hand's count badges in view on shorter displays. */
+  @media (max-height:1100px) {
+    body.in-game:not(.gamePanelsCollapsed) .rightSidebarInner > #rightSidebarResourcesDock {
+      display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:4px;
+    }
+    .rightSidebarInner #purchaseCostsBtn {
+      position:sticky;bottom:0;align-self:end;flex-direction:column;
+      width:48px;padding:4px;gap:1px;
+    }
   }
 }
 

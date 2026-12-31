@@ -97,7 +97,7 @@ const { boardPreview } = require('./server/board-preview');
 const { ensureReplay, recordReplayStep } = require('./server/replay');
 const { extendPlayerTurn } = require('./server/trade-time');
 const { normalizeBankTradeAction, validateBankTradeAvailability } = require('./server/bank-trade');
-const { validatePlayerTradeSides } = require('./server/player-trade');
+const { validatePlayerTradeSides, setPlayerTradeResponse } = require('./server/player-trade');
 const { edgeConnectsToPlayer, shipEdgeConnectsToPlayer } = require('./server/route-rules');
 const { consumeRoadBuildingPlacement, hasRoadBuildingPlacement } = require('./server/road-building');
 const { sanitizeLogEntriesForViewer } = require('./server/private-log');
@@ -4530,7 +4530,7 @@ function newEmptyGame(room) {
 
     // Trading
     tradeSeq: 1,
-    pendingTrade: null, // {id, fromId, offer:{}, request:{}, responses:{pid:'accept'|'reject'|null}, createdAt}
+    pendingTrade: null, // {id, fromId, offer:{}, request:{}, responses:{pid:'accept'|'reject'|null}, acceptedOrder:[], createdAt}
 
 
     // End-game vote (any active player may initiate; unanimous approval required)
@@ -4620,7 +4620,8 @@ function displayTurnNumber(game) {
 function pushTurnStartLog(game) {
   if (!game || !game.currentPlayerId) return;
   const turn = displayTurnNumber(game);
-  pushLog(game, `Turn ${turn}: ${playerName(game, game.currentPlayerId)} to act.`, 'turn', {
+  const label = game.paired?.enabled && game.paired.stage === 'p2' ? 'Extra Turn' : 'Turn';
+  pushLog(game, `${label} ${turn}: ${playerName(game, game.currentPlayerId)} to act.`, 'turn', {
     kind: 'turn_start',
     turn,
     playerId: game.currentPlayerId,
@@ -5217,7 +5218,7 @@ function shipMoveSourceError(game, playerId, fromEdgeId) {
   if (!edge) return 'Bad edge.';
   if (edge.shipOwner !== playerId) return 'You can only move your own ship.';
   if (shipWasPlacedThisOpportunity(game, fromEdgeId, playerId)) {
-    return 'A ship just placed cannot be moved until your next turn or extra turn.';
+    return 'A ship just placed cannot be moved until your next turn or Extra Turn.';
   }
   if (!shipIsMovable(game, fromEdgeId, playerId)) return 'Only an end ship can be moved.';
   return null;
@@ -6587,7 +6588,7 @@ if (kind === 'pirate_steal') {
         ? 'classic56'
         : (rawMM === 'seafarers' ? 'seafarers' : 'classic');
       if (((mm === 'classic56') || is78Rules(game.rules) || (mm === 'seafarers' && isSeafarers56Scenario(String(game?.rules?.seafarersScenario || 'four_islands').toLowerCase().replace(/-/g,'_')))) && game.paired && game.paired.stage === 'p2') {
-        return { ok: false, error: 'Player 2 cannot trade with other players.' };
+        return { ok: false, error: 'Player-to-player trades are unavailable during an Extra Turn.' };
       }
     }
     // Global trade system: only one pending trade at a time.
@@ -6645,6 +6646,7 @@ if (kind === 'pirate_steal') {
       offer,
       request,
       responses,
+      acceptedOrder: [],
       createdAt: now(),
       replacesTradeId: canReplace ? replaceTradeId : null,
     };
@@ -6685,7 +6687,7 @@ if (kind === 'pirate_steal') {
       }
     }
 
-    t.responses[playerId] = accept ? 'accept' : 'reject';
+    setPlayerTradeResponse(t, playerId, accept ? 'accept' : 'reject');
 
     if (accept) {
       game.message = `${playerName(game, playerId)} accepted the trade offer.`;
@@ -6722,7 +6724,7 @@ if (kind === 'pirate_steal') {
       return { ok: false, error: 'Trade proposer not found.' };
     }
     if (!toP) {
-      if (t.responses) t.responses[withPlayerId] = 'reject';
+      setPlayerTradeResponse(t, withPlayerId, 'reject');
       return { ok: false, error: 'Trade player not found.' };
     }
 
@@ -6735,7 +6737,7 @@ if (kind === 'pirate_steal') {
     }
     for (const [k, n] of Object.entries(t.request || {})) {
       if ((toP.resources[k] || 0) < n) {
-        if (t.responses) t.responses[withPlayerId] = 'reject';
+        setPlayerTradeResponse(t, withPlayerId, 'reject');
         return { ok: false, error: `${playerName(game, withPlayerId)} no longer has enough ${k} to complete this trade.` };
       }
     }
@@ -6932,10 +6934,10 @@ if (kind === 'pirate_steal') {
 
           game.currentPlayerId = p2Id;
           // Still in main-actions; do not roll again.
-          game.message = `Paired turn: ${playerName(game, p2Id)} may act (bank trade only), or end turn.`;
+          game.message = `${playerName(game, p2Id)} has an Extra Turn. Only bank and port trades are allowed.`;
 
           recordTurnStart(game);
-          pushLog(game, `${playerName(game, p1Id)} ended their action (Player 1).`, 'turn', { kind: 'paired_p1_end', p1Id, p2Id });
+          pushLog(game, `${playerName(game, p1Id)} ended their turn.`, 'turn', { kind: 'paired_p1_end', p1Id, p2Id });
           pushTurnStartLog(game);
           return { ok: true };
         }
@@ -6956,7 +6958,7 @@ if (kind === 'pirate_steal') {
         game.paired = { enabled: true, stage: 'p1', p1Id: nextP1, p2Id: game.turnOrder[((p1Idx + 1) + offset) % n], p1Idx: (p1Idx + 1) % n, offset };
 
         recordTurnStart(game);
-        pushLog(game, `${playerName(game, playerId)} ended their action (Player 2).`, 'turn', { kind: 'paired_p2_end', nextP1 });
+        pushLog(game, `${playerName(game, playerId)} ended their Extra Turn.`, 'turn', { kind: 'paired_p2_end', nextP1 });
         pushTurnStartLog(game);
         return { ok: true };
       }
@@ -7117,7 +7119,8 @@ function unreadyHumanRoomPlayers(room) {
 function resetHumanRoomPlayerReadiness(room) {
   if (!room || !Array.isArray(room.players)) return;
   for (const player of room.players) {
-    if (player && !isAIPlayerObj(player)) player.ready = false;
+    if (!player || isAIPlayerObj(player) || player.ready !== true) continue;
+    if (findUserById(player.id)?.stayReadyOnSettingsChange !== true) player.ready = false;
   }
 }
 
@@ -7187,7 +7190,7 @@ function normalizeGameAfterPlayerRemoval(game, removedPid, removedWasCurrent) {
   if (game.thiefChoice && game.thiefChoice.playerId === pid) game.thiefChoice = null;
   if (game.special && game.special.forPlayerId === pid) game.special = null;
   if (game.pendingTrade && game.pendingTrade.fromId === pid) game.pendingTrade = null;
-  else if (game.pendingTrade && game.pendingTrade.responses) delete game.pendingTrade.responses[pid];
+  else if (game.pendingTrade?.responses) setPlayerTradeResponse(game.pendingTrade, pid, 'departed');
   if (game.endVote && game.endVote.responses) {
     delete game.endVote.responses[pid];
     refreshEndVoteCountdown(game);
@@ -10198,6 +10201,7 @@ async function handleAccountHttp(req, res, urlPath) {
         rankedRating: rankedRating(target.rankedRating),
         unrankedRating: unrankedRating(target.unrankedRating),
         foundingPlaytester: !!target.betaFoundingTesterAt,
+        ...(target.id === viewer.id ? { stayReadyOnSettingsChange: target.stayReadyOnSettingsChange === true } : {}),
         stats: {
           gamesPlayed: Math.max(0, Math.floor(Number(stats.gamesPlayed || 0))),
           wins: Math.max(0, Math.floor(Number(stats.wins || 0))),
@@ -10207,6 +10211,27 @@ async function handleAccountHttp(req, res, urlPath) {
         },
       },
     });
+    return;
+  }
+
+  if (urlPath === '/api/account/stay-ready') {
+    if (typeof body.enabled !== 'boolean') {
+      sendHttpJson(req, res, 400, { ok: false, error: 'Choose whether to stay ready.' });
+      return;
+    }
+    const previous = viewer.stayReadyOnSettingsChange === true;
+    viewer.stayReadyOnSettingsChange = body.enabled;
+    try {
+      await saveUsersDb(true);
+    } catch {
+      if (viewer.stayReadyOnSettingsChange === body.enabled) {
+        viewer.stayReadyOnSettingsChange = previous;
+        await saveUsersDb();
+      }
+      sendHttpJson(req, res, 503, { ok: false, error: 'Could not save your lobby preference. Try again.' });
+      return;
+    }
+    sendHttpJson(req, res, 200, { ok: true, stayReadyOnSettingsChange: viewer.stayReadyOnSettingsChange });
     return;
   }
 
@@ -10295,6 +10320,7 @@ async function handleAccountHttp(req, res, urlPath) {
       ok: true,
       users,
       currentUserId: viewer.id,
+      stayReadyOnSettingsChange: viewer.stayReadyOnSettingsChange === true,
       isAdmin: isAdminPortalViewer,
       emailDeliveryConfigured: isEmailDeliveryConfigured(process.env),
       emailDeliveryMode: emailDeliveryMode(process.env),

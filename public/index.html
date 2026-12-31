@@ -555,8 +555,8 @@
 <input id="classicCustomMapToggle" type="checkbox"/>
 <span>Custom Map — paint tiles, fog, and ports on Classic boards</span>
 </label>
-          <div id="classic56Note" class="smallNote hidden">Classic 5–6 uses paired turns (Player 1 rolls + acts, then Player 2 acts). Player 2 may only trade with the bank. Requires 5–6 players and uses 11 ports.</div>
-          <div id="sixIslandsNote" class="smallNote hidden">Seafarers 5–6 scenarios use paired turns like the classic 5–6 rules (Player 1 rolls + acts, then Player 2 acts). Player 2 may only trade with the bank. Requires 5–6 players and uses 11 ports.</div>
+          <div id="classic56Note" class="smallNote hidden">This Classic board requires 5–6 players and uses 11 ports. After each normal turn, another player takes an Extra Turn without rolling and can trade only with the bank or through ports.</div>
+          <div id="sixIslandsNote" class="smallNote hidden">This Seafarers board requires 5–6 players and uses 11 ports. After each normal turn, another player takes an Extra Turn without rolling and can trade only with the bank or through ports.</div>
           <div id="scenarioRow" class="hidden">
 <label class="label">Seafarers scenario</label>
 <select id="mapScenarioSelect" class="input">
@@ -858,7 +858,7 @@
           <button id="mobilePanelsToggle" class="mobileControlBtn" type="button" aria-expanded="false">▤ Game Panels</button>
         </div>
         <div id="yourRollBanner" class="yourRollBanner hidden" aria-live="polite">YOUR ROLL</div>
-        <div id="extraTurnCenterBanner" class="extraTurnCenterBanner hidden" aria-live="assertive"><img class="terrainIcon" src="/icons/terrain/turn.webp" width="56" height="56" alt="" draggable="false"> EXTRA TURN</div>
+        <div id="extraTurnCenterBanner" class="extraTurnCenterBanner hidden" aria-live="assertive"><img class="terrainIcon" src="/icons/terrain/turn.webp" width="56" height="56" alt="" draggable="false"> Extra Turn</div>
 
         <div id="historyReplayBar" class="historyReplayBar hidden">
           <button id="historyReplayExitBtn" class="btn">Exit Replay</button>
@@ -890,6 +890,7 @@
           <div id="rightSidebarInner" class="rightSidebarInner">
             <div id="rightSidebarResourcesDock" class="rightSidebarResourceDock">
               <div id="rightSidebarResourcesBody" class="rightSidebarResourcesBody"></div>
+              <button id="purchaseCostsBtn" type="button" aria-describedby="purchaseCostsTip"><span aria-hidden="true">ⓘ</span> Costs</button>
             </div>
           </div>
         </div>
@@ -909,9 +910,6 @@
         <div class="card resourcesOverlay hidden" id="resourcesCard">
           <h2>Resources</h2>
           <div id="resourcesBox" class="resourcesBox">—</div>
-          <div class="smallNote">
-            Costs: Road (brick+lumber), Ship (lumber+wool), Settlement (brick+lumber+wool+grain), City (2 grain + 3 ore).
-          </div>
         </div>
 
 	        <div class="card logOverlay hidden" id="logCard">
@@ -935,6 +933,7 @@
   </div>
 
 
+  <div id="purchaseCostsTip" role="tooltip" hidden></div>
   <div id="postgameOverlay" class="postgameOverlay hidden">
     <div id="postgameSplash" class="postgameSplash">
       <div class="postgameSplashTitle" id="postgameSplashTitle">Victory!</div>

@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 const appJs = fs.readFileSync(path.join(root, 'public', 'app.js'), 'utf8');
@@ -47,10 +48,36 @@ test('setup highlights exclude ocean and unrevealed-fog-only nodes', () => {
   assert.match(appJs, /if \(!touchesVisibleLand\) continue/);
 });
 
-test('paired extra action turns suppress player-trade composition for every paired map', () => {
+test('Extra Turn suppresses player-trade composition for every expanded map', () => {
   assert.match(appJs, /function isLocalPairedExtraTurn/);
   assert.match(appJs, /String\(st\.paired\.stage \|\| ''\) === 'p2'/);
-  assert.match(appJs, /if \(isLocalPairedExtraTurn\(state\)\)[\s\S]*?Player-to-player trades are unavailable/);
+  assert.match(appJs, /if \(isLocalPairedExtraTurn\(state\)\)[\s\S]*?Player-to-player trades are unavailable during an Extra Turn/);
+  assert.match(serverJs, /Player-to-player trades are unavailable during an Extra Turn/);
+});
+
+test('Extra Turn uses the same label in the countdown and history without advancing the turn number', () => {
+  const meta = {};
+  const classList = { remove() {} };
+  const state = {
+    phase: 'main-actions', turnNumber: 4, currentPlayerId: 'a',
+    players: [{ id: 'a', name: 'Alex' }], timer: { endsAt: 42 },
+    paired: { enabled: true, stage: 'p1' },
+  };
+  const messages = [];
+  const ctx = vm.createContext({
+    state, window: {}, timerSecondsLeft: () => 15,
+    ui: { timerInfo: { classList }, countdownClock: { classList, querySelector: s => s === '.clockMeta' ? meta : null } },
+    playerName: () => 'Alex', pushLog: (_, text) => messages.push(text),
+  });
+  vm.runInContext(appJs.slice(appJs.indexOf('function updateTimerInfo()'), appJs.indexOf('function ensureTimerUiInterval()')), ctx);
+  vm.runInContext(serverJs.slice(serverJs.indexOf('function displayTurnNumber('), serverJs.indexOf('function sanitizeChatText(')), ctx);
+  for (const [stage, label] of [['p1', 'Turn'], ['p2', 'Extra Turn']]) {
+    state.paired.stage = stage;
+    ctx.updateTimerInfo();
+    ctx.pushTurnStartLog(state);
+    assert.equal(meta.textContent, `${label}: Alex · main-actions`);
+    assert.equal(messages.pop(), `${label} 5: Alex to act.`);
+  }
 });
 
 test('bank trades support mixed-resource baskets and add five seconds', () => {
@@ -160,7 +187,7 @@ test('new roads, ships, settlements, and cities render 50 percent larger for two
 test('ships placed during the current action opportunity cannot be moved immediately', () => {
   assert.match(serverJs, /markShipPlacedThisOpportunity\(game, edgeId, playerId\)/);
   assert.match(serverJs, /shipWasPlacedThisOpportunity\(game, fromEdgeId, playerId\)/);
-  assert.match(serverJs, /A ship just placed cannot be moved until your next turn or extra turn/);
+  assert.match(serverJs, /A ship just placed cannot be moved until your next turn or Extra Turn/);
   assert.match(appJs, /function shipMoveOpportunityKeyClient\(st = state, playerId = myPlayerId\)/);
   assert.match(appJs, /function shipWasPlacedThisOpportunityClient\(edgeId, st = state, playerId = myPlayerId\)/);
   assert.match(appJs, /shipWasPlacedThisOpportunityClient\(edgeId\)[\s\S]*?A ship just placed cannot be moved/);
