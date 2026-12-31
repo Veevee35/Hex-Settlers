@@ -18369,6 +18369,7 @@ function handleProductionGoldPrompt() {
           ? simplifiedRobber(c.x, c.y, view.scale)
           : { x: c.x + (t.number ? tokenSz * .49 : 0), y: c.y - (t.number ? tokenSz * .83 : 0), size: tokenSz };
 
+        if (!historyReplay.active) window.hexTable?.paintThiefLightning?.(ctx, t, rx, ry, iconSz, render);
         if (activePlayerThiefMove && (thiefHighlightPhase === 'pirate-or-robber' || thiefHighlightPhase === 'robber-move')) {
           ctx.save();
           ctx.globalAlpha = 0.45 + 0.25 * thiefPulse;
@@ -18408,6 +18409,7 @@ function handleProductionGoldPrompt() {
         const px = c.x;
         const py = c.y;
 
+        if (!historyReplay.active) window.hexTable?.paintThiefLightning?.(ctx, t, px, py, iconSz, render);
         if (activePlayerThiefMove && (thiefHighlightPhase === 'pirate-or-robber' || thiefHighlightPhase === 'pirate-move')) {
           ctx.save();
           ctx.globalAlpha = 0.45 + 0.25 * thiefPulse;
@@ -18467,7 +18469,9 @@ function handleProductionGoldPrompt() {
       const hexHeight = 2 * view.scale;
       const numberSize = Math.round(hexHeight / 3);
       const hasVisibleNumber = !!(tile.number && !(tile.fog && !tile.revealed));
-      const markX = center.x;
+      // Keep the red X beside an occupied marker so the piece stays visible.
+      const occupied = tile.robber || tile.pirate;
+      const markX = center.x - (occupied ? view.scale * (hasVisibleNumber ? .31 : .56) : 0);
       const markY = (!isSeaTile && hasVisibleNumber) ? center.y - numberSize * 0.76 : center.y;
       const markSize = Math.max(10, Math.min(27, hexHeight * 0.13));
       const markColor = legal ? '#35e66b' : '#ff3347';
